@@ -5,7 +5,7 @@ import { editKey, readReceipt, readTabDraft } from './card-access.js';
 
 const id = 'sg26-playoffs';
 const names = { q1:'Quarta 1', q2:'Quarta 2', q3:'Quarta 3', q4:'Quarta 4',
-  s1:'Semifinal 1', s2:'Semifinal 2', final:'Final', bronze:'Terceiro Lugar' };
+  s1:'Semifinal 1', s2:'Semifinal 2', final:'Final', bronze:'3º Lugar' };
 const percent = new Intl.NumberFormat('pt-BR', { style:'percent', maximumFractionDigits:1 });
 
 function element(tag, cls, label) {
@@ -90,6 +90,12 @@ export async function startPlayoffHome(view, swissTemplate) {
   for (const [name, format, positions] of rounds) {
     const group = element('section','po-round po-' + positions[0]);
     const heading = element('h3');
+    if (positions[0] === 'final') {
+      const trophy = element('img','po-trophy');
+      trophy.src = '/assets/singapore-trophy-mark.svg';
+      trophy.alt = '';
+      heading.append(trophy);
+    }
     heading.append(name + ' ', element('small','',format));
     const list = element('div','po-list');
     for (const pos of positions) {
@@ -130,7 +136,7 @@ export async function startPlayoffHome(view, swissTemplate) {
   const suggest = button('outline po-suggest','Sugerir cartão');
   const metric = element('div','big'), explanation = element('p','hint');
   const bronzeLine = element('div','po-metric'), bronzeValue = element('b');
-  bronzeLine.append('Chance de acertar o terceiro lugar',bronzeValue);
+  bronzeLine.append('Chance de acertar o 3º lugar',bronzeValue);
   sim.append(modelLabel, selector, suggest, metric, explanation, bronzeLine);
   let recommendation;
   function renderSimulation() {
@@ -156,32 +162,6 @@ export async function startPlayoffHome(view, swissTemplate) {
   }
   function renderSlot(pos) {
     const slot = slots.get(pos), candidates = playoffCandidates(stage.quarters,picks,pos);
-    const winner = teams.get(picks[pos]);
-    const tile = button('tile po-compact');
-    tile.setAttribute('aria-haspopup','dialog');
-    tile.setAttribute('aria-label',names[pos] + ' · ' + (winner?.name || 'Escolher vencedor'));
-    tile.disabled = closed || candidates.length !== 2;
-    const label = element('span');
-    const other = candidates.find(team => team !== picks[pos]);
-    label.append(element('b','',winner?.name || (candidates.length ? 'Escolher' : 'A definir')),
-      element('small','',winner && other ? '× ' + teams.get(other).short : candidates.map(team => teams.get(team).short).join(' × ')));
-    if (winner) tile.append(logo(winner));
-    tile.append(label);
-    tile.onclick = () => {
-      title.textContent = names[pos]; options.replaceChildren();
-      for (const team of candidates) {
-        const item = button('choice'); item.append(logo(teams.get(team)),teams.get(team).name);
-        item.setAttribute('aria-pressed',String(team === picks[pos]));
-        item.onclick = () => { dialog.close(); choose(pos,team); slot.querySelector('.po-compact').focus(); };
-        options.append(item);
-      }
-      if (pos === 'bronze' && winner) {
-        const clear = button('text-btn','Deixar o terceiro lugar em aberto');
-        clear.onclick = () => { dialog.close(); choose(pos,null); slot.querySelector('.po-compact').focus(); };
-        options.append(clear);
-      }
-      dialog.showModal();
-    };
     const match = element('div','po-match');
     match.setAttribute('role','group'); match.setAttribute('aria-label',names[pos]);
     for (const team of candidates.length ? candidates : [null,null]) {
@@ -198,7 +178,7 @@ export async function startPlayoffHome(view, swissTemplate) {
       } else row.append(element('span','','A definir'));
       match.append(row);
     }
-    slot.replaceChildren(tile,match);
+    slot.replaceChildren(match);
   }
   function render() {
     for (const key of PLAYOFF_POSITIONS) renderSlot(key);

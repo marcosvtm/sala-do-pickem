@@ -4,9 +4,9 @@ import { futureAgendaConfig } from '../../server/future-agenda.js';
 import { PLAYOFF_ID, preparePlayoffEdition } from '../../server/playoff-edition.js';
 
 // All results/qualifiers, publication, notice, and acceptance in this fixture are synthetic.
-export function playoffFixture() {
-  const stage3Locks = Array(33).fill(0);
-  const teams = progress(stage3Locks, s3.id).teams.flatMap((team, i) => team.wins === 3 ? [s3.teams[i]] : []);
+export function playoffFixture(stage3Locks = Array(33).fill(0), drawOrder) {
+  const qualified = progress(stage3Locks, s3.id).teams.flatMap((team, i) => team.wins === 3 ? [s3.teams[i]] : []);
+  const teams = drawOrder ? drawOrder.map(id => qualified.find(team => team.id === id)) : qualified;
   const pglRows = structuredClone(futureAgendaConfig(PLAYOFF_ID).rows);
   for (const [i, row] of pglRows.slice(0, 4).entries()) {
     const [a,b] = teams.slice(i * 2, i * 2 + 2);

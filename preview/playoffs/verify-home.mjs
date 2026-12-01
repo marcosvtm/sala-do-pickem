@@ -41,7 +41,7 @@ try {
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.locator('.po-tree').waitFor();
   assert.equal(await page.locator('.po-final h3').textContent(),'Final MD5');
-  assert.equal(await page.locator('.po-bronze h3').textContent(),'Terceiro Lugar MD3');
+  assert.equal(await page.locator('.po-bronze h3').textContent(),'3º Lugar MD3');
   assert(await page.locator('.po-suggest').isDisabled());
   storeFixture(db,{...edition,model});
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -50,11 +50,10 @@ try {
   await page.locator('.po-suggest').click();
   await page.getByRole('button',{name:'Aplicar ao rascunho'}).click();
   async function choose(pos,id) {
-    const slot = page.locator('[data-pos="'+pos+'"]');
-    if (await slot.locator('.po-compact').isVisible()) {
-      await slot.locator('.po-compact').tap();
-      await page.locator('.po-choose').getByRole('button',{name:edition.teams.find(t=>t.id===id).name,exact:true}).tap();
-    } else await slot.locator('[data-team="'+id+'"]').click();
+    const pick = page.locator('[data-pos="'+pos+'"] [data-team="'+id+'"]');
+    if (page.viewportSize().width < 661) await pick.tap();
+    else await pick.click();
+    assert.equal(await page.locator('dialog[open]').count(),0);
   }
   const draft = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)),edition.id);
   const [a,,c,,e,,g] = teamIds;
@@ -64,27 +63,33 @@ try {
   for (const width of [1440,1280,1024,820,660,390,360]) {
     await page.setViewportSize({width,height:960});
     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-    const wide = await page.locator('[data-pos=q1] .po-match').isVisible();
-    assert.equal(wide,width >= 1024);
+    assert.equal(await page.locator('.po-slot button:visible').count(),16);
+    const buttons = await page.locator('.po-team').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().height));
+    assert(buttons.every(height=>height>=44));
     const [left,right] = await Promise.all(['.playoff-board','.evaluation'].map(s => page.locator(s).boundingBox()));
     assert(width > 660 ? right.x >= left.x + left.width && Math.abs(right.y-left.y)<2 : right.y >= left.y+left.height);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    if (wide) {
+    if (width >= 1024) {
       assert(left.width >= 2.5 * right.width);
       const hero = await page.locator('.hero-home').boundingBox();
       assert(Math.abs(left.x-hero.x)<1 && Math.abs(right.x+right.width-hero.x-hero.width)<1);
-      const ys = await page.locator('.po-q1 .po-slot,.po-s1 .po-slot,.po-final .po-slot').evaluateAll(
-        els=>els.map(el=>el.getBoundingClientRect().y+el.offsetHeight/2));
-      assert(Math.abs((ys[0]+ys[1])/2-ys[4]) < 1 && Math.abs((ys[4]+ys[5])/2-ys[6]) < 1);
-      const [semi,third] = await Promise.all(['s2','bronze'].map(pos => page.locator('[data-pos="'+pos+'"]').boundingBox()));
-      assert(Math.abs(semi.x-third.x)<1 && Math.abs(semi.width-third.width)<1 && third.y>=semi.y+semi.height);
     }
+    const [q1,q2,q3,q4,s1,s2,final,third] = await Promise.all(
+      ['q1','q2','q3','q4','s1','s2','final','bronze'].map(pos => page.locator('[data-pos="'+pos+'"]').boundingBox()));
+    for (const [upper,lower,semi] of [[q1,q2,s1],[q3,q4,s2]]) {
+      assert(Math.abs(upper.x-lower.x)<1 && Math.abs(lower.x-semi.x)<1);
+      assert(lower.y>=upper.y+upper.height && semi.y>=lower.y+lower.height);
+    }
+    assert(q3.x>=q1.x+q1.width && Math.abs(q1.y-q3.y)<1);
+    assert(final.y>=s1.y+s1.height && third.y>=final.y+final.height);
+    assert(await page.locator('.po-trophy').evaluate(img=>img.complete && img.naturalWidth>0));
     if (output && [1280,390].includes(width)) {
       await page.locator('img').evaluateAll(images=>Promise.all(images.map(i=>i.decode().catch(()=>{}))));
       const bottom = Math.max(left.y+left.height,right.y+right.height)+15;
       await page.screenshot({path:resolve(output,'inicial-chave-'+width+'.png'),fullPage:true,clip:{x:0,y:0,width,height:Math.ceil(bottom)}});
+      if (width===1280) await page.locator('.playoff-board').screenshot({path:resolve(output,'chave-vertical.png')});
     }
-    console.log(width+' px · '+(wide?'chave conectada':'seleção compacta'));
+    console.log(width+' px · duas colunas conectadas e 16 botões de equipe');
   }
   await choose('s1',c); // champion invalid, bronze from the other semi still possible
   assert.equal((await draft()).picks.final,null);
