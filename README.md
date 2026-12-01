@@ -140,7 +140,9 @@ Com as oito partidas de abertura confirmadas na PGL, `node scripts/prepare-stage
 
 ## Stage 3
 
-A edição `sg26-s3-20261201.1` reúne os oito convidados e os oito classificados em seeds oficiais. As 33 séries são MD3. Agenda, chave, simulação e sugestão usam o mesmo formato e ordem de equipes. A PGL marcou a estreia para 02/12 às 00h de Cuiabá. A janela de picks fecha em 01/12 às 23h. Um novo cartão já pode usar Neutro, Ranking Valve, Ranking HLTV, Forma recente ou Personalizado. O Modelo IA aguarda a edição S3 do estudo. [Agenda da PGL](https://news.pglesports.com/api/groupStageEndpoint?stage=3)
+A edição `sg26-s3-20261201.1` reúne os oito convidados e os oito classificados em seeds oficiais. As 33 séries são MD3. Agenda, chave, simulação e sugestão usam o mesmo formato e ordem de equipes. A PGL marcou a estreia para 02/12 às 00h de Cuiabá. A janela de picks fecha em 01/12 às 23h. Os modelos disponíveis incluem Neutro, Ranking Valve, Ranking HLTV, Forma recente, IA e Personalizado. [Agenda da PGL](https://news.pglesports.com/api/groupStageEndpoint?stage=3)
+
+O estudo congelado `sg26-s3-regional-v1-20261201` fornece as probabilidades diretas das séries em `dist/data/estudo-s3.json`. O teste `tests/stage3-study.test.js` confere o SHA-256 do arquivo, os 120 pares de equipes, as misturas e os registros vinculados. Com o cartão recomendado, a avaliação científica de 240 mil fases estimou 31,34% de chance de cinco acertos ou mais e 3,82 acertos esperados. A prévia do site usa uma amostra própria e considera o cenário atual. [Guia do Stage 3](https://singapore-major-pickem-2026-br.marcosvtm.chatgpt.site/stage-3.html)
 
 Quem acessou antes da publicação da v58 deve atualizar a aba. Ao mudar o cartão, a página indica que existe um rascunho. Depois da confirmação de nick, ela relê o cartão no servidor e compara o conteúdo e a revisão recebidos. Em caso de conflito entre abas, a pessoa pode preservar a sua seleção local e conferir qual versão foi aceita.
 

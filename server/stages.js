@@ -4,7 +4,8 @@ import stageOne from '../dist/data/stage.json' with { type: 'json' };
 import stageTwoInvites from '../dist/data/stage2-invites.json' with { type: 'json' };
 import stageTwoSchedule from '../dist/data/stage2-schedule.json' with { type: 'json' };
 import stageTwoEdition from '../dist/data/edition-s2.json' with { type: 'json' };
-import stageThreeEdition from '../dist/data/edition-s3.json' with { type: 'json' };
+import stageThreeBase from '../dist/data/edition-s3.json' with { type: 'json' };
+import { modelAvailable, studyFor } from '../dist/js/models.js';
 import { CLOSE, SOURCE, START, emptyLocks, liveResults, createSwissResultReader } from './results.js';
 import { lastSwissSeries, STAGE_TWO, threeHours } from './stage2-activation.js';
 import { majorPhases } from '../dist/js/major-phases.js';
@@ -12,6 +13,20 @@ import { SCORE_POLL_MS, SCHEDULE_FRESH_MS } from '../dist/js/schedule.js';
 
 // Unscoped links and requests from the first release always refer to this roster.
 export const LEGACY_STAGE_ID = stageOne.id;
+// The base edition defines the roster and deadline and remains reproducible independently of the study.
+export function withPublishedStudy(edition) {
+  if (!edition) return edition;
+  const study = studyFor(edition.id);
+  const ready = study && modelAvailable(edition.teams, 'study', { stage: edition.id });
+  const base = edition.version + '.' + (edition.revision ?? 0);
+  return {
+    ...edition,
+    editionVersion: ready ? base + '.' + study.version : base,
+    ...(ready && edition.id === stageThreeBase.id && { studyVersion: study.version }),
+    ...(edition.modelStatus && { modelStatus: { ...edition.modelStatus, study: ready ? 'ready' : 'pending' } }),
+  };
+}
+const stageThreeEdition = withPublishedStudy(stageThreeBase);
 const localStartDay = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Cuiaba', day: '2-digit', month: '2-digit',
 });

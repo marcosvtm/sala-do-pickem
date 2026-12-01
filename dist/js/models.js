@@ -1,10 +1,12 @@
 import { studyTeams, studyProbabilities } from '../data/study-v1.js';
 import stage2Study from '../data/study-s2.js';
+import stage3Study from '../data/estudo-s3.json' with { type: 'json' };
 
 const stage1Study = { teamIds: studyTeams, probabilities: studyProbabilities };
 let currentStage2Study = stage2Study;
 export function studyFor(stage) {
   if (stage === undefined || stage === 'sg26-s1-v1') return stage1Study;
+  if (stage === stage3Study.stage) return stage3Study;
   return currentStage2Study && stage === currentStage2Study.stage ? currentStage2Study : null;
 }
 
@@ -126,6 +128,8 @@ export const explanations = {
 const logistic = (x) => 1 / (1 + Math.exp(-x));
 const logit = (p) => Math.log(p / (1 - p));
 
+const seriesFormats = stage => stage === stage3Study.stage ? [3] : [1, 3];
+
 // Fitted on pre-October 2026 series. See scripts/calibrate-hltv.js.
 export function hltvWinChance(rankA, rankB, bo, slope = 0.306262) {
   const mapChance = logistic(slope * Math.log(rankB / rankA));
@@ -138,7 +142,7 @@ function studyWithConfidence(teams, config) {
   const matrix = makeMatrix(teams, 'study', config);
   if (config.trust.every((value) => value === 100)) return matrix;
   const trust = config.trust.map((value) => value / 100);
-  for (const bo of [1, 3]) {
+  for (const bo of seriesFormats(config.stage)) {
     const strength = fieldStrength(matrix[bo]);
     matrix[bo] = matrix[bo].map((row, a) =>
       row.map((p, b) => {
@@ -177,7 +181,7 @@ function adjustedMatrix(teams, base, config) {
       ? studyWithConfidence(teams, config)
       : ratingWithConfidence(teams, base, config);
   const offsets = config.bonus.map((points) => logit(0.5 + points / 100));
-  for (const bo of [1, 3]) {
+  for (const bo of seriesFormats(config.stage)) {
     matrix[bo] = matrix[bo].map((row, a) =>
       row.map((p, b) => {
         const difference = offsets[a] - offsets[b];
@@ -198,7 +202,7 @@ function mixedMatrix(teams, weights, config) {
   }));
   if (parts[0].share === 1) return parts[0].matrix;
   const result = {};
-  for (const bo of [1, 3]) {
+  for (const bo of seriesFormats(config.stage)) {
     result[bo] = teams.map((_, a) =>
       teams.map((_, b) =>
         parts.reduce(
@@ -222,7 +226,7 @@ export function makeMatrix(
     if (!indices || indices.includes(-1))
       throw new Error('Modelo IA indisponível para o elenco desta fase.');
     return Object.fromEntries(
-      [1, 3].map((bo) => [
+      seriesFormats(config.stage).map((bo) => [
         bo,
         indices.map((a) => indices.map((b) => study.probabilities[bo][a][b])),
       ])
@@ -238,7 +242,7 @@ export function makeMatrix(
   const meanVrs = mean('vrs'),
     meanElo = mean(field);
   const matrix = {};
-  for (const bo of [1, 3]) {
+  for (const bo of seriesFormats(config.stage)) {
     if (model === 'hltv') {
       matrix[bo] = teams.map((a) =>
         teams.map((b) => hltvWinChance(a.hltvRank, b.hltvRank, bo))

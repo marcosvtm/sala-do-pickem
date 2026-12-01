@@ -9,7 +9,7 @@ import {
   personalSettings,
 } from '../dist/js/state.js';
 import { scoredCardsSql, swissBuckets, majorRanking } from './standings.js';
-import { LEGACY_STAGE_ID, calendarPreview, packagedStageTwo, stageThreeEdition, findStage, navigationCatalog, readStageInfo } from './stages.js';
+import { LEGACY_STAGE_ID, calendarPreview, packagedStageTwo, stageThreeEdition, withPublishedStudy, findStage, navigationCatalog, readStageInfo } from './stages.js';
 
 const json = (body, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -114,14 +114,7 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
         defer: activationRoute || editionRoute ? undefined : defer,
       })
     : null;
-  let edition = activation?.edition ?? packagedStageTwo;
-  if (edition) {
-    const study = studyFor(edition.id);
-    const studyReady = Boolean(study && modelAvailable(edition.teams, 'study', { stage: edition.id }));
-    const editionVersion = edition.version + '.' + (edition.revision ?? 0) + (studyReady ? '.' + study.version : '');
-    edition = { ...edition, editionVersion,
-      ...(edition.modelStatus && { modelStatus: { ...edition.modelStatus, study: studyReady ? 'ready' : 'pending' } }) };
-  }
+  const edition = withPublishedStudy(activation?.edition ?? packagedStageTwo);
   if (editionRoute) return req.method === 'HEAD' ? new Response(null, { headers: json(null).headers }) : json(edition);
   if (activationRoute) {
     const info = await readStageInfo(findStage(STAGE_TWO, edition), now, pausedStage, db);
@@ -351,7 +344,8 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
   const { card, model } = body.state;
   if (stage.id !== LEGACY_STAGE_ID && !modelAvailable(stage.teams ?? [], model, body.state, stage.modelStatus))
     return failure('O modelo escolhido ainda não está disponível nesta fase.', 409);
-  const usesStudy = model === 'study' || (model === 'custom' && mixWeights(body.state)?.study > 0);
+  const usesStudy = model === 'study' ||
+    ((model === 'custom' || stage.id === stageThreeEdition.id) && mixWeights(body.state)?.study > 0);
   const settings = JSON.stringify({
     ...defaults(card, stage.id),
     model,

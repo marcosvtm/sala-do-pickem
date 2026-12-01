@@ -42,15 +42,12 @@ test('the frozen PGL draw, named models and submission window agree across detai
     assert.equal(data.games.filter(g => g.bo === 3).length, 33);
     const draft = newDraft(id, data.teams, data.modelStatus);
     draft.card = Array.from({ length:10 }, (_, i) => i);
-    assert.equal(draft.weights.study, 0);
-    for (const key of ['vrs', 'hltv', 'elo', 'neutral', 'custom']) {
+    for (const key of ['vrs', 'hltv', 'elo', 'neutral', 'custom', 'study']) {
       assert.equal(data.modelStatus[key], 'ready');
       const matrix = makeMatrix(data.teams, key, draft)[3];
       assert(matrix.every((row, i) => row.every((p, j) =>
         Number.isFinite(p) && p > 0 && p < 1 && Math.abs(1 - p - matrix[j][i]) < 1e-10)));
     }
-    assert.equal(data.modelStatus.study, 'pending');
-    assert.equal((await write(cards,'POST',{id:cardId, nick:testNick, state:{...draft,model:'study'}})).status,409);
     assert.equal((await write(cards,'POST',{id:cardId,nick:testNick,participantId:null,state:draft})).status,201);
     const cardPath = '/api/cards/' + cardId + '?stage=' + id;
     const stored = await (await api(cardPath)).json();

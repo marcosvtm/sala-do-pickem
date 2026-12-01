@@ -18,7 +18,9 @@ export function renderCatalog(
     descriptions.study = 'O estudo desta fase aguarda a análise dos participantes e dos confrontos.';
     descriptions.custom = 'Combine os modelos disponíveis e ajuste a força de cada equipe desta fase.';
   } else if (catalog.dataset.studyVersion) {
-    descriptions.study = 'Combina o ranking da Valve, a forma dos times após o Stage 1 e os vetos de mapas para estimar cada confronto.';
+    descriptions.study = catalog.dataset.studyStage === 'stage-3'
+      ? 'Combina o ranking da Valve e o Elo atualizado após o Stage 2 para estimar quem vence cada MD3.'
+      : 'Combina o ranking da Valve, a forma dos times após o Stage 1 e os vetos de mapas para estimar cada confronto.';
   }
   for (const id of Object.keys(MODELS)) {
     let button = $('tile-' + id);
@@ -96,22 +98,31 @@ export function bindPages(stage, apply, view) {
         when.format(new Date(stage.startsAt)) + ' (Cuiabá). Confira o fechamento do cartão no CS2.';
       const study = available('study') && studyFor(phase.id);
       $('catalog').dataset.studyPending = String(!study);
+      $('catalog').dataset.studyStage = phase.key;
       if (study) $('catalog').dataset.studyVersion = study.version;
       else delete $('catalog').dataset.studyVersion;
       const guide = $('guide-study'), summary = guide.querySelector('summary');
       const description = document.createElement('p');
       description.textContent = study
-        ? 'O estudo estima os 120 confrontos possíveis entre as 16 equipes. O histórico inclui as 33 séries e os 53 mapas do Stage 1, com dados até ' + when.format(new Date(study.cutoff)) + ' (Cuiabá).'
+        ? (phase.key === 'stage-3'
+          ? 'O estudo estima a chance de vencer a série inteira em cada um dos 120 confrontos possíveis. As 33 partidas desta fase são MD3. Dados até '
+          : 'O estudo estima os 120 confrontos possíveis entre as 16 equipes. O histórico inclui as 33 séries e os 53 mapas do Stage 1, com dados até ') + when.format(new Date(study.cutoff)) + ' (Cuiabá).'
         : phase.key === 'stage-3'
           ? 'O estudo do Stage 3 está em preparação. As 33 séries são MD3. Você já pode montar seu cartão com os modelos disponíveis.'
           : 'As probabilidades do ' + phase.name + ' aguardam o estudo desta fase. As previsões estarão disponíveis após a conferência dos 16 times e das matrizes de MD1 e MD3.';
       guide.replaceChildren(summary, description);
       if (study) {
-        for (const [heading, text] of [
+        const sections = phase.key === 'stage-3' ? [
+          ['Como a força é estimada?', 'O modelo regional combina os pontos da Valve com o Elo dos resultados disponíveis até o corte, incluindo o Stage 2. Ele considera mudanças de elenco e aproxima a previsão de 50% quando há pouca evidência entre as regiões. A matriz já incorpora a passagem de mapa para série.'],
+          ['Qual foi o cartão do estudo?', 'MOUZ e FURIA em 3–0. Vitality, Aurora, Spirit, BB TEAM, Falcons e Nemiga em 3–1 ou 3–2. Ninjas in Pyjamas e Astralis em 0–3.'],
+          ['Qual foi a previsão congelada?', 'Em 240 mil simulações de avaliação, esse cartão chegou a cinco acertos em 31,34% dos casos, com média de 3,82 acertos. Para o mesmo cartão, o Elo estimou 10,24%, o ranking Valve 19,43% e o neutro 8,44%.'],
+          ['Por que a chance aqui pode variar?', 'O simulador sorteia outra amostra e considera os resultados oficiais, os confrontos que você fixou e o modelo escolhido. “Sugerir cartão” também faz uma busca própria.'],
+        ] : [
           ['De onde vem a força de cada time?', 'O modelo combina os pontos da Valve com o Elo dos resultados anteriores. Resultados recentes pesam mais. Reencontros pesam menos, e a estimativa fica mais próxima de 50% quando há pouca evidência entre as duas regiões. Mudanças de jogadores reduzem o peso do histórico daquele quinteto.'],
           ['Qual é a diferença entre MD1 e MD3?', 'Na MD1, metade da previsão vem da força das equipes e metade do mapa que deve sobrar após os vetos. Na MD3, o estudo já estima a chance de ganhar a série inteira.'],
           ['FUT contra FlyQuest', 'Com os ajustes padrão, a FUT tem 51,44% em MD1 e 56,83% em MD3. A simulação e a sugestão de cartão usam a previsão correspondente ao formato de cada confronto.'],
-        ]) {
+        ];
+        for (const [heading, text] of sections) {
           const p = document.createElement('p');
           const strong = document.createElement('strong');
           strong.textContent = heading;
@@ -122,7 +133,7 @@ export function bindPages(stage, apply, view) {
       if (study?.sourceUrl) {
         const link = document.createElement('a');
         link.className = 'study-link';
-        link.href = study.sourceUrl;
+        link.href = phase.key === 'stage-3' ? 'https://singapore-major-pickem-2026-br.marcosvtm.chatgpt.site/stage-3.html' : study.sourceUrl;
         link.textContent = 'Leia o estudo do Modelo IA para o ' + phase.name;
         guide.append(link);
       }
