@@ -6,6 +6,8 @@ Abra o arquivo `playoffs-d1.html` na pasta compartilhada `docs/strategic-revisio
 
 ## Roteiro de revisão
 
+A revisão mais recente da Inicial usa o banner do FalleN e os dois painéis reais. Para experimentar, execute `node preview/playoffs/serve-home.mjs` e abra o endereço local mostrado. As equipes e o modelo são fictícios. Cada execução do servidor usa um banco novo em memória. Em telas largas, clique em uma equipe na chave conectada. No celular, toque no confronto e escolha o vencedor. A final e o bronze reavaliam seus candidatos imediatamente. Para reproduzir o ensaio da Inicial e as capturas, use `node preview/playoffs/verify-home.mjs preview/playoffs/revisao-d1`.
+
 1. Em **Cartão**, escolha os vencedores ou carregue o exemplo. Marque Aurora na segunda semifinal. O bronze anteriormente escolhido, Aurora, sai das opções e o campeão FURIA continua selecionado. O bronze pode ficar em branco quando as sete posições do título estiverem preenchidas.
 2. Salve a escolha, confirme o nick e confira o recibo. Recarregue a página ou use **Reler recibo**. O armazenamento desta demonstração pertence ao navegador em que ela foi aberta.
 3. Em **Simulação**, compare o seu cartão com **Sugerir cartão**. A sugestão só substitui escolhas ao usar **Aplicar ao rascunho**. Experimente a edição sem MD5 e o modelo Neutro 50/50.

@@ -6,7 +6,11 @@ import { cardSignature, editKey, prepareEditKey, readReceipt, tabDraftKey } from
 
 export { readReceipt } from './card-access.js';
 
-export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline, $ = id => document.getElementById(id), draftRevision) {
+export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline, $ = id => document.getElementById(id), draftRevision, options = {}) {
+  const hasPicks = options.hasPicks ?? (draft => draft.card.some(team => team >= 0));
+  const complete = options.complete ?? (draft => !draft.card.includes(-1));
+  const availableModel = options.availableModel ?? ((key, draft) => modelAvailable(stage.teams, key, draft, stage.modelStatus));
+  const studyAvailable = options.studyAvailable ?? (draft => availableModel('study', draft));
   const form = $('saveCard'),
     input = form.elements.nick;
   const submit = $('saveButton'),
@@ -17,9 +21,9 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
     saved,
     participantId = receipt?.participantId,
     pending = false,
-    closeAt = Date.parse(stage.startsAt) - 3600000;
+    closeAt = stage.closesAt ?? Date.parse(stage.startsAt) - 3600000;
   // Also close an already-open tab. The authoritative check is inside the database insert.
-  let offset = 0,
+  let offset = Number.isFinite(stage.serverTime) ? stage.serverTime - Date.now() : 0,
     timer, wasClosed, outstandingAtClose = false;
   let record, conflict = false, checking = false, checkRequired = false, problem = '', readGeneration = 0;
   let baseRevision = editing?.revision ?? draftRevision ?? receipt?.revision;
@@ -37,10 +41,11 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
   const closeLabel = $('closingTime');
   const dialog = $('confirmCard');
   const confirm = $('confirmSave');
+  if (options.consent) options.consent.onchange = () => { confirm.disabled = !options.consent.checked; };
   const existing = $('existingCard');
   const check = $('checkCardReceipt');
   checkRequired = !!saved || Boolean(receipt?.token && editKey(stage, token));
-  let confirmedChoice = null, writesPaused = false, serverLocked = false;
+  let confirmedChoice = null, writesPaused = Boolean(stage.writesPaused), serverLocked = false;
   document.addEventListener('phase-card-writes', ({ detail }) => {
     if (detail.id === stage.id && writesPaused !== Boolean(detail.writesPaused)) {
       writesPaused = Boolean(detail.writesPaused);
@@ -185,7 +190,7 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
       if (closed) {
         const draft = current();
         const nick = choice()?.nick || '';
-        outstandingAtClose = draft.card.some(team => team >= 0) &&
+        outstandingAtClose = hasPicks(draft) &&
           (!record || record.signature !== cardSignature(nick, draft));
       }
       wasClosed = closed;
@@ -209,11 +214,11 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
         else sessionStorage.setItem(draftKey, JSON.stringify({ revision: baseRevision, settings: draft }));
       } catch {}
     }
-    const available = modelAvailable(stage.teams, draft.model, draft, stage.modelStatus);
-    if (dialog.open) $('confirmCardStudy').hidden = modelAvailable(stage.teams, 'study', draft, stage.modelStatus);
+    const available = availableModel(draft.model, draft);
+    if (dialog.open) $('confirmCardStudy').hidden = studyAvailable(draft);
     $('saveModelUnavailable').hidden = available || closed;
     submit.disabled = closed || writesPaused || checking || checkRequired || conflict || pending ||
-      same || Boolean(occupied) || !who?.nick || draft.card.includes(-1) || !available;
+      same || Boolean(occupied) || !who?.nick || !complete(draft) || !available;
     submit.textContent = writesPaused ? 'Envio pausado' : pending ? 'Salvando…' :
       checking ? 'Conferindo…' : same && !checkRequired ? 'Cartão salvo' : saved ? 'Salvar alterações' : 'Salvar cartão';
     picker.setDisabled((!!saved && !editing) || pending || closed);
@@ -249,7 +254,7 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
     else if (problem) feedback(problem);
     else if (same) feedback('Cartão de ' + saved + ' salvo. Revisão ' + record.revision + ' confirmada no servidor.', true);
     else if (record) feedback('Rascunho com alterações não registradas. A revisão ' + record.revision + ' continua valendo.', true);
-    else feedback(draft.card.some(team => team >= 0) ? 'Rascunho local. Confirme o envio para registrar seu cartão.' : '');
+    else feedback(hasPicks(draft) ? 'Rascunho local. Confirme o envio para registrar seu cartão.' : '');
   }
   input.oninput = () => {
     if (!saved) remember();
@@ -279,8 +284,9 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
     if (!who?.nick) return;
     confirmedChoice = { ...who, revision: record?.revision };
     $('confirmNick').textContent = "Deseja realmente Salvar como '" + who.nick + "'?";
-    $('confirmCardStudy').hidden = modelAvailable(stage.teams, 'study', current(), stage.modelStatus);
+    $('confirmCardStudy').hidden = studyAvailable(current());
     confirm.textContent = 'Sim, salvar como ' + who.nick;
+    if (options.consent) { options.consent.checked = false; confirm.disabled = true; }
     dialog.showModal();
     $('correctNick').focus();
   });
@@ -294,12 +300,12 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
   });
   $('correctNick').onclick = () => dialog.close('correct');
   confirm.onclick = async () => {
-    if (!dialog.open || !confirmedChoice || pending) return;
+    if (!dialog.open || !confirmedChoice || pending || (options.consent && !options.consent.checked)) return;
     const { nick, id: selectedId, revision } = confirmedChoice;
     dialog.close();
     if (checking || checkRequired || conflict || revision !== record?.revision ||
         writesPaused || serverLocked || Date.now() + offset >= closeAt ||
-        !modelAvailable(stage.teams, current().model, current(), stage.modelStatus)) { refresh(); return; }
+        !complete(current()) || !availableModel(current().model, current())) { refresh(); return; }
     const state = structuredClone(current());
     const submitted = cardSignature(nick, state);
     let secret;

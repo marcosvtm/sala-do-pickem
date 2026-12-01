@@ -13,6 +13,8 @@ Produção em v60, revisão `dbc422970dfeb2d8f494c0695c932c57acb59fe3`. O Geral 
 
 ## Próximas verificações operacionais
 
+O organizador aprovou a composição da Inicial no celular. A candidata já integra o cartão e a simulação no seletor existente da Inicial, com o mesmo banner e histórico de navegação. O novo ensaio percorreu 360, 390, 660, 820, 1024, 1280 e 1440 px. Em 1024 px e acima couberam três colunas alinhadas com a simulação ao lado. A troca de fase conservou o mesmo documento, banner e rascunho. O ensaio com toque verificou a preservação de um bronze válido e a remoção de um bronze que avançou à final. O desenho de computador aguarda avaliação das [capturas da Inicial](../preview/playoffs/revisao-d1). A liberação da edição real continua dependente das verificações abaixo.
+
 1. Desenvolvimento observa o bloqueio real do S3 às 23h de Cuiabá em 01/12 e produz uma nova cópia protegida, com recuperação em banco separado. Conferir por ID e revisão os envios posteriores à cópia das 18h11, inclusive tombstones e vínculos. A observação anterior ao prazo e o ensaio sintético de limite atendem verificações diferentes.
 2. Organizador revisa a prévia concreta e encaminha o [aviso D1](aviso-grupo-playoffs-d1.md) ao grupo antes da primeira inscrição. Registrar data e hora reais, canal e confirmação, com versão do regulamento e prazo comunicado.
 3. Após os resultados do S3, Desenvolvimento cruza as 33 séries confirmadas, os oito classificados e a ordem das quatro quartas com a PGL. Revalidar o início e a margem de uma hora. Em 01/12 a PGL mostrava 10/12 às 17h em Singapura, equivalente a 05h de Cuiabá e fechamento previsto às 04h. Se o prazo mudar, atualizar antes de abrir e conferir o aviso referente ao prazo correto.

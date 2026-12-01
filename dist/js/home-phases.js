@@ -124,7 +124,7 @@ export function bindHomePhases(initial, catalog) {
   function show(phase) {
     const info = picker.info(phase);
     const ready = phase === majorPhases[0] ||
-      Boolean(phase.rosterUrl && info?.rosterConfirmed && info.status !== 'preparing');
+      Boolean((phase.rosterUrl || phase.format === 'bracket') && info?.rosterConfirmed && info.status !== 'preparing');
     if (phase === current && mounted?.ready === ready) {
       mounted.updateDeadline?.(info, picker.now());
       return;
@@ -139,7 +139,13 @@ export function bindHomePhases(initial, catalog) {
     if (ready) {
       view = entries.get(phase);
       if (!view) {
-        view = swissView(phase, templates, new URL(location.href), () => current === phase);
+        if (phase.format === 'bracket') {
+          view = {
+            dashboard: template.content.firstElementChild.cloneNode(true),
+            deadline: templates.deadline.cloneNode(true), agenda: summaries.get(phase),
+            entry: new URL(location.href), active: () => current === phase,
+          };
+        } else view = swissView(phase, templates, new URL(location.href), () => current === phase);
         view.ready = true;
         entries.set(phase, view);
       }
@@ -160,7 +166,7 @@ export function bindHomePhases(initial, catalog) {
     deadline = view.deadline;
     notes.replaceChildren(...(view.notes ? [view.notes] : []));
     panels.replaceChildren(...(ready
-      ? [view.editing, view.dashboard, view.suggestion, view.choices, view.toast]
+      ? [view.editing, view.dashboard, view.suggestion, view.choices, view.toast].filter(Boolean)
       : [view.dashboard]));
     if (!ready) return;
     if (view.started) {
@@ -170,7 +176,10 @@ export function bindHomePhases(initial, catalog) {
     view.started = true;
     view.dashboard.inert = true;
     view.dashboard.setAttribute('aria-busy', 'true');
-    import('./app.js').then(({ startSwissEdition }) => startSwissEdition(phase, view))
+    const start = phase.format === 'bracket'
+      ? import('./playoff-home.js').then(({ startPlayoffHome }) => startPlayoffHome(view, templates.dashboard))
+      : import('./app.js').then(({ startSwissEdition }) => startSwissEdition(phase, view));
+    start
       .then(controls => {
         view.controls = controls;
         view.dashboard.inert = false;

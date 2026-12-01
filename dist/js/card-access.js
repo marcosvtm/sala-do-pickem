@@ -2,6 +2,10 @@ import { personalSettings } from './state.js';
 
 // Compare the fields accepted for competition. Scenario locks belong to the local simulation.
 export function cardSignature(nick, state) {
+  if (state.stage === 'sg26-playoffs')
+    return JSON.stringify([nick.normalize('NFKC').trim().replace(/\s+/g, ' '), state.stage,
+      state.editionVersion, state.rulesVersion, state.acceptedRulesVersion, state.model, state.modelVersion ?? null,
+      ...['q1','q2','q3','q4','s1','s2','final','bronze'].map(key => state.picks?.[key] ?? null)]);
   return JSON.stringify([nick.normalize('NFKC').trim().replace(/\s+/g, ' '), state.stage, state.card, state.model,
     personalSettings(state), !state.weights && !state.base ? state.description?.trim() || '' : '']);
 }
