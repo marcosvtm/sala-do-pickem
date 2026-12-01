@@ -9,6 +9,8 @@ import {
   personalSettings,
 } from '../dist/js/state.js';
 import { scoredCardsSql, swissBuckets, majorRanking } from './standings.js';
+import { PLAYOFF_ID, publicPlayoffEdition, readPlayoffEdition, playoffWriteGuard } from './playoff-edition.js';
+import { playoffCardList, playoffCardSettings } from './playoff-cards.js';
 import { LEGACY_STAGE_ID, calendarPreview, packagedStageTwo, stageThreeEdition, withPublishedStudy, findStage, navigationCatalog, readStageInfo } from './stages.js';
 
 const json = (body, status = 200) =>
@@ -32,9 +34,27 @@ async function ownerHash(req) {
 function sameCardSettings(saved, requested) {
   if (saved === requested) return true;
   const prior = JSON.parse(saved), current = JSON.parse(requested);
+  if (prior.stage === PLAYOFF_ID || current.stage === PLAYOFF_ID) return false;
   if (!prior.editionVersion || !current.editionVersion) return false;
   current.editionVersion = prior.editionVersion;
   return JSON.stringify(current) === saved;
+}
+
+// A successful write may lose its HTTP response just before a new scientific edition is attached.
+// Acknowledge only the exact already-stored operation; this path never changes a card.
+async function frozenPlayoffRetry(db, req, edition, body, id, nick, single) {
+  const hash = await ownerHash(req);
+  if (!hash) return null;
+  const prior = await db.prepare('SELECT settings,revision,nick,participant_id FROM cards WHERE stage=? AND id=? AND edit_hash=? AND removed_at IS NULL')
+    .bind(PLAYOFF_ID, id, hash).first();
+  if (!prior || prior.nick !== nick) return null;
+  if (single ? prior.revision !== body.revision + 1 :
+      !Object.hasOwn(body,'participantId') || (body.participantId ?? id) !== prior.participant_id) return null;
+  const saved = JSON.parse(prior.settings);
+  const model = saved.seriesModel && { ...saved.seriesModel, stage:PLAYOFF_ID, editionVersion:saved.editionVersion,
+    id:saved.model, version:saved.modelVersion, configuration:saved.configuration };
+  const replay = playoffCardSettings({ ...edition, model }, body.state);
+  return replay.settings === prior.settings ? json({ id, revision:prior.revision }) : null;
 }
 
 async function changeCard(db, stage, now, id, hash, revision, update) {
@@ -43,9 +63,10 @@ async function changeCard(db, stage, now, id, hash, revision, update) {
     return failure('Use o navegador em que você salvou o cartão.', 403);
   if (!Number.isSafeInteger(revision) || revision < 1)
     return failure('Versão de cartão inválida.', 400);
+  const editionGuard = playoffWriteGuard(stage.playoffEdition);
   const guard =
-    ' WHERE stage=? AND id=? AND edit_hash=? AND revision=? AND removed_at IS NULL AND unixepoch() < ?';
-  const args = [stage.id, id, hash, revision, stage.closesAt / 1000];
+    ' WHERE stage=? AND id=? AND edit_hash=? AND revision=? AND removed_at IS NULL AND unixepoch() < ?' + editionGuard.sql;
+  const args = [stage.id, id, hash, revision, stage.closesAt / 1000, ...editionGuard.args];
   // Keep a scrubbed tombstone so a delayed create request cannot restore a deleted card.
   const result = update
     ? await db
@@ -132,13 +153,20 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
   }
   const requested = url.searchParams.getAll('stage');
   if (requested.length > 1) return failure('Informe apenas uma fase.', 400);
-  const stage = findStage(requested[0] ?? LEGACY_STAGE_ID, edition);
+  const playoffEditionRoute = url.pathname === '/api/playoffs/edition';
+  if (playoffEditionRoute && requested.length && requested[0] !== PLAYOFF_ID)
+    return failure('Fase incompatível com a chave dos playoffs.', 400);
+  if (playoffEditionRoute && req.method !== 'GET') return failure('Método indisponível.', 405);
+  const stageId = requested[0] ?? (playoffEditionRoute ? PLAYOFF_ID : LEGACY_STAGE_ID);
+  const playoffEdition = stageId === PLAYOFF_ID ? await readPlayoffEdition(db) : null;
+  const stage = findStage(stageId, edition, playoffEdition);
   if (!stage) return failure('Fase não encontrada.', 404);
   const info = await readStageInfo(stage, now, pausedStage, db);
   if (url.pathname === '/api/stage/participants' && req.method === 'GET')
     return json(await participantDirectory(db, stage.id));
-  if (url.pathname === '/api/stage' && req.method === 'GET')
-    return json({ serverTime: now, ...info, invitedTeams: stage.invitedTeams });
+  if ((url.pathname === '/api/stage' || playoffEditionRoute) && req.method === 'GET')
+    return json({ serverTime: now, ...info, invitedTeams: stage.invitedTeams,
+      ...(stageId === PLAYOFF_ID && { simulationAvailable: false, ...publicPlayoffEdition(playoffEdition) }) });
   if (info.status === 'preparing') {
     if (url.pathname === '/api/results' && req.method === 'GET' && futureAgendaConfig(stage.id))
       return json(await readFutureAgenda(stage.id, db, now, fetcher));
@@ -155,6 +183,10 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
   }
   if (url.pathname === '/api/results' && req.method === 'GET')
     return json(await stage.readResults(db, now, fetcher, true));
+  if (playoffEdition && (url.pathname === '/api/models' || url.pathname.startsWith('/api/models/'))) {
+    if (req.method === 'GET' && url.pathname === '/api/models') return json({ models: [], hasMore: false });
+    return failure('Os modelos suíços não se aplicam aos playoffs.', 409);
+  }
   if (req.method === 'GET' && url.pathname.startsWith('/api/models/')) {
     const publicId = url.pathname.slice('/api/models/'.length);
     const standalone = publicId.startsWith('m-');
@@ -219,6 +251,10 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
     });
   }
   if (req.method === 'GET') {
+    if (playoffEdition) {
+      if (!/^\d{1,5}$/.test(url.searchParams.get('page') ?? '0')) return failure('Página inválida.', 400);
+      return json(await playoffCardList(db, stage, info, now, url, ranking, fetcher));
+    }
     const live = await stage.readResults(db, now, fetcher);
     const bucket = swissBuckets(live.locks, stage.id);
     const raw = url.searchParams.get('page') ?? '0';
@@ -339,32 +375,57 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
       : failure('Identificador de modelo já utilizado.', 409);
   }
   const id = single ? cardId : body.id;
-  if (!uuid.test(id) || !validate(body.state, { stageId: stage.id }))
-    return failure('O cartão ou o modelo está incompleto.', 400);
-  const { card, model } = body.state;
-  if (stage.id !== LEGACY_STAGE_ID && !modelAvailable(stage.teams ?? [], model, body.state, stage.modelStatus))
-    return failure('O modelo escolhido ainda não está disponível nesta fase.', 409);
-  const usesStudy = model === 'study' ||
-    ((model === 'custom' || stage.id === stageThreeEdition.id) && mixWeights(body.state)?.study > 0);
-  const settings = JSON.stringify({
-    ...defaults(card, stage.id),
-    model,
-    ...personalSettings(body.state),
-    ...(stage.id !== LEGACY_STAGE_ID && { editionVersion: stage.editionVersion,
-      studyVersion: usesStudy ? studyFor(stage.id)?.version : undefined }),
-    ...(!body.state.weights &&
-    !body.state.base &&
-    body.state.description?.trim()
-      ? { description: body.state.description.trim() }
-      : {}),
-  });
+  if (!uuid.test(id))
+    return failure('Identificador do cartão inválido.', 400);
+  let settings;
+  if (playoffEdition) {
+    const checked = playoffCardSettings(playoffEdition, body.state);
+    if (!checked.settings) {
+      const receipt = checked.status === 409 && await frozenPlayoffRetry(db, req, playoffEdition, body, id, nick, single);
+      return receipt || failure(checked.message, checked.status);
+    }
+    settings = checked.settings;
+  } else {
+    const checked = swissCardSettings(stage, body.state);
+    if (checked instanceof Response) return checked;
+    settings = checked;
+  }
   const hash = await ownerHash(req);
+  if (playoffEdition && !hash) return failure('Use a chave de edição do seu cartão de playoffs.', 403);
+  if (playoffEdition && !single && !Object.hasOwn(body, 'participantId'))
+    return failure('Confirme o participante antes de salvar o cartão.', 400);
   if (single)
     return changeCard(db, stage, now, id, hash, body.revision, {
       nick,
       nickKey,
       settings,
     });
+  return insertCard(req, db, now, stage, body, nick, nickKey, hash, settings);
+}
+
+function swissCardSettings(stage, state) {
+  if (!validate(state, { stageId: stage.id }))
+    return failure('O cartão ou o modelo está incompleto.', 400);
+  const { card, model } = state;
+  if (stage.id !== LEGACY_STAGE_ID && !modelAvailable(stage.teams ?? [], model, state, stage.modelStatus))
+    return failure('O modelo escolhido ainda não está disponível nesta fase.', 409);
+  const usesStudy = model === 'study' ||
+    ((model === 'custom' || stage.id === stageThreeEdition.id) && mixWeights(state)?.study > 0);
+  return JSON.stringify({
+    ...defaults(card, stage.id),
+    model,
+    ...personalSettings(state),
+    ...(stage.id !== LEGACY_STAGE_ID && { editionVersion: stage.editionVersion,
+      studyVersion: usesStudy ? studyFor(stage.id)?.version : undefined }),
+    ...(!state.weights &&
+    !state.base &&
+    state.description?.trim()
+      ? { description: state.description.trim() }
+      : {}),
+  });
+}
+
+async function insertCard(req, db, now, stage, body, nick, nickKey, hash, settings) {
   if (req.headers.has('X-Card-Key') && !hash)
     return failure('Chave do cartão inválida.', 400);
   const linked = req.headers.has('X-Major-Code') ? await authenticatedParticipant(req, db) : null;
@@ -378,7 +439,7 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
     return failure('Escolha um participante da lista.', 400);
   if (choosing && linked && selected !== linked.id)
     return failure('Confira o participante escolhido antes de salvar.', 400);
-  const participantId = selected ?? linked?.id ?? id;
+  const participantId = selected ?? linked?.id ?? body.id;
   const retry = async () => {
     const prior = await db
       .prepare(
@@ -406,14 +467,15 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
     }
   }
   // The database clock guards the actual insert as well as the request-time gate.
+  const editionGuard = playoffWriteGuard(stage.playoffEdition);
   const result = await db
     .prepare(
       `INSERT INTO cards(id,stage,nick,nick_key,submitted,settings,edit_hash,participant_id)
     SELECT ?,?,?,?,unixepoch(),?,?,? WHERE unixepoch() < ? AND NOT EXISTS (
       SELECT 1 FROM cards WHERE stage=? AND id=? AND removed_at IS NULL
-    ) ${choiceGuard} ON CONFLICT DO NOTHING`
+    ) ${choiceGuard}${editionGuard.sql} ON CONFLICT DO NOTHING`
     )
-    .bind(body.id, stage.id, nick, nickKey, settings, hash, participantId, stage.closesAt / 1000, stage.id, participantId, ...choiceArgs)
+    .bind(body.id, stage.id, nick, nickKey, settings, hash, participantId, stage.closesAt / 1000, stage.id, participantId, ...choiceArgs, ...editionGuard.args)
     .run();
   if (result.meta.changes) return json({ id: body.id }, 201);
   if (await retry()) return json({ id: body.id });

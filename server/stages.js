@@ -10,6 +10,7 @@ import { CLOSE, SOURCE, START, emptyLocks, liveResults, createSwissResultReader 
 import { lastSwissSeries, STAGE_TWO, threeHours } from './stage2-activation.js';
 import { majorPhases } from '../dist/js/major-phases.js';
 import { SCORE_POLL_MS, SCHEDULE_FRESH_MS } from '../dist/js/schedule.js';
+import { PLAYOFF_ID, readPlayoffEdition } from './playoff-edition.js';
 
 // Unscoped links and requests from the first release always refer to this roster.
 export const LEGACY_STAGE_ID = stageOne.id;
@@ -73,8 +74,13 @@ const phases = [
   { id: majorPhases[3].id, name: majorPhases[3].name, rosterConfirmed: false },
 ];
 
-export function findStage(id, edition) {
+export function findStage(id, edition, playoffEdition) {
   const phase = phases.find(item => item.id === id);
+  if (id === PLAYOFF_ID && playoffEdition) {
+    const { teams, source, editionVersion, startsAt, closesAt, opensNotBefore } = playoffEdition;
+    return { ...phase, teams, source, editionVersion, startsAt, closesAt, opensNotBefore,
+      rosterConfirmed: true, playoffEdition, readResults: (db, now, fetcher) => readFutureAgenda(id, db, now, fetcher) };
+  }
   if (!phase || id !== STAGE_TWO || !edition) return phase;
   const startsAt = Date.parse(edition.startsAt);
   return {
@@ -121,18 +127,18 @@ function displayStatus(info, completed, locks, schedule, now) {
   return 'future';
 }
 
-export function stageCatalog(now, snapshots = [], pausedStage, edition) {
+export function stageCatalog(now, snapshots = [], pausedStage, edition, playoffEdition) {
   let previousSchedule;
   const stages = phases.map((item, i) => {
-    const phase = findStage(item.id, edition);
+    const phase = findStage(item.id, edition, playoffEdition);
     const info = stageInfo(phase, now, pausedStage, previousSchedule);
     const row = snapshots.find(snapshot => snapshot.stage === phase.id);
     const locks = row ? JSON.parse(row.locks) : [];
     const schedule = row?.schedule ? JSON.parse(row.schedule) : null;
     previousSchedule = schedule;
     const completed = (majorPhases[i].format === 'swiss' && locks.length === 33 &&
-      locks.every(side => side === 0 || side === 1)) || Boolean(!phase.rosterConfirmed && futureAgendaConfig(phase.id) &&
-      schedule?.games?.length && schedule.games.every(game => game.status === 'end'));
+      locks.every(side => side === 0 || side === 1)) || Boolean(phase.id === PLAYOFF_ID &&
+      schedule?.games?.length === 8 && schedule.games.every(game => game.status === 'end' && !game.awaitingOfficial));
     const startDate = info.startsAt ? localStartDay.format(info.startsAt) : majorPhases[i].startDate;
     return { ...info, completed, startDate,
       displayStatus: displayStatus(info, completed, locks, schedule, now) };
@@ -141,10 +147,11 @@ export function stageCatalog(now, snapshots = [], pausedStage, edition) {
   return { defaultStage: next.id, stages };
 }
 
-export async function navigationCatalog(db, now, fetcher, defer, pausedStage, edition) {
+export async function navigationCatalog(db, now, fetcher, defer, pausedStage, edition, playoffEdition) {
   if (!db) return stageCatalog(now, [], pausedStage);
+  if (playoffEdition === undefined) playoffEdition = await readPlayoffEdition(db);
   const { results } = await db.prepare('SELECT stage,locks,schedule,attempted FROM stage_results').bind().all();
-  const catalog = stageCatalog(now, results, pausedStage, edition);
+  const catalog = stageCatalog(now, results, pausedStage, edition, playoffEdition);
   // A visitor on Ranking or Modelos can keep the schedule fresh without delaying navigation.
   if (defer) {
     for (const stage of catalog.stages) {
@@ -163,7 +170,7 @@ export async function navigationCatalog(db, now, fetcher, defer, pausedStage, ed
       if (!stage.rosterConfirmed || now < stage.startsAt) continue;
       const row = results.find(entry => entry.stage === stage.id);
       if (row && now - row.attempted < SCORE_POLL_MS) continue;
-      defer(findStage(stage.id, edition).readResults(db, now, fetcher, true));
+      defer(findStage(stage.id, edition, playoffEdition).readResults(db, now, fetcher, true));
     }
   }
   return catalog;

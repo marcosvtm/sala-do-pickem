@@ -90,7 +90,8 @@ for (const [id, expected] of expectedPeople) {
     } else assert.equal(part, undefined);
   }
   assert.equal(row.hits, Object.values(row.phases).reduce((sum, p) => sum + p.hits, 0));
-  assert.equal(row.place, 1 + overall.rows.filter(r => r.hits > row.hits).length);
+  assert.equal(row.place, 1 + overall.rows.filter(r => r.hits > row.hits ||
+    (r.hits === row.hits && r.credits > row.credits)).length);
 }
 const both = [...expectedPeople.values()].filter(p => Object.keys(p).length === 2).length;
 assert.equal(both, 7);

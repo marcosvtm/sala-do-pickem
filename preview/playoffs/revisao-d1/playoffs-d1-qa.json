@@ -1,0 +1,39 @@
+{
+  "bytes": 690960,
+  "at": "2026-12-01T22:17:03.407Z",
+  "screens": [
+    {
+      "width": 1280,
+      "initial": {
+        "domMs": 34.100000001490116,
+        "viewport": 1280,
+        "scroll": 1280
+      },
+      "analysisMs": 1.199999999254942,
+      "simulationRenderMs": 0.4000000022351742,
+      "externalRequests": 0
+    },
+    {
+      "width": 390,
+      "initial": {
+        "domMs": 56.399999998509884,
+        "viewport": 390,
+        "scroll": 390
+      },
+      "analysisMs": 0.6999999992549419,
+      "simulationRenderMs": 0.5,
+      "externalRequests": 0
+    },
+    {
+      "width": 360,
+      "initial": {
+        "domMs": 31.699999999254942,
+        "viewport": 360,
+        "scroll": 360
+      },
+      "analysisMs": 0.7999999970197678,
+      "simulationRenderMs": 0.3999999985098839,
+      "externalRequests": 0
+    }
+  ]
+}

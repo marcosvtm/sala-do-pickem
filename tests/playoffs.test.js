@@ -1,0 +1,182 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { analyzePlayoffs, normalizePlayoffDraft, playoffCandidates, playoffModelIssue,
+  scorePlayoffCard, validPlayoffCard, validQuarterfinals } from '../dist/js/playoffs.js';
+
+const pairs = [['A', 'B'], ['C', 'D'], ['E', 'F'], ['G', 'H']];
+const real = { q1: 'A', q2: 'C', q3: 'E', q4: 'G', s1: 'A', s2: 'E', final: 'A', bronze: 'G' };
+const predicted = { q1: 'A', q2: 'D', q3: 'F', q4: 'G', s1: 'A', s2: 'F', final: 'A', bronze: 'G' };
+const positions = ['q1', 'q2', 'q3', 'q4', 's1', 's2', 'final', 'bronze'];
+
+function matrices(bo3, bo5) {
+  // Deliberately unlike the bracket order to catch a mistaken seed/row lookup.
+  const teamIds = ['F', 'A', 'H', 'B', 'G', 'C', 'D', 'E'];
+  const matrix = f => teamIds.map((_, i) => teamIds.map((_, j) =>
+    i === j ? 0.5 : i < j ? f(i, j) : 1 - f(j, i)));
+  return { teamIds, probabilities: { 3: matrix(bo3), 5: matrix(bo5) } };
+}
+
+// Independent expansion of the match tree, including the teams which actually lose
+// both semifinals. Fractional dyadic probabilities make primary and secondary ties exact.
+function oracleOutcomes(model) {
+  const play = ([a, b], format) => {
+    const p = model.probabilities[format][model.teamIds.indexOf(a)][model.teamIds.indexOf(b)];
+    return [[a, b, p], [b, a, 1 - p]];
+  };
+  function roundOutcomes(matches) {
+    let paths = [{ winners: [], losers: [], mass: 1 }];
+    for (const pair of matches) {
+      paths = paths.flatMap(path => play(pair, 3).map(([w, l, p]) => ({
+        winners: [...path.winners, w], losers: [...path.losers, l], mass: path.mass * p,
+      })));
+    }
+    return paths;
+  }
+  const results = [];
+  for (const q of roundOutcomes(pairs)) {
+    const [q1, q2, q3, q4] = q.winners;
+    for (const s of roundOutcomes([[q1, q2], [q3, q4]])) {
+      const [s1, s2] = s.winners;
+      for (const [final,, pFinal] of play(s.winners, 5)) {
+        for (const [bronze,, pBronze] of play(s.losers, 3)) {
+          results.push({ picks: { q1, q2, q3, q4, s1, s2, final, bronze },
+            mass: q.mass * s.mass * pFinal * pBronze });
+        }
+      }
+    }
+  }
+  return results;
+}
+
+function oracleScore(card, official) {
+  const hits = positions.map(key => Number(card[key] === official[key]));
+  const quarter = hits[0] + hits[1] + hits[2] + hits[3];
+  const semi = hits[4] + hits[5];
+  const credits = Number(quarter >= 2) + Number(semi >= 1) + hits[6];
+  return { points: 2 * (quarter + semi + hits[6]) + hits[7], credits,
+    qualifies: credits === 3, bronzeHit: hits[7] };
+}
+
+test('D1 preserves still-possible downstream choices and validates both predicted semifinal losers', () => {
+  assert.equal(validQuarterfinals(pairs), true);
+  assert.equal(validQuarterfinals([...pairs.slice(0, 3), ['G', 'B']]), false);
+  assert.ok(validPlayoffCard(pairs, predicted));
+  assert.ok(validPlayoffCard(pairs, { ...predicted, bronze: null }));
+  assert.equal(validPlayoffCard(pairs, { ...predicted, bronze: 'F' }), false);
+  assert.equal(validPlayoffCard(pairs, { ...predicted, s2: null }), false);
+  assert.equal(validPlayoffCard(pairs, { ...predicted, extra: 'A' }), false);
+  assert.deepEqual(playoffCandidates(pairs, predicted, 'bronze'), ['D', 'G']);
+  const changed = normalizePlayoffDraft(pairs, { ...predicted, s1: 'D' });
+  assert.deepEqual(changed, { ...predicted, s1: 'D', final: null });
+  assert.deepEqual(normalizePlayoffDraft(pairs, { ...predicted, s2: 'G' }),
+    { ...predicted, s2: 'G', bronze: null });
+  const changedQuarter = normalizePlayoffDraft(pairs, { ...predicted, q3: 'E' });
+  assert.equal(changedQuarter.s2, null);
+  assert.equal(changedQuarter.final, 'A');
+  assert.equal(changedQuarter.bronze, 'G');
+  const empty = normalizePlayoffDraft(pairs, {});
+  assert.deepEqual(playoffCandidates(pairs, empty, 'q1'), ['A', 'B']);
+  assert.deepEqual(playoffCandidates(pairs, empty, 'bronze'), []);
+  assert.deepEqual(playoffCandidates(pairs, { ...predicted, s2: null }, 'bronze'), []);
+  assert.equal(Object.values(empty).every(value => value === null), true);
+});
+
+test('D1 positions, bronze, independent sporting credits, missing evidence and early challenge states', () => {
+  const s = scorePlayoffCard(pairs, predicted, real);
+  assert.equal(s.points, 9);
+  assert.equal(s.hits, 5);
+  assert.equal(s.participation, 'achieved');
+  assert.equal(s.sportingCredits, 3);
+  assert.deepEqual(s.challenges, { quarters: 'achieved', semis: 'achieved', champion: 'achieved' });
+  assert.equal(scorePlayoffCard(pairs, real, real).points, 15);
+  const partial = scorePlayoffCard(pairs, predicted, { q1: 'B', q2: 'C' });
+  assert.deepEqual(partial.challenges, { quarters: 'possible', semis: 'possible', champion: 'failed' });
+  assert.equal(partial.positions.final, 'miss');
+  assert.equal(scorePlayoffCard(pairs, predicted, {}, { closed: false }).challenges.champion, 'pending');
+  assert.ok(scorePlayoffCard(pairs, predicted, {}, { closed: false }).provisional);
+  assert.equal(scorePlayoffCard(pairs, predicted, { ...real, final: 'F' }).points, null);
+  assert.equal(scorePlayoffCard(pairs, predicted, null).challenges.semis, 'unknown');
+  assert.equal(scorePlayoffCard(pairs, predicted, real, { eligible: null }).participation, 'unknown');
+  assert.equal(scorePlayoffCard(pairs, predicted, real, { eligible: false }).points, null);
+  assert.equal(scorePlayoffCard(pairs, null, real).participation, 'failed');
+  assert.equal(scorePlayoffCard(pairs, { ...predicted, bronze: null }, real).points, 8);
+  assert.equal(scorePlayoffCard(pairs, { ...predicted, bronze: null }, real).sportingCredits, 3);
+  const zero = { q1: 'B', q2: 'D', q3: 'F', q4: 'H', s1: 'D', s2: 'F', final: 'D', bronze: 'B' };
+  assert.deepEqual([scorePlayoffCard(pairs, zero, real).points, scorePlayoffCard(pairs, zero, real).participation], [0, 'achieved']);
+});
+
+test('D1 exact oracle compares all 65,536 card/result pairs and checks the symmetric limits', () => {
+  const fair = matrices(() => 0.5, () => 0.5);
+  const worlds = oracleOutcomes(fair);
+  assert.equal(new Set(worlds.map(x => JSON.stringify(x.picks))).size, 256);
+  for (const { picks: card } of worlds) {
+    let passed = 0, bronze = 0;
+    for (const { picks: result } of worlds) {
+      const ref = oracleScore(card, result);
+      const computed = scorePlayoffCard(pairs, card, result);
+      assert.equal(computed.points, ref.points);
+      assert.equal(computed.sportingCredits, ref.credits);
+      passed += ref.qualifies;
+      bronze += ref.bronzeHit;
+    }
+    assert.equal(passed, 28);
+    assert.equal(bronze, 32);
+  }
+  const fairAnalysis = analyzePlayoffs(pairs, fair, predicted);
+  assert.equal(fairAnalysis.recommendation.jointProbability, 28 / 256);
+  assert.equal(fairAnalysis.recommendation.bronzeProbability, 32 / 256);
+  assert.equal(fairAnalysis.card.expectedPoints, 5.375);
+});
+
+test('D1 recommendation keeps the primary optimum and maximizes unconditional bronze probability among its ties', () => {
+  const law = matrices((a, b) => (1 + (a * 5 + b * 3 + 5) % 7) / 8, (a, b) => (1 + (a + 2 * b) % 3) / 4);
+  const outcomes = oracleOutcomes(law);
+  assert.equal(outcomes.reduce((s, x) => s + x.mass, 0), 1);
+  const combinations = outcomes.map(({ picks: card }) => {
+    let joint = 0, bronze = 0, points = 0;
+    for (const { mass, picks: actual } of outcomes) {
+      const ref = oracleScore(card, actual);
+      if (ref.qualifies) joint += mass;
+      if (ref.bronzeHit) bronze += mass;
+      points += mass * ref.points;
+    }
+    return { card, joint, bronze, points };
+  });
+  combinations.sort((a, b) => b.joint - a.joint || b.bronze - a.bronze);
+  const best = combinations[0];
+  const report = analyzePlayoffs(pairs, law, predicted);
+  assert.equal(report.available, true);
+  assert.equal(report.outcomeCount, 256);
+  assert.equal(report.titlePaths, 128);
+  assert.equal(report.recommendation.jointProbability, best.joint);
+  assert.equal(report.recommendation.bronzeProbability, best.bronze);
+  // C beats H head-to-head with 62.5%, but H is more likely to win the actual bronze.
+  assert.deepEqual(playoffCandidates(pairs, report.recommendation.picks, 'bronze'), ['C', 'H']);
+  assert.equal(law.probabilities[3][law.teamIds.indexOf('C')][law.teamIds.indexOf('H')], 0.625);
+  assert.equal(report.recommendation.picks.bronze, 'H');
+  const given = combinations.find(x => positions.every(key => x.card[key] === predicted[key]));
+  assert.deepEqual(report.card, { picks: predicted, jointProbability: given.joint,
+    bronzeProbability: given.bronze, expectedPoints: given.points });
+  const noBronze = analyzePlayoffs(pairs, law, { ...predicted, bronze: null }).card;
+  assert.equal(noBronze.jointProbability, given.joint);
+  assert.equal(noBronze.bronzeProbability, 0);
+  assert.equal(noBronze.expectedPoints, given.points - given.bronze);
+});
+
+test('D1 manual card remains available when the model lacks MD5; deterministic series receive full mass', () => {
+  const certain = matrices(() => 1, () => 0);
+  const report = analyzePlayoffs(pairs, certain);
+  assert.equal(report.recommendation.jointProbability, 1);
+  assert.equal(report.recommendation.bronzeProbability, 1);
+  // Many fully-qualifying cards can share both maxima. Inspect the card with all actual winners.
+  const truth = oracleOutcomes(certain).find(x => x.mass === 1).picks;
+  assert.equal(analyzePlayoffs(pairs, certain, truth).card.expectedPoints, 15);
+  assert.equal(playoffModelIssue(pairs, certain), null);
+  delete certain.probabilities[5];
+  assert.ok(validPlayoffCard(pairs, truth));
+  assert.match(analyzePlayoffs(pairs, certain).reason, /MD5/);
+  assert.equal(analyzePlayoffs(pairs).available, false);
+  certain.probabilities[5] = certain.probabilities[3].map(row => [...row]);
+  certain.probabilities[3][1][0] = NaN;
+  assert.match(playoffModelIssue(pairs, certain), /MD3/);
+});

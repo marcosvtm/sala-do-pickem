@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Playoffs · Pick’em dos Broxinhas</title>
+ <link rel="stylesheet" href="../../dist/style.css">
+ <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+ <header><div class="wrap top">
+  <a class="brand" href="#cartao"><img src="../../dist/assets/singapore-lion.svg" alt="">Pick’em dos Broxinhas</a>
+  <span class="preview-note"><i></i> Prévia com dados fictícios</span>
+ </div></header>
+ <main class="wrap">
+  <section class="hero preview-hero">
+   <img class="hero-art" src="../../dist/assets/fallen-farewell.webp" alt="">
+   <div class="hero-copy"><span class="kicker"><i></i>PGL MAJOR · SINGAPURA 2026</span>
+    <h1>Chave dos <em>Playoffs</em></h1>
+    <p>Escolha quem avança nas quartas e semifinais, quem leva o título e quem fica com o bronze.</p>
+   </div>
+  </section>
+  <nav class="views" aria-label="Visualização"><a href="#cartao">Cartão</a><a href="#simulacao">Simulação</a><a href="#ranking" aria-label="Ranking Broxas">Ranking<span class="wide-tab"> Broxas</span></a></nav>
+  <div id="content"></div>
+  <p class="sr-preview" role="status" id="announce"></p>
+ </main>
+ <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+ <script src="app.js" type="module"></script>
+</body></html>
