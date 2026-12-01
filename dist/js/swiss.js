@@ -44,7 +44,7 @@ function pairGroup(group, seen, round) {
   return pattern.map(([i, j]) => [group[i], group[j]]);
 }
 
-export function tournament(decide) {
+export function tournament(decide, stageId) {
   const wins = Array(16).fill(0),
     losses = Array(16).fill(0),
     seen = Array(16).fill(0);
@@ -75,7 +75,7 @@ export function tournament(decide) {
       }
     }
     for (const [a, b] of games) {
-      const bo = wins[a] === 2 || losses[a] === 2 ? 3 : 1;
+      const bo = stageId === 'sg26-s3-v1' || wins[a] === 2 || losses[a] === 2 ? 3 : 1;
       const left = decide(a, b, bo, match++, round);
       wins[left ? a : b]++;
       losses[left ? b : a]++;
@@ -99,7 +99,7 @@ export function score(card, records) {
 }
 
 // Later rounds become available as soon as every earlier result has been entered.
-export function availableGames(locks) {
+export function availableGames(locks, stageId) {
   const rounds = [];
   let available = true;
   tournament((a, b, bo, match, round) => {
@@ -110,6 +110,6 @@ export function availableGames(locks) {
     }
     if (available) (rounds[round] ??= []).push({ a, b, bo, match });
     return locks[match] !== 1;
-  });
+  }, stageId);
   return rounds;
 }

@@ -25,7 +25,7 @@ const db = openDb(
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
-    if (url.pathname.startsWith('/api/') || url.pathname === '/data/edition-s2.json') {
+    if (url.pathname.startsWith('/api/') || /^\/data\/edition-s[23]\.json$/.test(url.pathname)) {
       const chunks = [];
       let size = 0;
       for await (const chunk of req) {

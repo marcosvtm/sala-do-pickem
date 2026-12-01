@@ -12,7 +12,7 @@ import { wilson } from './simulation.js';
 import { bindSaving, readReceipt } from './save-card.js';
 import { bindFollowCard } from './follow-card.js';
 import { bindPreviousModels } from './previous-models.js';
-import { editKey } from './card-access.js';
+import { editKey, readTabDraft } from './card-access.js';
 
 const percent = (p) =>
   (100 * p).toLocaleString('pt-BR', {
@@ -78,12 +78,25 @@ export async function startSwissEdition(edition, view) {
     $('editingBanner').hidden = false;
   }
   let saved;
+  let draftRevision;
   try {
     saved = editingCard
       ? editingCard.settings
       : entry.hash.startsWith('#c=')
         ? JSON.parse(atob(entry.hash.slice(3)))
         : JSON.parse(localStorage.getItem(stage.id));
+    if (editingCard) {
+      let draft;
+      try { draft = JSON.parse(sessionStorage.getItem('edit-draft:' + stage.id + ':' + editId)); } catch {}
+      if (draft?.revision === editingCard.revision && validate(draft.settings, { draft: true, stageId: stage.id }))
+        saved = draft.settings;
+    } else if (!entry.hash.startsWith('#c=')) {
+      const draft = readTabDraft(stage, receipt?.token);
+      if (draft && validate(draft.settings, { draft: true, stageId: stage.id })) {
+        saved = draft.settings;
+        draftRevision = draft.revision;
+      }
+    }
     // Early versions could register a card before writing a local draft.
     if (
       !saved &&
@@ -131,6 +144,13 @@ export async function startSwissEdition(edition, view) {
       stage.teams.forEach((t, i) => $(id).add(option(t.name, i)));
     $('left').value = 13;
     $('right').value = 5;
+    if (edition.key === 'stage-3') {
+      $('bo').value = '3';
+      $('bo').disabled = true;
+      const strengthFormat = $('strengthFormat');
+      strengthFormat.querySelector('[value="1"]').closest('label').remove();
+      strengthFormat.querySelector('[value="3"]').checked = true;
+    }
   }
   if (entry.hash.startsWith('#c=')) persist();
   bind();
@@ -244,7 +264,7 @@ export async function startSwissEdition(edition, view) {
       follow(closed);
       renderCard();
       invalidate();
-    }, $
+    }, $, draftRevision
   );
   if (homeView) {
     const identity = savedModelIdentity(stage, () => state);
@@ -271,7 +291,7 @@ export async function startSwissEdition(edition, view) {
     () => {
       runHint();
       invalidate();
-    }, $
+    }, $, stage.id
   );
   const feedReady = bindFeed(stage, bracket.setOfficial, (feed) => {
     bracket.setSchedule?.(feed);
@@ -339,8 +359,14 @@ export async function startSwissEdition(edition, view) {
     toastTimer = setTimeout(() => ($('toast').textContent = ''), 3200);
   }
   function persist() {
-    if (editingCard || sharedSimulation) return;
+    if (sharedSimulation) return;
     try {
+      if (editingCard) {
+        sessionStorage.setItem('edit-draft:' + stage.id + ':' + editId, JSON.stringify({
+          revision: editingCard.revision, settings: state,
+        }));
+        return;
+      }
       if (followedCard) {
         const key = 'card-simulation:' + stage.id + ':' + followedCard.id;
         localStorage.setItem(key, JSON.stringify(state));
@@ -607,6 +633,7 @@ export async function startSwissEdition(edition, view) {
     if (view.active() && !needsCard()) delay = setTimeout(() => start('preview'), 180);
   }
   function invalidate({ editing = false } = {}) {
+    refreshSaving?.();
     refreshSuggestion?.();
     clearTimeout(delay);
     cancelWorker();
@@ -669,6 +696,7 @@ export async function startSwissEdition(edition, view) {
       mode,
       state,
       teams: stage.teams,
+      modelStatus: stage.modelStatus,
       seconds: Number($('seconds').value),
     });
   }

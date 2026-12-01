@@ -150,7 +150,7 @@ export function loadStageBoard(phase, root, active) {
     deadline = data.closesAt;
     clockOffset = data.serverTime - Date.now();
     syncLock();
-    const { teams, finished } = progress(data.live.locks);
+    const { teams, finished } = progress(data.live.locks, stage.id);
     $('feed').textContent =
       finished.length +
       ' de 33 partidas encerradas' +

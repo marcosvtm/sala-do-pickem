@@ -1,9 +1,9 @@
 import { availableGames } from './swiss.js';
 
-export function progress(locks) {
+export function progress(locks, stageId) {
   const teams = Array.from({ length: 16 }, () => ({ wins: 0, losses: 0 }));
   const finished = [];
-  for (const round of availableGames(locks))
+  for (const round of availableGames(locks, stageId))
     for (const game of round) {
       const side = locks[game.match];
       if (side === -1) continue;

@@ -2,6 +2,9 @@
 
 Propostas para decisão do grupo em 27/11/2026. A ordem abaixo considera o que ajuda já durante o Stage 2 e o que ganha valor depois da final. O [planejamento do campeonato](planejamento-stage-2-e-playoffs.md) reúne os compromissos de entrega.
 
+
+**Decisão de 01/12.** As melhorias opcionais de interface, desempenho e celebração aguardam a reconciliação estratégica. Os drafts de miniaturas do Geral já estão disponíveis para avaliação pelo organizador. A ajuda contextual e a medição de desempenho continuam como sugestões independentes. [Fila central e critérios do 007](https://github.com/marcosvtm/sala-do-pickem/blob/main/docs/pedidos-e-prioridades.md#pedido-ativo-007---miniaturas-dos-cartões-no-ranking-geral)
+
 ## Para o Stage 2 · Mais espaço para o que o jogador veio fazer
 
 | Onde | Mudança sugerida | Como avaliar |

@@ -62,7 +62,7 @@ function swissView(phase, templates, entry, active) {
   const summary = document.createElement('summary');
   summary.textContent = 'Agenda do ' + phase.name;
   const link = nodes.schedule.querySelector('.hltv-event');
-  if (phase.key === 'stage-2') link.href = 'https://www.hltv.org/events/9304/matches';
+  link.href = phase.hltvMatches;
   link.title = summary.textContent + ' na HLTV (abre em nova aba)';
   link.setAttribute('aria-label', link.title);
   nodes.schedule.querySelector('h2').remove();

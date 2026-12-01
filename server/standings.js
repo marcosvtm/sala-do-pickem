@@ -6,8 +6,8 @@ export const scoredCardsSql = `SELECT id,nick,submitted,revision,settings,partic
    WHERE json_extract(?, '$[' || p.value || ']')= CASE WHEN p.key<2 THEN 0 WHEN p.key<8 THEN 1 ELSE 2 END) hits
   FROM cards WHERE stage=? AND removed_at IS NULL`;
 
-export function swissBuckets(locks) {
-  return JSON.stringify(progress(locks).teams.map(({ wins, losses }) =>
+export function swissBuckets(locks, stageId) {
+  return JSON.stringify(progress(locks, stageId).teams.map(({ wins, losses }) =>
     wins === 3 ? (losses === 0 ? 0 : 1) : losses === 3 && wins === 0 ? 2 : -1
   ));
 }
@@ -47,7 +47,7 @@ export async function majorRanking(db, now, fetcher, page, size, edition) {
     const { results } = await db.prepare(`WITH scored AS (${scoredCardsSql})
       SELECT id,nick,hits,participantId,json_extract(settings,'$.model') AS model,
       coalesce(json_extract(settings,'$.formVersion'),1) AS formVersion FROM scored`)
-      .bind(swissBuckets(live.locks), phase.id).all();
+      .bind(swissBuckets(live.locks, phase.id), phase.id).all();
     for (const row of results) cards.push({ ...row, stage: phase.id });
   }
   const rows = overallStandings(cards);

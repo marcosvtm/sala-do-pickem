@@ -4,6 +4,7 @@ import stageOne from '../dist/data/stage.json' with { type: 'json' };
 import stageTwoInvites from '../dist/data/stage2-invites.json' with { type: 'json' };
 import stageTwoSchedule from '../dist/data/stage2-schedule.json' with { type: 'json' };
 import stageTwoEdition from '../dist/data/edition-s2.json' with { type: 'json' };
+import stageThreeEdition from '../dist/data/edition-s3.json' with { type: 'json' };
 import { CLOSE, SOURCE, START, emptyLocks, liveResults, createSwissResultReader } from './results.js';
 import { lastSwissSeries, STAGE_TWO, threeHours } from './stage2-activation.js';
 import { majorPhases } from '../dist/js/major-phases.js';
@@ -44,9 +45,15 @@ const phases = [
     invitedTeams: stageTwoInvites.teams,
   },
   {
-    id: majorPhases[2].id, name: majorPhases[2].name, rosterConfirmed: false,
-    // PGL groupStageEndpoint?stage=3, round 5 match 3, schedule checked on November 24.
-    lastSeriesAt: Date.parse('2026-12-06T19:00:00+08:00'),
+    id: stageThreeEdition.id, name: majorPhases[2].name, rosterConfirmed: true,
+    startsAt: Date.parse(stageThreeEdition.startsAt),
+    closesAt: Date.parse(stageThreeEdition.startsAt) - 3600000,
+    opensNotBefore: stageThreeEdition.opensNotBefore,
+    lastSeriesAt: lastSwissSeries(stageThreeEdition.games),
+    teams: stageThreeEdition.teams, modelStatus: stageThreeEdition.modelStatus,
+    editionVersion: stageThreeEdition.editionVersion,
+    source: stageThreeEdition.sources.schedule,
+    readResults: createSwissResultReader(stageThreeEdition, stageThreeEdition.sources.schedule),
   },
   { id: majorPhases[3].id, name: majorPhases[3].name, rosterConfirmed: false },
 ];
@@ -63,7 +70,7 @@ export function findStage(id, edition) {
   };
 }
 
-export { stageTwoEdition as packagedStageTwo };
+export { stageTwoEdition as packagedStageTwo, stageThreeEdition };
 
 function stageInfo(phase, now, pausedStage, previousSchedule) {
   const previous = phases[phases.findIndex(item => item.id === phase.id) - 1];
@@ -109,7 +116,7 @@ export function stageCatalog(now, snapshots = [], pausedStage, edition) {
     const schedule = row?.schedule ? JSON.parse(row.schedule) : null;
     previousSchedule = schedule;
     const completed = (majorPhases[i].format === 'swiss' && locks.length === 33 &&
-      locks.every(side => side === 0 || side === 1)) || Boolean(futureAgendaConfig(phase.id) &&
+      locks.every(side => side === 0 || side === 1)) || Boolean(!phase.rosterConfirmed && futureAgendaConfig(phase.id) &&
       schedule?.games?.length && schedule.games.every(game => game.status === 'end'));
     const startDate = info.startsAt ? localStartDay.format(info.startsAt) : majorPhases[i].startDate;
     return { ...info, completed, startDate,

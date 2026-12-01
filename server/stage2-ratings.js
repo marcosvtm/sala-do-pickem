@@ -86,14 +86,14 @@ export function replayForm(games, cutoff) {
 }
 
 // Names can change and the Valve table may list multiple rosters under the same organization.
-export function valvePoints(markdown, ids, date) {
+export function valvePoints(markdown, ids, date, rosters = checkpoint.teams) {
   if (!markdown.startsWith('### Standings as of ' + date.replaceAll('-', '_'))) return null;
   const rows = markdown.split('\n').map(line => line.split('|').map(cell => cell.trim()))
     .filter(cells => /^\d+$/.test(cells[1]) && /^[1-9]\d*$/.test(cells[2]))
     .map(cells => ({ points: Number(cells[2]), roster: new Set(cells[4].split(',').map(playerKey)) }));
   const assigned = new Set(), positions = {};
   for (const id of ids) {
-    const roster = checkpoint.teams[id]?.roster;
+    const roster = rosters[id]?.roster;
     if (!roster) return null;
     const matches = rows.map((row, index) => ({ ...row, index, core: roster.filter(player => row.roster.has(player)).length }))
       .filter(row => row.core >= 3).sort((a, b) => b.core - a.core);

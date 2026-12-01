@@ -1,0 +1,1222 @@
+{
+  "id": "sg26-s3-v1",
+  "version": "sg26-s3-20261201",
+  "editionVersion": "sg26-s3-20261201.1",
+  "revision": 1,
+  "cutoff": "2026-12-01T17:26:00Z",
+  "startsAt": "2026-12-02T04:00:00.000Z",
+  "opensNotBefore": 1796133600000,
+  "teams": [
+    {
+      "id": "mouz",
+      "name": "MOUZ",
+      "short": "MOUZ",
+      "logo": "mouz.svg",
+      "vrs": 1960,
+      "hltvRank": 2,
+      "elo": 224.62863713,
+      "formElo": 183.61906388,
+      "formEvidence": {
+        "series": 35,
+        "opponents": 19,
+        "externalSeries": 13,
+        "externalOpponents": 8,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "vitality",
+      "name": "Team Vitality",
+      "short": "VIT",
+      "logo": "vitality.svg",
+      "vrs": 1922,
+      "hltvRank": 4,
+      "elo": 92.4665647,
+      "formElo": 69.55545323,
+      "formEvidence": {
+        "series": 32,
+        "opponents": 19,
+        "externalSeries": 9,
+        "externalOpponents": 5,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "furia",
+      "name": "FURIA",
+      "short": "FUR",
+      "logo": "furia.webp",
+      "vrs": 1912,
+      "hltvRank": 1,
+      "elo": 239.01130849,
+      "formElo": 189.84672499,
+      "formEvidence": {
+        "series": 45,
+        "opponents": 23,
+        "externalSeries": 32,
+        "externalOpponents": 15,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "aurora_gaming",
+      "name": "Aurora Gaming",
+      "short": "AURA",
+      "logo": "aurora_gaming.svg",
+      "vrs": 1860,
+      "hltvRank": 6,
+      "elo": 116.82706979,
+      "formElo": 103.00343533,
+      "formEvidence": {
+        "series": 32,
+        "opponents": 19,
+        "externalSeries": 13,
+        "externalOpponents": 7,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "spirit",
+      "name": "Team Spirit",
+      "short": "TS",
+      "logo": "spirit.svg",
+      "vrs": 1842,
+      "hltvRank": 3,
+      "elo": 171.92590057,
+      "formElo": 147.61040434,
+      "formEvidence": {
+        "series": 29,
+        "opponents": 20,
+        "externalSeries": 8,
+        "externalOpponents": 6,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "betboom_team",
+      "name": "BB TEAM",
+      "short": "BBT",
+      "logo": "betboom_team.svg",
+      "vrs": 1786,
+      "hltvRank": 7,
+      "elo": 130.211041,
+      "formElo": 104.72201082,
+      "formEvidence": {
+        "series": 26,
+        "opponents": 18,
+        "externalSeries": 11,
+        "externalOpponents": 6,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "falcons",
+      "name": "Team Falcons",
+      "short": "FLC",
+      "logo": "falcons.svg",
+      "vrs": 1764,
+      "hltvRank": 5,
+      "elo": 109.1967124,
+      "formElo": 99.00374921,
+      "formEvidence": {
+        "series": 26,
+        "opponents": 18,
+        "externalSeries": 8,
+        "externalOpponents": 6,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "legacy",
+      "name": "Legacy",
+      "short": "LGCY",
+      "logo": "legacy.svg",
+      "vrs": 1662,
+      "hltvRank": 14,
+      "elo": -21.45324116,
+      "formElo": -31.74419369,
+      "formEvidence": {
+        "series": 30,
+        "opponents": 22,
+        "externalSeries": 20,
+        "externalOpponents": 16,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "fut_esports",
+      "name": "FUT Esports",
+      "short": "FUT",
+      "logo": "fut_esports.webp",
+      "vrs": 1721,
+      "hltvRank": 11,
+      "elo": 142.84334862,
+      "formElo": 109.31671873,
+      "formEvidence": {
+        "series": 19,
+        "opponents": 14,
+        "externalSeries": 7,
+        "externalOpponents": 6,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "g2_esports",
+      "name": "G2 Esports",
+      "short": "G2",
+      "logo": "g2_esports.webp",
+      "vrs": 1616,
+      "hltvRank": 12,
+      "elo": 62.49987183,
+      "formElo": 52.81716188,
+      "formEvidence": {
+        "series": 31,
+        "opponents": 19,
+        "externalSeries": 9,
+        "externalOpponents": 8,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "ninjas_in_pyjamas",
+      "name": "Ninjas in Pyjamas",
+      "short": "NIP",
+      "logo": "ninjas_in_pyjamas.svg",
+      "vrs": 1564,
+      "hltvRank": 18,
+      "elo": 178.12768377,
+      "formElo": 134.5157982,
+      "formEvidence": {
+        "series": 46,
+        "opponents": 36,
+        "externalSeries": 9,
+        "externalOpponents": 6,
+        "unknownSeries": 1
+      }
+    },
+    {
+      "id": "1win",
+      "name": "The One",
+      "short": "ONE",
+      "logo": "1win.svg",
+      "vrs": 1598,
+      "hltvRank": 15,
+      "elo": 155.22116207,
+      "formElo": 112.71666151,
+      "formEvidence": {
+        "series": 32,
+        "opponents": 27,
+        "externalSeries": 2,
+        "externalOpponents": 2,
+        "unknownSeries": 15
+      }
+    },
+    {
+      "id": "astralis",
+      "name": "Astralis",
+      "short": "AST",
+      "logo": "astralis.svg",
+      "vrs": 1572,
+      "hltvRank": 21,
+      "elo": 119.75961871,
+      "formElo": 84.7106789,
+      "formEvidence": {
+        "series": 28,
+        "opponents": 25,
+        "externalSeries": 5,
+        "externalOpponents": 4,
+        "unknownSeries": 0
+      }
+    },
+    {
+      "id": "nemiga",
+      "name": "Nemiga Gaming",
+      "short": "NEM",
+      "logo": "nemiga.webp",
+      "vrs": 1650,
+      "hltvRank": 10,
+      "elo": 189.8500876,
+      "formElo": 132.09319125,
+      "formEvidence": {
+        "series": 49,
+        "opponents": 40,
+        "externalSeries": 6,
+        "externalOpponents": 6,
+        "unknownSeries": 4
+      }
+    },
+    {
+      "id": "100_thieves",
+      "name": "100 Thieves",
+      "short": "100T",
+      "logo": "100_thieves.svg",
+      "vrs": 1511,
+      "hltvRank": 24,
+      "elo": 248.61608882,
+      "formElo": 185.08284726,
+      "formEvidence": {
+        "series": 48,
+        "opponents": 39,
+        "externalSeries": 13,
+        "externalOpponents": 12,
+        "unknownSeries": 5
+      }
+    },
+    {
+      "id": "natus_vincere",
+      "name": "Natus Vincere",
+      "short": "NAVI",
+      "logo": "natus_vincere.webp",
+      "vrs": 1589,
+      "hltvRank": 8,
+      "elo": 153.70287402,
+      "formElo": 106.13840991,
+      "formEvidence": {
+        "series": 32,
+        "opponents": 20,
+        "externalSeries": 10,
+        "externalOpponents": 7,
+        "unknownSeries": 1
+      }
+    }
+  ],
+  "games": [
+    {
+      "round": 1,
+      "slot": 1,
+      "at": 1796184000000,
+      "a": 6,
+      "b": 14,
+      "bo": 3,
+      "status": "upcoming",
+      "stream": "main",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "slot": 2,
+      "at": 1796184000000,
+      "a": 5,
+      "b": 13,
+      "bo": 3,
+      "status": "upcoming",
+      "stream": "secondary",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "slot": 3,
+      "at": 1796193000000,
+      "a": 4,
+      "b": 12,
+      "bo": 3,
+      "status": "upcoming",
+      "stream": "main",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "slot": 4,
+      "at": 1796193000000,
+      "a": 0,
+      "b": 8,
+      "bo": 3,
+      "status": "upcoming",
+      "stream": "secondary",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "slot": 5,
+      "at": 1796202000000,
+      "a": 1,
+      "b": 9,
+      "bo": 3,
+      "status": "upcoming",
+      "stream": "main",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "slot": 6,
+      "at": 1796202000000,
+      "a": 7,
+      "b": 15,
+      "bo": 3,
+      "status": "upcoming",
+      "stream": "secondary",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "slot": 7,
+      "at": 1796211000000,
+      "a": 2,
+      "b": 10,
+      "bo": 3,
+      "status": "upcoming",
+      "stream": "main",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "slot": 8,
+      "at": 1796211000000,
+      "a": 3,
+      "b": 11,
+      "bo": 3,
+      "status": "upcoming",
+      "stream": "secondary",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "slot": 1,
+      "at": 1796270400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "slot": 2,
+      "at": 1796270400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "slot": 3,
+      "at": 1796279400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "slot": 4,
+      "at": 1796279400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "slot": 5,
+      "at": 1796288400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "slot": 6,
+      "at": 1796288400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "slot": 7,
+      "at": 1796297400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "slot": 8,
+      "at": 1796297400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "slot": 1,
+      "at": 1796356800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "slot": 2,
+      "at": 1796356800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "slot": 3,
+      "at": 1796365800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "slot": 4,
+      "at": 1796365800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "slot": 5,
+      "at": 1796374800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "slot": 6,
+      "at": 1796374800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "slot": 7,
+      "at": 1796383800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "slot": 8,
+      "at": 1796383800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "slot": 1,
+      "at": 1796450400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "slot": 2,
+      "at": 1796450400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "slot": 3,
+      "at": 1796459400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "slot": 4,
+      "at": 1796459400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "slot": 5,
+      "at": 1796468400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "slot": 6,
+      "at": 1796468400000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "slot": 1,
+      "at": 1796536800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "slot": 2,
+      "at": 1796545800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "slot": 3,
+      "at": 1796554800000,
+      "a": null,
+      "b": null,
+      "bo": 3,
+      "status": "upcoming",
+      "maps": [
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        },
+        {
+          "name": null,
+          "score": null,
+          "status": "upcoming"
+        }
+      ]
+    }
+  ],
+  "links": [
+    "https://www.hltv.org/matches/2400756/pgl-major-singapore-2026-swiss-round-1-1-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400757/pgl-major-singapore-2026-swiss-round-1-2-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400758/pgl-major-singapore-2026-swiss-round-1-3-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400759/pgl-major-singapore-2026-swiss-round-1-4-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400760/pgl-major-singapore-2026-swiss-round-1-5-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400761/pgl-major-singapore-2026-swiss-round-1-6-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400762/pgl-major-singapore-2026-swiss-round-1-7-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400763/pgl-major-singapore-2026-swiss-round-1-8-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400764/pgl-major-singapore-2026-swiss-round-2-1-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400765/pgl-major-singapore-2026-swiss-round-2-2-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400766/pgl-major-singapore-2026-swiss-round-2-3-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400767/pgl-major-singapore-2026-swiss-round-2-4-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400768/pgl-major-singapore-2026-swiss-round-2-5-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400769/pgl-major-singapore-2026-swiss-round-2-6-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400770/pgl-major-singapore-2026-swiss-round-2-7-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400771/pgl-major-singapore-2026-swiss-round-2-8-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400772/pgl-major-singapore-2026-swiss-round-3-1-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400773/pgl-major-singapore-2026-swiss-round-3-2-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400774/pgl-major-singapore-2026-swiss-round-3-3-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400775/pgl-major-singapore-2026-swiss-round-3-4-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400776/pgl-major-singapore-2026-swiss-round-3-5-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400777/pgl-major-singapore-2026-swiss-round-3-6-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400778/pgl-major-singapore-2026-swiss-round-3-7-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400779/pgl-major-singapore-2026-swiss-round-3-8-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400780/pgl-major-singapore-2026-swiss-round-4-1-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400781/pgl-major-singapore-2026-swiss-round-4-2-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400782/pgl-major-singapore-2026-swiss-round-4-3-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400783/pgl-major-singapore-2026-swiss-round-4-4-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400784/pgl-major-singapore-2026-swiss-round-4-5-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400785/pgl-major-singapore-2026-swiss-round-4-6-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400786/pgl-major-singapore-2026-swiss-round-5-1-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400787/pgl-major-singapore-2026-swiss-round-5-2-pgl-major-singapore-2026",
+    "https://www.hltv.org/matches/2400788/pgl-major-singapore-2026-swiss-round-5-3-pgl-major-singapore-2026"
+  ],
+  "formCoverage": "history-plus-stage1-stage2",
+  "modelStatus": {
+    "neutral": "ready",
+    "custom": "ready",
+    "vrs": "ready",
+    "elo": "ready",
+    "hltv": "ready",
+    "study": "pending"
+  },
+  "modelDates": {
+    "vrs": "2026-11-02",
+    "hltv": "2026-11-30",
+    "elo": "2026-12-01"
+  },
+  "sources": {
+    "vrs": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/f8c55f250fdef796d708aa32814587932154fa04/live/2026/standings_global_2026_11_02.md",
+    "hltv": "https://www.hltv.org/ranking/teams/2026/november/30",
+    "form": "https://news.pglesports.com/api/groupStageEndpoint?stage=2",
+    "schedule": "https://news.pglesports.com/api/groupStageEndpoint?stage=3",
+    "invitations": "https://www.pglesports.com/cs2/pgl-major-singapore-2026/"
+  },
+  "verification": {
+    "sha256": {
+      "stage1": "89a21d61abf2f9b4fc6c804e596c40534651c26834c2311803d04729b3e1ccf8",
+      "stage2": "9826cc747345377b0743f3837491f2d35a0e4e18d75ababbbb584f8f4e71122c",
+      "stage2Edition": "67aed55ecf90de50a9ef4751ee5960eb1cd2c3f086a1333f45a582b29c8cb29f",
+      "stage3": "e009d72b4c4d51e1c814b7ac090f9f6ae05ee4ea798d14fd37ad1c0c71a17c70",
+      "pglRosters": "52a198740ae9bafd32532d38948eee4f3c7bf080579c03c5fa911d4045f87598",
+      "valveRanks": "910e26dca938cab5483282f459203965766305d1504d4cb3cc89ced38b327b0b"
+    },
+    "verifiedSeries": [
+      33,
+      33
+    ],
+    "verifiedOpeningPairs": 8
+  }
+}

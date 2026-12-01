@@ -8,9 +8,9 @@ import { progress } from '../dist/js/progress.js';
 export const stageOneTeams = stageOne.teams.map(team => ({ ...team, id: team.id ?? team.logo.split('.')[0] }));
 export const stageTwoCandidates = [...invited.teams, ...stageOneTeams];
 
-export function advancingSeeds(locks) {
+export function advancingSeeds(locks, field = stageOneTeams) {
   if (locks.length !== 33 || !locks.every(side => side === 0 || side === 1))
-    throw Error('Aguardando os 33 resultados oficiais do Stage 1.');
+    throw Error('Aguardando os 33 resultados oficiais da fase anterior.');
   const { teams, finished } = progress(locks);
   const difficulty = teams.map(() => 0);
   for (const { a, b } of finished) {
@@ -20,7 +20,7 @@ export function advancingSeeds(locks) {
   return teams.map(({ wins, losses }, seed) => ({ wins, losses, seed }))
     .filter(team => team.wins === 3)
     .sort((a, b) => a.losses - b.losses || difficulty[b.seed] - difficulty[a.seed] || a.seed - b.seed)
-    .map(({ seed }) => stageOneTeams[seed]);
+    .map(({ seed }) => field[seed]);
 }
 
 // Match identities and winners are checked by the same Swiss parser that settles the public cards.

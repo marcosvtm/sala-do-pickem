@@ -1,3 +1,16 @@
+import { personalSettings } from './state.js';
+
+// Compare the fields accepted for competition. Scenario locks belong to the local simulation.
+export function cardSignature(nick, state) {
+  return JSON.stringify([nick.normalize('NFKC').trim().replace(/\s+/g, ' '), state.stage, state.card, state.model,
+    personalSettings(state), !state.weights && !state.base ? state.description?.trim() || '' : '']);
+}
+
+export const tabDraftKey = (stage, id) => 'card-tab-draft:' + stage.id + ':' + id;
+export function readTabDraft(stage, id) {
+  try { return id && JSON.parse(sessionStorage.getItem(tabDraftKey(stage, id))); } catch { return null; }
+}
+
 // The public card ID is shareable. Only the separate, browser-local key authorizes changes.
 const storageKey = (stage, id) => 'card-edit:' + stage.id + ':' + id;
 

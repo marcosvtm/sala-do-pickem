@@ -16,10 +16,10 @@ function masks(order) {
 }
 
 // Three 16-bit team masks encode exactly the three scoring buckets for a stage.
-export function drawSample(count, play) {
+export function drawSample(count, play, stageId) {
   const sample = new Uint16Array(count * 3);
   for (let i = 0; i < count; i++) {
-    const finish = tournament(play);
+    const finish = tournament(play, stageId);
     for (let id = 0; id < finish.length; id++) {
       if (finish[id] < 3) sample[3 * i + finish[id]] |= 1 << id;
     }
@@ -57,9 +57,10 @@ export function createSearch(teams, state) {
   const matrix = makeMatrix(teams, state.model, state);
   const fixed = state.locks.every((side) => side >= 0);
   const ids = teams.map((_, i) => i);
-  const averageFinish = tournament((a, b, bo, i) =>
-    state.locks[i] < 0 ? matrix[bo][a][b] >= 0.5 : state.locks[i] === 0
-  );
+  const averageFinish = tournament((a, b, bo, i) => {
+    if (state.locks[i] < 0) return matrix[bo][a][b] >= 0.5;
+    return state.locks[i] === 0;
+  }, state.stage);
   const predicted = [...ids].sort(
     (a, b) => averageFinish[a] - averageFinish[b]
   );
@@ -75,7 +76,7 @@ export function createSearch(teams, state) {
       return state.locks[i] < 0
         ? draw < matrix[bo][a][b]
         : state.locks[i] === 0;
-    });
+    }, state.stage);
   }
   // Selection compares finalists across different training batches. Validation
   // uses a third stream and never feeds the search or its restarts.

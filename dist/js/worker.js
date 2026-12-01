@@ -22,9 +22,9 @@ onmessage = ({ data }) => {
       postMessage({ ...job.run.snapshot(), done: true, stopped: true });
     return;
   }
-  const { teams, state, mode, seconds } = data;
+  const { teams, state, mode, seconds, modelStatus } = data;
   const exact = mode === 'exact';
-  const run = exact ? exactRun(teams, state) : sampleRun(teams, state);
+  const run = exact ? exactRun(teams, state) : sampleRun(teams, state, undefined, modelStatus);
   const limit = exact ? run.total : mode === 'preview' ? 12000 : Infinity;
   job = {
     run,

@@ -4,6 +4,7 @@ Site do grupo para montar cartões por fase do PGL Major de Singapura, simular p
 
 ## Acompanhar o projeto
 
+- [Pedidos e prioridades](docs/pedidos-e-prioridades.md) — Fila central dos pedidos, estado das entregas e ordem de execução por dependências.
 - [Planejamento até a final](docs/planejamento-stage-2-e-playoffs.md) · Próximas entregas, dependências e critérios de conclusão.
 - [Histórico das entregas](docs/historico-do-projeto.md) · O que foi publicado e conferido, em ordem de data.
 - [Sugestões de melhoria](docs/propostas-de-melhoria.md) · Ideias de interface, desempenho e encerramento para avaliação do grupo.
@@ -31,7 +32,15 @@ Faça um fork, crie uma branch e envie o pull request contra `main`. Conte o que
 
 Publique atualizações no mesmo projeto Sites, com o endereço público e o banco D1 existentes. Mantenha a versão atual disponível enquanto prepara a próxima. Mudanças de formato devem continuar lendo os cartões, modelos e rascunhos já salvos, inclusive seus links e as chaves do navegador.
 
-Se for preciso interromper o recebimento de cartões do Stage 2 durante a janela de picks, configure a variável do Worker `PAUSE_STAGE2_PICKS=1`. O servidor suspende o envio, a edição e a exclusão de cartões dessa fase. A agenda, o ranking, a consulta dos cartões e os modelos publicados continuam disponíveis. Remover a variável retoma os envios até o prazo oficial. Mantenha a edição de equipes já usada pelos cartões.
+Se for preciso interromper o recebimento de cartões do Stage 2 durante a janela de picks, configure a variável do Worker `PAUSE_STAGE2_PICKS=1` (ou `PAUSE_STAGE3_PICKS=1` para o Stage 3). O servidor suspende o envio, a edição e a exclusão de cartões dessa fase. A agenda, o ranking, a consulta dos cartões e os modelos publicados continuam disponíveis. Remover a variável retoma os envios até o prazo oficial. Mantenha a edição de equipes já usada pelos cartões.
+
+## Recuperação da participação
+
+Em 01/12, a cópia protegida reuniu os cartões, inclusive os retirados, os modelos pessoais e os vínculos de participação existentes antes da abertura do Stage 3. O arquivo esportivo complementar contém os resultados oficiais, as agendas e as edições necessárias à apuração de S1 e S2. Para incluir novas participações, repetir a captura autenticada de todas as páginas e colunas das tabelas `cards`, `participants` e `personal_models`. Guardar as cópias fora do Git e dos arquivos públicos do site.
+
+Para testar uma cópia, na conta Windows que a protegeu, execute `node scripts/participation-backup.js verify <arquivo.dpapi> <competicao.json>`. O ensaio abre um banco SQLite em memória, compara as linhas, reconstrói os cartões pela API local, confere revisões, modelos, séries, acertos e o Geral. Para a cópia de 01/12, a referência independente cobre 66 séries e 17 cartões ativos. A restauração de fases posteriores exigirá uma referência atualizada.
+
+A proteção usa as chaves da conta do Windows. Guarde também o acesso ao perfil e uma cópia protegida em local separado. Rascunhos de navegador pertencem a cada dispositivo. Para recuperação integral de configuração e tabelas internas, obter uma exportação da hospedagem e ensaiá-la em um destino isolado. Durante um incidente de envio, pausar apenas a fase afetada preserva a consulta aos cartões. Uma reversão depois que o S3 receber cartões precisa de uma versão compatível com a edição S3.
 
 ## Organização
 

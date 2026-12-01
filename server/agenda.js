@@ -3,7 +3,7 @@ import openingSchedule from '../dist/data/schedule.json' with { type: 'json' };
 import { ROUND_SIZES } from '../dist/js/swiss.js';
 
 // The event feed and the saved cards use different identifiers for these rosters.
-const pglAliases = new Map([['nemiga_gaming', 'nemiga'], ['the_one', '1win']]);
+const pglAliases = new Map([['nemiga_gaming', 'nemiga'], ['the_one', '1win'], ['bb_team', 'betboom_team']]);
 export const pglTeamId = key => pglAliases.get(key) ?? key;
 
 export function agendaContext(teams, games) {

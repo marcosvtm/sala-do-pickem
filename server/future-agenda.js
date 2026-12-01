@@ -1,7 +1,7 @@
 import baseline from './future-agenda-baseline.json' with { type: 'json' };
 import { parseSchedule, pglTeamId } from './agenda.js';
 import { coverageContext } from './round-scores.js';
-import { enrichAgenda, retrieve } from './results.js';
+import { enrichAgenda, retainsFinishedGames, retrieve } from './results.js';
 import { ROUND_START } from '../dist/js/swiss.js';
 import { SCORE_POLL_MS, SCHEDULE_FRESH_MS } from '../dist/js/schedule.js';
 import { majorPhases } from '../dist/js/major-phases.js';
@@ -84,7 +84,7 @@ export async function readFutureAgenda(id, db, now, fetcher) {
     try {
       const source = await retrieve(fetcher, config.source);
       const data = parseFutureAgenda(id, source, initial.teams);
-      if (data.games.filter(g => g.status === 'end').length >= initial.games.filter(g => g.status === 'end').length)
+      if (retainsFinishedGames(data.games, initial.games))
         fresh = data;
     } catch { /* Retain the last confirmed opponents and seek independent score coverage. */ }
     const teams = (fresh ?? initial).teams;

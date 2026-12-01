@@ -20,10 +20,11 @@ export function randomStream(seed = 0) {
   return next;
 }
 
-export function sampleRun(teams, state, models = Object.keys(MODELS).filter(id => modelAvailable(teams, id, state))) {
+export function sampleRun(teams, state, models, modelStatus) {
   const rand = randomStream(),
     uniforms = new Float64Array(33);
-  const entries = models.map((id) => ({
+  const available = models ?? Object.keys(MODELS).filter(id => modelAvailable(teams, id, state, modelStatus));
+  const entries = available.map((id) => ({
     id,
     matrix: makeMatrix(teams, id, state),
     hist: Array(11).fill(0),
@@ -33,11 +34,10 @@ export function sampleRun(teams, state, models = Object.keys(MODELS).filter(id =
     next() {
       for (let i = 0; i < 33; i++) uniforms[i] = rand();
       for (const { matrix, hist } of entries) {
-        const finish = tournament((a, b, bo, i) =>
-          state.locks[i] === -1
-            ? uniforms[i] < matrix[bo][a][b]
-            : state.locks[i] === 0
-        );
+        const finish = tournament((a, b, bo, i) => {
+          if (state.locks[i] === -1) return uniforms[i] < matrix[bo][a][b];
+          return state.locks[i] === 0;
+        }, state.stage);
         hist[score(state.card, finish)]++;
       }
       count++;
@@ -77,7 +77,7 @@ export function exactRun(teams, state) {
         bits = Math.floor(bits / 2);
         mass *= left ? matrix[bo][a][b] : 1 - matrix[bo][a][b];
         return left;
-      });
+      }, state.stage);
       accumulate(hist, errors, score(state.card, result), mass);
       count++;
     },

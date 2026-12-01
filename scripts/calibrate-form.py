@@ -187,9 +187,15 @@ def worker_checkpoint():
     return {"cutoff": freeze, "teams": teams, "meetings": meetings}
 
 
-def stage_two_ratings(request):
+def stage_two_ratings(request, stage_three=False):
     """Replay the frozen calibration, then incorporate only confirmed Singapore series."""
     freeze, keys, original, regional = stage_two_checkpoint()
+    if stage_three:
+        keys.update({"mouz": "mouz", "vitality": "vitality", "furia": "furia",
+                     "aurora_gaming": "aurora", "spirit": "spirit", "betboom_team": "betboom",
+                     "falcons": "falcons", "legacy": "legacy"})
+        if len(request["games"]) != 66:
+            raise ValueError("O Stage 3 exige as 33 séries oficiais de cada fase anterior.")
     cutoff = request["cutoff"]
     if cutoff < freeze:
         raise ValueError("Corte do S2 anterior ao histórico congelado.")
@@ -213,12 +219,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="Update the stage snapshot after validation")
     parser.add_argument("--stage2", action="store_true", help="Read verified Stage 1 games from stdin and return candidate ratings")
+    parser.add_argument("--stage3", action="store_true", help="Replay both completed stages for the Stage 3 field")
     parser.add_argument("--worker-checkpoint", action="store_true", help="Rebuild the bundled Stage 2 checkpoint")
     args = parser.parse_args()
     if args.worker_checkpoint:
         path = ROOT / "research/stage2-form-checkpoint.json"
         path.write_bytes((json.dumps(worker_checkpoint(), allow_nan=False, separators=(",", ":")) + "\n").encode())
-    elif args.stage2:
-        print(json.dumps(stage_two_ratings(json.load(sys.stdin)), allow_nan=False))
+    elif args.stage2 or args.stage3:
+        print(json.dumps(stage_two_ratings(json.load(sys.stdin), args.stage3), allow_nan=False))
     else:
         main(args.write)

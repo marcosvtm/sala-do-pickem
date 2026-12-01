@@ -79,7 +79,7 @@ export function bindSwissSection(initial, catalog) {
     const agenda = root.querySelector('section.agenda');
     agenda.querySelector('h2').textContent = 'Agenda do ' + phase.name;
     const hltv = agenda.querySelector('.hltv-event');
-    if (phase.key === 'stage-2') hltv.href = 'https://www.hltv.org/events/9304/matches';
+    hltv.href = phase.hltvMatches;
     hltv.title = 'Agenda do ' + phase.name + ' na HLTV (abre em nova aba)';
     hltv.setAttribute('aria-label', hltv.title);
     root.querySelector('.bracket-panel h2').textContent = 'Chaveamento do ' + phase.name;

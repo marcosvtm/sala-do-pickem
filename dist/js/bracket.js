@@ -42,7 +42,7 @@ export function mergeOfficial(locks, official) {
   return merged;
 }
 
-export function project(locks, official, previews) {
+export function project(locks, official, previews, stageId) {
   const games = [],
     wins = Array(16).fill(0),
     losses = Array(16).fill(0);
@@ -69,7 +69,7 @@ export function project(locks, official, previews) {
     wins[side ? b : a]++;
     losses[side ? a : b]++;
     return !side;
-  });
+  }, stageId);
   return { games, wins, losses };
 }
 
@@ -109,7 +109,7 @@ export function bindOfficialLocks(getLocks, onChange, paint) {
   return { setOfficial, syncScenario: () => setOfficial(official) };
 }
 
-export function bindBracket(teams, getLocks, onChange, $) {
+export function bindBracket(teams, getLocks, onChange, $, stageId) {
   const grid = $('matches');
   const scroll = grid.parentElement;
   const jumps = $('roundJumps');
@@ -209,7 +209,7 @@ export function bindBracket(teams, getLocks, onChange, $) {
   document.addEventListener('visibilitychange', tick);
   function draw() {
     const locks = getLocks();
-    projection = project(locks, official, previews);
+    projection = project(locks, official, previews, stageId);
     const columns = [];
     for (let r = 0; r <= 5; r++) {
       const col = el('section', 'round'),

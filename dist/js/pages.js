@@ -79,6 +79,9 @@ export function bindPages(stage, apply, view) {
       if (stage.formCoverage === 'history-plus-stage1') {
         $('formScope').textContent = 'Para esta edição, o histórico congelado em 20/11 foi atualizado com as séries oficiais do Stage 1. A janela de 120 dias é contada até o corte desta fase.';
         $('formScope').hidden = false;
+      } else if (stage.formCoverage === 'history-plus-stage1-stage2') {
+        $('formScope').textContent = 'A Forma recente do Stage 3 inclui as 66 séries oficiais dos Stages 1 e 2. A janela de 120 dias termina no corte desta edição.';
+        $('formScope').hidden = false;
       }
       $('hltvPhase').textContent = 'o ' + phase.name;
       $('readingRanks').textContent = 'posições mundiais da edição desta fase';
@@ -99,7 +102,9 @@ export function bindPages(stage, apply, view) {
       const description = document.createElement('p');
       description.textContent = study
         ? 'O estudo estima os 120 confrontos possíveis entre as 16 equipes. O histórico inclui as 33 séries e os 53 mapas do Stage 1, com dados até ' + when.format(new Date(study.cutoff)) + ' (Cuiabá).'
-        : 'As probabilidades do ' + phase.name + ' aguardam o estudo desta fase. As previsões estarão disponíveis após a conferência dos 16 times e das matrizes de MD1 e MD3.';
+        : phase.key === 'stage-3'
+          ? 'O estudo do Stage 3 está em preparação. As 33 séries são MD3. Você já pode montar seu cartão com os modelos disponíveis.'
+          : 'As probabilidades do ' + phase.name + ' aguardam o estudo desta fase. As previsões estarão disponíveis após a conferência dos 16 times e das matrizes de MD1 e MD3.';
       guide.replaceChildren(summary, description);
       if (study) {
         for (const [heading, text] of [

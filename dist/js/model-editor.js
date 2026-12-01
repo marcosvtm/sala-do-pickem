@@ -306,7 +306,7 @@ export function bindEditor(stage, current, onEdit, $) {
     render,
     setSchedule(data) {
       feed = data;
-      records = data.locks ? progress(data.locks).teams : null;
+      records = data.locks ? progress(data.locks, stage.id).teams : null;
       if (openTeam !== null) renderGame(openTeam);
     },
   };

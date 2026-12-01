@@ -95,10 +95,10 @@ export function bindCommunityModels(stage, $) {
   let latest;
   function compare() {
     if (!comparison.open || !latest) return;
-    const { finished } = progress(latest);
+    const { finished } = progress(latest, stage.id);
     $('modelScores').replaceChildren();
     const settings = newDraft(stage.id);
-    for (const model of Object.keys(MODELS).filter((id) => id !== 'custom' && modelAvailable(teams, id, settings))) {
+    for (const model of Object.keys(MODELS).filter((id) => id !== 'custom' && modelAvailable(teams, id, settings, stage.modelStatus))) {
       const row = node('div', undefined, 'duel-row');
       row.append(
         MODELS[model],

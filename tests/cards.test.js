@@ -119,6 +119,13 @@ test('card owners can revise and remove cards before closing, including concurre
     assert.equal(publicView.cards.length, 2);
     assert.equal(JSON.stringify(publicView).includes(key), false);
     assert.equal('edit_hash' in publicView.cards[0], false);
+    const receiptUrl = 'https://example.org/api/cards/' + body.id;
+    for (const [credential, expected] of [[key, true], [randomUUID(), false]]) {
+      const receipt = await (await cardsApi(new Request(receiptUrl, { headers: { 'X-Card-Key': credential } }), db, CLOSE - 1)).json();
+      assert.equal(receipt.owner, expected);
+      assert.equal(receipt.revision, 1);
+      assert.equal('edit_hash' in receipt, false);
+    }
     for (const method of ['PUT', 'DELETE'])
       assert.equal((await write(method, update, body.id)).status, 403);
     assert.equal(

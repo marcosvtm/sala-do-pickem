@@ -9,7 +9,7 @@ import {
   personalSettings,
 } from '../dist/js/state.js';
 import { scoredCardsSql, swissBuckets, majorRanking } from './standings.js';
-import { LEGACY_STAGE_ID, calendarPreview, packagedStageTwo, findStage, navigationCatalog, readStageInfo } from './stages.js';
+import { LEGACY_STAGE_ID, calendarPreview, packagedStageTwo, stageThreeEdition, findStage, navigationCatalog, readStageInfo } from './stages.js';
 
 const json = (body, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -97,6 +97,10 @@ async function changeCard(db, stage, now, id, hash, revision, update) {
 }
 export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer, pausedStage) {
   const url = new URL(req.url);
+  if (url.pathname === '/data/edition-s3.json') {
+    if (req.method === 'HEAD') return new Response(null, { headers: json(null).headers });
+    return req.method === 'GET' ? json(stageThreeEdition) : failure('Método indisponível.', 405);
+  }
   if (url.pathname === '/api/participant') return participantApi(req, db, ownerHash);
   const activationRoute = url.pathname === '/api/stage2/activation';
   const editionRoute = url.pathname === '/data/edition-s2.json';
@@ -210,22 +214,20 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
   if (single && req.method === 'GET') {
     const card = await db
       .prepare(
-        'SELECT id,nick,settings,revision FROM cards WHERE stage=? AND id=? AND removed_at IS NULL'
+        'SELECT id,nick,settings,revision,edit_hash FROM cards WHERE stage=? AND id=? AND removed_at IS NULL'
       )
       .bind(stage.id, cardId)
       .first();
-    return card
-      ? json({
-          ...card,
-          settings: JSON.parse(card.settings),
-          serverTime: now,
-          closesAt: stage.closesAt,
-        })
-      : failure('Cartão não encontrado.', 404);
+    if (!card) return failure('Cartão não encontrado.', 404);
+    const { edit_hash, ...record } = card;
+    return json({
+      ...record, settings: JSON.parse(record.settings), serverTime: now, closesAt: stage.closesAt,
+      ...(req.headers.has('X-Card-Key') && { owner: Boolean(edit_hash && edit_hash === await ownerHash(req)) }),
+    });
   }
   if (req.method === 'GET') {
     const live = await stage.readResults(db, now, fetcher);
-    const bucket = swissBuckets(live.locks);
+    const bucket = swissBuckets(live.locks, stage.id);
     const raw = url.searchParams.get('page') ?? '0';
     if (!/^\d{1,5}$/.test(raw)) return failure('Página inválida.', 400);
     let page = Number(raw);

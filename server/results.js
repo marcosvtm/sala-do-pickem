@@ -15,7 +15,7 @@ export const CLOSE = START - 60 * 60 * 1000;
 export function parsePgl(source, previous, context = firstAgenda) {
   const rounds = [[], [], [], [], []],
     sizes = [0, 0, 0, 0, 0];
-  const previousRounds = previous && availableGames(previous);
+  const previousRounds = previous && availableGames(previous, context.stageId);
   for (const { row: fields, round } of stageRows(source, context)) {
     const r = round - 1;
     sizes[r]++;
@@ -46,7 +46,7 @@ export function parsePgl(source, previous, context = firstAgenda) {
     throw new Error('Formato da fonte mudou');
   const locks = emptyLocks();
   for (let r = 0; r < 5; r++) {
-    const draws = availableGames(locks)[r] ?? [];
+    const draws = availableGames(locks, context.stageId)[r] ?? [];
     for (const row of rounds[r]) {
       const g = draws.find(
         (g) =>
@@ -69,6 +69,7 @@ export async function retrieve(fetcher = fetch, source = SOURCE) {
 }
 export function createSwissResultReader(edition, source, calendar = edition) {
   const context = agendaContext(edition.teams, calendar.games);
+  context.stageId = edition.id;
   const coverage = coverageContext(edition.teams, calendar, Number(new URL(source).searchParams.get('stage')));
   const config = { id: edition.id, start: Date.parse(edition.startsAt), context, coverage, calendar, source };
   return (db, now = Date.now(), fetcher = fetch, includeSchedule = false) =>
@@ -91,6 +92,12 @@ async function readSwissResults(
       .bind(config.id)
       .first();
   let row = await read();
+  if (config.id === 'sg26-s3-v1' && row?.locks === '[]') {
+    // Preview indices follow source order, while active cards always use seed order.
+    await db.prepare("UPDATE stage_results SET locks=?,schedule=NULL,attempted=0,checked=0 WHERE stage=? AND locks='[]'")
+      .bind(JSON.stringify(emptyLocks()), config.id).run();
+    row = await read();
+  }
   const output = (r) => ({
     locks: r ? JSON.parse(r.locks) : emptyLocks(),
     checked: r?.checked || null,
@@ -125,16 +132,15 @@ async function readSwissResults(
       try {
         const old = row ? JSON.parse(row.locks) : emptyLocks();
         const locks = parsePgl(source, old, config.context);
-        if (
-          locks.filter((x) => x >= 0).length >= old.filter((x) => x >= 0).length
-        )
+        // A new winner elsewhere cannot make an earlier official result disappear.
+        if (old.every((winner, i) => winner < 0 || locks[i] >= 0))
           verified = JSON.stringify(locks);
       } catch {
         /* The on-screen agenda can still be updated if pairing verification fails. */
       }
       try {
         const fresh = parseSchedule(source, config.context);
-        if (fresh.filter(g => g.status === 'end').length >= oldGames.filter(g => g.status === 'end').length)
+        if (retainsFinishedGames(fresh, oldGames))
           games = fresh;
       } catch {
         /* Keep the previous schedule if a date or round is missing. */
@@ -147,6 +153,12 @@ async function readSwissResults(
       verified ? now : null, config.id, now).run();
   }
   return output(await read());
+}
+
+export function retainsFinishedGames(games, previous) {
+  return previous.every(old => old.status !== 'end' || games.some(game =>
+    game.status === 'end' && game.round === old.round && game.bo === old.bo &&
+    ((game.a === old.a && game.b === old.b) || (game.a === old.b && game.b === old.a))));
 }
 
 export async function enrichAgenda(games, stored, fallback, fetcher, now, coverage) {
