@@ -5,7 +5,7 @@ import { editKey, readReceipt, readTabDraft } from './card-access.js';
 
 const id = 'sg26-playoffs';
 const names = { q1:'Quarta 1', q2:'Quarta 2', q3:'Quarta 3', q4:'Quarta 4',
-  s1:'Semifinal 1', s2:'Semifinal 2', final:'Final', bronze:'Bronze' };
+  s1:'Semifinal 1', s2:'Semifinal 2', final:'Final', bronze:'Terceiro Lugar' };
 const percent = new Intl.NumberFormat('pt-BR', { style:'percent', maximumFractionDigits:1 });
 
 function element(tag, cls, label) {
@@ -85,12 +85,12 @@ export async function startPlayoffHome(view, swissTemplate) {
   const tree = element('div','po-tree'), slots = new Map();
   const rounds = [
     ['Quartas','MD3',['q1','q2','q3','q4']], ['Semifinais','MD3',['s1','s2']],
-    ['Campeão','Final MD5',['final']], ['Bronze','MD3',['bronze']],
+    [names.final,'MD5',['final']], [names.bronze,'MD3',['bronze']],
   ];
   for (const [name, format, positions] of rounds) {
     const group = element('section','po-round po-' + positions[0]);
     const heading = element('h3');
-    heading.append(name, element('small','',format));
+    heading.append(name + ' ', element('small','',format));
     const list = element('div','po-list');
     for (const pos of positions) {
       const slot = element('div','po-slot');
@@ -130,7 +130,7 @@ export async function startPlayoffHome(view, swissTemplate) {
   const suggest = button('outline po-suggest','Sugerir cartão');
   const metric = element('div','big'), explanation = element('p','hint');
   const bronzeLine = element('div','po-metric'), bronzeValue = element('b');
-  bronzeLine.append('Chance de acertar o bronze',bronzeValue);
+  bronzeLine.append('Chance de acertar o terceiro lugar',bronzeValue);
   sim.append(modelLabel, selector, suggest, metric, explanation, bronzeLine);
   let recommendation;
   function renderSimulation() {
@@ -176,7 +176,7 @@ export async function startPlayoffHome(view, swissTemplate) {
         options.append(item);
       }
       if (pos === 'bronze' && winner) {
-        const clear = button('text-btn','Deixar bronze em aberto');
+        const clear = button('text-btn','Deixar o terceiro lugar em aberto');
         clear.onclick = () => { dialog.close(); choose(pos,null); slot.querySelector('.po-compact').focus(); };
         options.append(clear);
       }

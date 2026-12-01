@@ -216,6 +216,10 @@ button:disabled {
   gap: 18px;
   align-items: start;
 }
+@media (min-width: 960px) {
+  .playoff-dashboard { grid-template-columns: minmax(0, 1fr) clamp(16.25rem, 26%, 18.75rem) }
+  .playoff-dashboard .evaluation { padding-inline: 18px }
+}
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);

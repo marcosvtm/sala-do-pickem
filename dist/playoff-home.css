@@ -33,8 +33,7 @@
   .po-list { display: grid; grid-template-columns: 1fr; grid-auto-rows: var(--step); gap: 0; align-items: center }
   .po-s1 .po-list { grid-auto-rows: calc(2 * var(--step)) }
   .po-final .po-list { grid-auto-rows: calc(4 * var(--step)) }
-  .po-bronze { grid-column: 2 / 4; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: center; border-top: 1px solid var(--line); padding-top: 12px }
-  .po-bronze h3 { justify-content: flex-end; margin: 0 }
+  .po-bronze { grid-column: 2; border-top: 1px solid var(--line); padding-top: 12px }
   .po-bronze .po-list { grid-auto-rows: auto }
   .po-compact { display: none }
   .po-match { display: grid; overflow: hidden; border-radius: 7px; background: #141a1d; border: 1px solid var(--line) }

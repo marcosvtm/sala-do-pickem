@@ -40,6 +40,8 @@ try {
   // Reuse the normal visibility-triggered catalog refresh when the real release gates change.
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.locator('.po-tree').waitFor();
+  assert.equal(await page.locator('.po-final h3').textContent(),'Final MD5');
+  assert.equal(await page.locator('.po-bronze h3').textContent(),'Terceiro Lugar MD3');
   assert(await page.locator('.po-suggest').isDisabled());
   storeFixture(db,{...edition,model});
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -68,9 +70,14 @@ try {
     assert(width > 660 ? right.x >= left.x + left.width && Math.abs(right.y-left.y)<2 : right.y >= left.y+left.height);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (wide) {
+      assert(left.width >= 2.5 * right.width);
+      const hero = await page.locator('.hero-home').boundingBox();
+      assert(Math.abs(left.x-hero.x)<1 && Math.abs(right.x+right.width-hero.x-hero.width)<1);
       const ys = await page.locator('.po-q1 .po-slot,.po-s1 .po-slot,.po-final .po-slot').evaluateAll(
         els=>els.map(el=>el.getBoundingClientRect().y+el.offsetHeight/2));
       assert(Math.abs((ys[0]+ys[1])/2-ys[4]) < 1 && Math.abs((ys[4]+ys[5])/2-ys[6]) < 1);
+      const [semi,third] = await Promise.all(['s2','bronze'].map(pos => page.locator('[data-pos="'+pos+'"]').boundingBox()));
+      assert(Math.abs(semi.x-third.x)<1 && Math.abs(semi.width-third.width)<1 && third.y>=semi.y+semi.height);
     }
     if (output && [1280,390].includes(width)) {
       await page.locator('img').evaluateAll(images=>Promise.all(images.map(i=>i.decode().catch(()=>{}))));

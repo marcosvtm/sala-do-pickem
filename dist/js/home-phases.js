@@ -10,6 +10,7 @@ const dateTime = new Intl.DateTimeFormat('pt-BR', {
 function preparing(phase, template, deadlineTemplate) {
   const dashboard = template.content.firstElementChild.cloneNode(true);
   const playoffs = phase.format === 'bracket';
+  if (playoffs) dashboard.classList.add('playoff-dashboard');
   const second = phase.key === 'stage-2';
   dashboard.querySelector('[data-card-title]').textContent = (playoffs ? 'Chave dos ' : 'Cartão do ') + phase.name;
   dashboard.querySelector('[data-card-status]').textContent = second
@@ -145,6 +146,7 @@ export function bindHomePhases(initial, catalog) {
             deadline: templates.deadline.cloneNode(true), agenda: summaries.get(phase),
             entry: new URL(location.href), active: () => current === phase,
           };
+          view.dashboard.classList.add('playoff-dashboard');
         } else view = swissView(phase, templates, new URL(location.href), () => current === phase);
         view.ready = true;
         entries.set(phase, view);
