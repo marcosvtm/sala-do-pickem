@@ -90,6 +90,33 @@ export function playoffCandidates(pairs, picks, position) {
   return sides.every(Boolean) ? sides : [];
 }
 
+// The home can show one qualified team before its opponent has been chosen.
+export function playoffSeats(pairs, picks, position) {
+  if (position !== 'bronze') return contestants(pairs, picks, position);
+  return semis.map((semi, i) => {
+    const a = picks[quarters[i * 2]], b = picks[quarters[i * 2 + 1]];
+    return picks[semi] === a && a ? b : picks[semi] === b && b ? a : null;
+  });
+}
+
+// A round is a destination to reach. The separate champion spot chooses the final winner.
+export function advancePlayoffTeam(pairs, picks, team, destination) {
+  const index = pairs.findIndex(pair => pair.includes(team));
+  if (index < 0) return null;
+  const quarter = quarters[index], semi = semis[Math.floor(index / 2)];
+  const next = { ...picks, [quarter]: team };
+  if (destination === 'bronze') {
+    const rival = picks[quarters[index ^ 1]];
+    if (!rival) return null;
+    next[semi] = rival;
+    next.bronze = team;
+  } else if (destination === 'final' || destination === 'champion') {
+    next[semi] = team;
+    if (destination === 'champion') next.final = team;
+  } else if (destination !== semi && destination !== quarter) return null;
+  return normalizePlayoffDraft(pairs, next);
+}
+
 // D1 tests each fixed position independently of the predicted opponent.
 export function scorePlayoffCard(pairs, picks, results = {}, { closed = true, eligible = true } = {}) {
   const accepted = validPlayoffCard(pairs, picks) && eligible === true;

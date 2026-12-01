@@ -1,4 +1,5 @@
-import { PLAYOFF_POSITIONS, analyzePlayoffs, normalizePlayoffDraft, playoffCandidates, validPlayoffCard, validQuarterfinals } from './playoffs.js';
+import { PLAYOFF_POSITIONS, advancePlayoffTeam, analyzePlayoffs, normalizePlayoffDraft, playoffSeats, validPlayoffCard, validQuarterfinals } from './playoffs.js';
+import { bindPlayoffDrag } from './playoff-drag.js';
 import { phasePath } from './major-phases.js';
 import { bindSaving } from './save-card.js';
 import { editKey, readReceipt, readTabDraft } from './card-access.js';
@@ -22,6 +23,7 @@ function button(cls, label) {
 function logo(team) {
   const image = element('img');
   image.alt = '';
+  image.draggable = false;
   image.src = '/assets/' + encodeURIComponent(team.logo);
   return image;
 }
@@ -46,7 +48,7 @@ export async function startPlayoffHome(view, swissTemplate) {
   board.classList.add('playoff-board');
   const $ = key => view.dashboard.querySelector('#' + key) || view.deadline.querySelector('#' + key);
   board.querySelector('[data-card-title]').textContent = 'Chave dos Playoffs';
-  board.querySelector('[data-card-status]').textContent = 'Escolha o vencedor de cada confronto.';
+  board.querySelector('[data-card-status]').textContent = 'Toque no vencedor ou arraste o escudo até a fase desejada.';
   sim.querySelector('[data-simulation-title]').textContent = 'Simulação dos Playoffs';
   sim.querySelector('[data-model-status]').textContent = 'Acerte duas quartas, uma semifinal e o campeão.';
   const receipt = readReceipt(stage);
@@ -91,20 +93,32 @@ export async function startPlayoffHome(view, swissTemplate) {
     const group = element('section','po-round po-' + positions[0]);
     const heading = element('h3');
     if (positions[0] === 'final') {
-      const trophy = element('img','po-trophy');
-      trophy.src = '/assets/singapore-trophy-mark.svg';
-      trophy.alt = '';
-      heading.append(trophy);
+      const trophy = element('span','po-trophy');
+      trophy.setAttribute('aria-hidden','true');
+      group.append(trophy);
     }
     heading.append(name + ' ', element('small','',format));
     const list = element('div','po-list');
     for (const pos of positions) {
       const slot = element('div','po-slot');
       slot.dataset.pos = pos;
+      if (pos !== 'final') slot.dataset.destination = pos;
       slots.set(pos, slot); list.append(slot);
     }
     group.append(heading, list); tree.append(group);
+    if (positions.length > 1) {
+      const mirror = heading.cloneNode(true);
+      mirror.className = 'po-mirror-heading'; mirror.setAttribute('aria-hidden','true');
+      group.append(mirror);
+    }
+    if (positions[0] === 'final') group.dataset.destination = 'final';
   }
+  const champion = element('section','po-champion');
+  champion.dataset.destination = 'champion';
+  champion.setAttribute('aria-label','Campeão escolhido');
+  const wreath = element('div','po-wreath'), championName = element('b');
+  champion.append(element('h3','','Seu campeão'),wreath,championName);
+  tree.querySelector('.po-bronze').before(champion);
   const announcement = element('p','hint po-feedback');
   announcement.setAttribute('role','status');
   const dialog = element('dialog','save-confirm po-choose');
@@ -161,10 +175,10 @@ export async function startPlayoffHome(view, swissTemplate) {
       : model ? 'Selecione o modelo para simular este cartão.' : 'As probabilidades aparecerão quando o estudo dos playoffs estiver disponível.';
   }
   function renderSlot(pos) {
-    const slot = slots.get(pos), candidates = playoffCandidates(stage.quarters,picks,pos);
+    const slot = slots.get(pos), candidates = playoffSeats(stage.quarters,picks,pos);
     const match = element('div','po-match');
     match.setAttribute('role','group'); match.setAttribute('aria-label',names[pos]);
-    for (const team of candidates.length ? candidates : [null,null]) {
+    for (const team of candidates) {
       const row = button('po-team');
       row.disabled = closed || !team;
       if (team) {
@@ -182,16 +196,33 @@ export async function startPlayoffHome(view, swissTemplate) {
   }
   function render() {
     for (const key of PLAYOFF_POSITIONS) renderSlot(key);
+    const winner = teams.get(picks.final);
+    wreath.replaceChildren(...(winner ? [logo(winner)] : []));
+    championName.textContent = winner?.name || 'A definir';
     renderSimulation(); refreshSave?.();
   }
   function choose(pos,team) {
     if (closed) return;
+    updateDraft(normalizePlayoffDraft(stage.quarters, { ...picks, [pos]:team }), pos, '');
+  }
+  function updateDraft(next, pos, message) {
     const before = picks;
-    picks = normalizePlayoffDraft(stage.quarters, { ...picks, [pos]:team });
+    picks = next;
     const cleared = PLAYOFF_POSITIONS.filter(key => key !== pos && before[key] && !picks[key]);
-    announcement.textContent = cleared.length ? 'Escolha novamente: ' + cleared.map(key => names[key]).join(' e ') + '.' : '';
+    announcement.textContent = [message, cleared.length ? 'Escolha novamente: ' + cleared.map(key => names[key]).join(' e ') + '.' : ''].filter(Boolean).join(' ');
     persist(); render();
   }
+  const cancelDrag = bindPlayoffDrag(tree, {
+    enabled: () => !closed && view.active(),
+    routes: team => new Map([...PLAYOFF_POSITIONS,'champion'].map(pos =>
+      [pos, advancePlayoffTeam(stage.quarters,picks,team,pos)])),
+    drop(team,pos) {
+      const next = advancePlayoffTeam(stage.quarters,picks,team,pos);
+      if (!next) return;
+      const destination = pos === 'champion' ? 'campeão' : names[pos];
+      updateDraft(next,pos,teams.get(team).name + ' · ' + destination + '.');
+    },
+  });
   selector.onchange = () => {
     selected = selector.value; version = selected === 'manual' ? null : model.version;
     if (!closed) persist();
@@ -220,7 +251,7 @@ export async function startPlayoffHome(view, swissTemplate) {
     summary.textContent = nick ? 'Registro de ' + nick : 'Salvar cartão';
   },editing,value => {
     closed = value; saveSection.hidden = closed;
-    if (closed && dialog.open) dialog.close();
+    if (closed) { cancelDrag(); if (dialog.open) dialog.close(); }
     render();
   },$,tabDraft?.revision,{
     hasPicks:draft => Object.values(draft.picks).some(Boolean),
@@ -243,6 +274,6 @@ export async function startPlayoffHome(view, swissTemplate) {
     } catch {} finally { loading = false; }
   }
   document.addEventListener('phase-card-writes', e => { if (e.detail.id === id) refreshModel(); });
-  return { pause() { if (dialog.open) dialog.close(); if ($('confirmCard').open) $('confirmCard').close(); },
+  return { pause() { cancelDrag(); if (dialog.open) dialog.close(); if ($('confirmCard').open) $('confirmCard').close(); },
     resume() { refreshSave(); refreshModel(); } };
 }

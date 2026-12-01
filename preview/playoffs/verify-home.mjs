@@ -43,6 +43,39 @@ try {
   assert.equal(await page.locator('.po-final h3').textContent(),'Final MD5');
   assert.equal(await page.locator('.po-bronze h3').textContent(),'3º Lugar MD3');
   assert(await page.locator('.po-suggest').isDisabled());
+  const draft = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)),edition.id);
+  const touchClient = await page.context().newCDPSession(page);
+  async function touchEvent(type,point) {
+    return touchClient.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
+  }
+  async function drag(source, target, {touch=false,cancel=false} = {}) {
+    await page.locator('.po-tree').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    const from = await page.locator(source).boundingBox(), to = await page.locator(target).boundingBox();
+    const start = {x:from.x+from.width/2,y:from.y+from.height/2};
+    const end = {x:to.x+to.width/2,y:to.y+to.height/2};
+    if (touch) {
+      for (const [type,point] of [['touchStart',start],['touchMove',{x:start.x+12,y:start.y+8}],['touchMove',end],['touchEnd',null]])
+        await touchEvent(type,point);
+    } else {
+      await page.mouse.move(start.x,start.y); await page.mouse.down();
+      await page.mouse.move(end.x,end.y,{steps:10});
+      if (cancel) await page.keyboard.press('Escape');
+      await page.mouse.up();
+    }
+    assert.equal(await page.locator('.po-drag-logo').count(),0);
+  }
+  const furia = '[data-pos=q1] [data-team="furia"] img';
+  await drag(furia,'[data-pos=final]');
+  assert.equal((await draft()).picks.q1,'furia'); assert.equal((await draft()).picks.s1,'furia');
+  assert.equal((await draft()).picks.final,null);
+  assert.equal(await page.locator('[data-pos=final] [data-team=furia]').count(),1);
+  await drag(furia,'.po-champion',{cancel:true});
+  assert.equal((await draft()).picks.final,null);
+  await drag(furia,'[data-pos=s2]');
+  assert.equal((await draft()).picks.s2,null);
+  await drag(furia,'.po-champion');
+  assert.equal((await draft()).picks.final,'furia');
+  assert.equal(await page.locator('.po-champion b').textContent(),'FURIA');
   storeFixture(db,{...edition,model});
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.locator('#playoffsModel option[value=study]').waitFor({state:'attached'});
@@ -53,9 +86,9 @@ try {
     const pick = page.locator('[data-pos="'+pos+'"] [data-team="'+id+'"]');
     if (page.viewportSize().width < 661) await pick.tap();
     else await pick.click();
+    await page.waitForFunction(([key,pos,id])=>JSON.parse(localStorage.getItem(key))?.picks[pos]===id,[edition.id,pos,id],{timeout:3000});
     assert.equal(await page.locator('dialog[open]').count(),0);
   }
-  const draft = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)),edition.id);
   const [a,,c,,e,,g] = teamIds;
   for (const [pos,id] of Object.entries(picks))
     if ((await draft()).picks[pos] !== id) await choose(pos,id);
@@ -76,20 +109,27 @@ try {
     }
     const [q1,q2,q3,q4,s1,s2,final,third] = await Promise.all(
       ['q1','q2','q3','q4','s1','s2','final','bronze'].map(pos => page.locator('[data-pos="'+pos+'"]').boundingBox()));
+    const mirrored = await page.locator('.po-mirror-heading').first().isVisible();
+    if (width >= 1280) assert(mirrored);
+    if (width <= 390) assert(!mirrored);
     for (const [upper,lower,semi] of [[q1,q2,s1],[q3,q4,s2]]) {
-      assert(Math.abs(upper.x-lower.x)<1 && Math.abs(lower.x-semi.x)<1);
-      assert(lower.y>=upper.y+upper.height && semi.y>=lower.y+lower.height);
+      assert(Math.abs(upper.x-lower.x)<1 && lower.y>=upper.y+upper.height);
+      if (mirrored) assert(semi.y>upper.y && semi.y<lower.y);
+      else assert(Math.abs(lower.x-semi.x)<1 && semi.y>=lower.y+lower.height);
     }
+    if (mirrored) assert(q1.x < s1.x && s1.x < final.x && final.x < s2.x && s2.x < q3.x);
+    else assert(final.y>=s1.y+s1.height);
     assert(q3.x>=q1.x+q1.width && Math.abs(q1.y-q3.y)<1);
-    assert(final.y>=s1.y+s1.height && third.y>=final.y+final.height);
-    assert(await page.locator('.po-trophy').evaluate(img=>img.complete && img.naturalWidth>0));
+    assert(third.y>=final.y+final.height);
+    assert(await page.locator('.po-trophy').isVisible());
+    assert(await page.locator('.po-wreath img').evaluate(img=>img.complete && img.naturalWidth>0));
     if (output && [1280,390].includes(width)) {
       await page.locator('img').evaluateAll(images=>Promise.all(images.map(i=>i.decode().catch(()=>{}))));
       const bottom = Math.max(left.y+left.height,right.y+right.height)+15;
       await page.screenshot({path:resolve(output,'inicial-chave-'+width+'.png'),fullPage:true,clip:{x:0,y:0,width,height:Math.ceil(bottom)}});
-      if (width===1280) await page.locator('.playoff-board').screenshot({path:resolve(output,'chave-vertical.png')});
+      if (width===1280) await page.locator('.playoff-board').screenshot({path:resolve(output,'chave-central.png')});
     }
-    console.log(width+' px · duas colunas conectadas e 16 botões de equipe');
+    console.log(width+' px · '+(mirrored?'Final central':'chave compacta')+' e 16 botões de equipe');
   }
   await choose('s1',c); // champion invalid, bronze from the other semi still possible
   assert.equal((await draft()).picks.final,null);
@@ -118,6 +158,14 @@ try {
   await page.locator('.po-accept input').check(); await page.locator('#confirmSave').click();
   await page.getByText(/Revisão 1 confirmada no servidor/).waitFor();
   assert.deepEqual(JSON.parse(db.sqlite.prepare('SELECT settings FROM cards').get().settings).picks,(await draft()).picks);
+  await page.setViewportSize({width:390,height:960});
+  await drag('[data-pos=q1] [data-team=astralis] img','[data-pos=final]',{touch:true});
+  assert.equal((await draft()).picks.s1,'astralis'); assert.equal((await draft()).picks.final,null);
+  const finalist = await page.locator('[data-pos=final] [data-team=astralis]').boundingBox();
+  await touchEvent('touchStart',{x:finalist.x+finalist.width/2,y:finalist.y+finalist.height/2});
+  await touchEvent('touchEnd',null);
+  await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).picks.final==='astralis',edition.id,{timeout:3000});
+  assert.equal(JSON.parse(db.sqlite.prepare('SELECT settings FROM cards').get().settings).picks.final,a);
   assert.deepEqual(errors,[]);
   console.log('Abertura, estudo tardio, bronze, troca de fase sem recarga e registro confirmado na base isolada: OK');
 } finally { await browser.close(); db.sqlite.close(); }

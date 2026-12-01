@@ -24,7 +24,25 @@
 .po-final { position: relative; box-sizing: border-box; width: min(100%, 35rem); justify-self: center; padding: 12px 14px 14px; border: 1px solid var(--line); border-top: 3px solid var(--acid); border-radius: 9px; background: var(--panel) }
 .po-final::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 3px); height: 18px; width: 1px; background: #62736b }
 .po-final h3 { align-items: center; font-size: 1.45rem; gap: 10px; margin-bottom: 10px }
-.po-trophy { width: 31px; height: 38px; object-fit: contain }
+/* Same artwork as the home banner. Coordinates trace only the cup and its base. */
+.po-trophy { display: block; float: right; width: 26px; aspect-ratio: 108 / 243;
+  background: url('/assets/fallen-farewell.webp') 77.435% 51.31% / 879.63% 130.32% no-repeat;
+  clip-path: polygon(61% 1%,70% 6%,78% 13%,82% 21%,92% 16%,99% 15%,97% 27%,90% 39%,75% 53%,65% 72%,66% 80%,76% 89%,77% 92%,83% 93%,85% 99%,4% 99%,6% 93%,12% 92%,13% 89%,21% 87%,28% 76%,27% 67%,19% 55%,7% 45%,3% 38%,3% 32%,8% 25%,20% 19%,13% 28%,16% 34%,23% 36%,27% 32%,31% 26%,44% 19%,54% 12%,55% 19%,50% 25%,61% 19%,68% 12%,66% 6%) }
+.po-final .po-trophy { margin: -6px 3px 0 6px }
+.po-team { touch-action: manipulation }
+.po-team[data-team]:not(:disabled) img { cursor: grab; touch-action: none }
+.po-tree { user-select: none }
+.po-tree .po-mirror-heading { display:none }
+.po-champion { justify-self:center; display:grid; justify-items:center; align-content:center; min-width: 116px;
+  padding: 4px 9px; border-radius: 7px; color:var(--text) }
+.po-champion h3 { margin:0; font-size:.82rem; color:var(--muted); font-weight:600 }
+.po-champion b { font-size:.87rem }
+.po-wreath { width:100px; height:57px; display:grid; place-items:center; background:center / contain no-repeat url('/assets/champion-laurels.svg') }
+.po-wreath img { width:44px; height:40px; object-fit:contain; filter:drop-shadow(0 0 1px #9b9f98) }
+.po-drag-logo { pointer-events:none; position:fixed; top:0; left:0; z-index:9999; width:38px; height:38px; padding:4px; object-fit:contain; background:var(--panel); border:1px solid var(--muted); border-radius:7px }
+.po-dragging .po-target { outline:1px dashed #93a69a; outline-offset:2px; border-radius:6px }
+.po-dragging .po-over { outline:2px solid var(--acid); outline-offset:2px }
+.po-dragging { cursor:grabbing }
 .po-final .po-team { min-height: 48px; font-size: .98rem }
 .po-final .po-team[aria-pressed="true"] { background: #39452a }
 .po-bronze { width: min(100%, 35rem); justify-self: center; display: grid; grid-template-columns: max-content minmax(0,1fr); align-items: center; gap: 12px }
@@ -36,6 +54,50 @@
   .po-q1 .po-team + .po-team,.po-s1 .po-team + .po-team { border-inline-start: 0; border-top: 1px solid var(--line) }
   .po-team { padding-inline: 7px }
   .po-bronze { grid-template-columns: 1fr; gap: 6px }
+}
+@container (max-width: 37.99rem) {
+  .po-final { display:grid; grid-template-columns:1fr auto auto 1fr; column-gap:8px; align-items:center; row-gap:8px }
+  .po-final .po-trophy { float:none; grid-column:2; margin:0; width:18px }
+  .po-final h3 { grid-column:3; margin:0 }
+  .po-final .po-list { grid-column:1 / -1 }
+}
+@container (min-width: 38rem) {
+  .po-tree { --branch:#586761; --gap: clamp(12px, 2cqi, 20px); --row-gap:16px;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(8rem,1.14fr) minmax(0,1fr) minmax(0,1fr);
+    column-gap:var(--gap); row-gap:var(--row-gap); align-items:center }
+  .po-q1,.po-s1,.po-q1 .po-list,.po-s1 .po-list { display:contents }
+  .po-s1 .po-list::after,.po-s1 .po-slot::before,.po-final::before { display:none }
+  .po-q1 h3,.po-s1 h3 { font-size:.86rem; gap:4px; margin:0; padding:0; grid-row:1; align-self:end; white-space:nowrap }
+  .po-tree .po-mirror-heading { display:flex }
+  .po-q1 h3 { grid-column:1 }
+  .po-q1 .po-mirror-heading { grid-column:5 }
+  .po-s1 h3 { grid-column:2 }
+  .po-s1 .po-mirror-heading { grid-column:4 }
+  .po-round h3 small { font-size:.66rem }
+  .po-slot[data-pos=q1],.po-slot[data-pos=q2] { grid-column:1 }
+  .po-slot[data-pos=q3],.po-slot[data-pos=q4] { grid-column:5 }
+  .po-slot[data-pos=q1],.po-slot[data-pos=q3] { grid-row:2 }
+  .po-slot[data-pos=q2],.po-slot[data-pos=q4] { grid-row:3 }
+  .po-slot[data-pos=s1],.po-slot[data-pos=s2],.po-final { grid-row:2 / 4 }
+  .po-slot[data-pos=s1] { grid-column:2 }
+  .po-slot[data-pos=s2] { grid-column:4 }
+  .po-slot[data-pos^=q]::after { content:''; position:absolute; left:100%; top:50%; width:calc(var(--gap) / 2);
+    height:calc(50% + var(--row-gap) / 2); border-top:1px solid var(--branch); border-right:1px solid var(--branch); pointer-events:none }
+  .po-slot[data-pos=q2]::after,.po-slot[data-pos=q4]::after { top:auto; bottom:50%; border-top:0; border-bottom:1px solid var(--branch) }
+  .po-slot[data-pos=q3]::after,.po-slot[data-pos=q4]::after { left:auto; right:100%; border-left:1px solid var(--branch); border-right:0 }
+  .po-slot[data-pos^=s]::after { content:''; position:absolute; z-index:0; left:calc(-1 * var(--gap) / 2); right:calc(-1 * var(--gap)); height:1px; top:50%; background:var(--branch); pointer-events:none }
+  .po-slot[data-pos=s2]::after { left:calc(-1 * var(--gap)); right:calc(-1 * var(--gap) / 2) }
+  .po-tree .po-match { position:relative; z-index:1 }
+  .po-tree .po-match:not(.po-bronze .po-match) { grid-template-columns:1fr }
+  .po-team { padding:5px 6px; gap:5px; font-size:.79rem }
+  .po-team img { width:23px; height:23px }
+  .po-team:not(.po-bronze .po-team) + .po-team { border-inline-start:0; border-top:1px solid var(--line) }
+  .po-final { grid-column:3; padding:8px; text-align:center; align-self:center }
+  .po-final h3 { justify-content:center; font-size:1.12rem; margin:0 0 7px; gap:6px }
+  .po-final .po-trophy { width:23px; margin:0 auto 4px; float:none }
+  .po-final .po-team { font-size:.84rem; min-height:45px }
+  .po-champion { grid-column:3; grid-row:4; width:100% }
+  .po-bronze { grid-column:2 / 5; grid-row:5; justify-self:center; width:100%; max-width:26rem; padding-top:8px; border-top:1px solid var(--line) }
 }
 .po-options { display: grid; gap: 8px; margin: 12px 0 }
 .po-options p { margin: 0 }

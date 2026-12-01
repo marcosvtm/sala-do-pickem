@@ -1,12 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { analyzePlayoffs, normalizePlayoffDraft, playoffCandidates, playoffModelIssue,
+import { advancePlayoffTeam, analyzePlayoffs, normalizePlayoffDraft, playoffCandidates, playoffSeats, playoffModelIssue,
   scorePlayoffCard, validPlayoffCard, validQuarterfinals } from '../dist/js/playoffs.js';
 
 const pairs = [['A', 'B'], ['C', 'D'], ['E', 'F'], ['G', 'H']];
 const real = { q1: 'A', q2: 'C', q3: 'E', q4: 'G', s1: 'A', s2: 'E', final: 'A', bronze: 'G' };
 const predicted = { q1: 'A', q2: 'D', q3: 'F', q4: 'G', s1: 'A', s2: 'F', final: 'A', bronze: 'G' };
 const positions = ['q1', 'q2', 'q3', 'q4', 's1', 's2', 'final', 'bronze'];
+
+test('dragging to a round fills only its path and can show a single finalist', () => {
+  const empty = normalizePlayoffDraft(pairs, {});
+  for (const [i, pair] of pairs.entries()) for (const team of pair) {
+    const side = Math.floor(i/2), semi = 's' + (side+1), quarter = 'q' + (i+1);
+    const finalist = advancePlayoffTeam(pairs, empty, team, 'final');
+    assert.deepEqual(finalist, {...empty,[quarter]:team,[semi]:team});
+    assert.equal(playoffSeats(pairs,finalist,'final')[side],team);
+    assert.equal(playoffSeats(pairs,finalist,'final')[1-side],null);
+    assert.deepEqual(advancePlayoffTeam(pairs,empty,team,'champion'),{...finalist,final:team});
+    assert.deepEqual(advancePlayoffTeam(pairs,empty,team,semi),{...empty,[quarter]:team});
+    assert.equal(advancePlayoffTeam(pairs,empty,team,'s'+(2-side)),null);
+    assert.equal(advancePlayoffTeam(pairs,empty,team,'bronze'),null);
+  }
+  const replaced = advancePlayoffTeam(pairs,real,'D','final');
+  assert.deepEqual(replaced,{...real,q2:'D',s1:'D',final:null});
+  assert.deepEqual(advancePlayoffTeam(pairs,real,'A','bronze'),{...real,s1:'C',bronze:'A',final:null});
+  assert.deepEqual(playoffSeats(pairs,{...empty,q1:'A'},'bronze'),[null,null]);
+});
 
 function matrices(bo3, bo5) {
   // Deliberately unlike the bracket order to catch a mistaken seed/row lookup.
