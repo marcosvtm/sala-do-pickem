@@ -25,7 +25,7 @@ if (/^\/cartoes(?:\/|\.html)?$/.test(url.pathname)) {
 const phase = phases.find(p => p.key === url.searchParams.get('fase'));
 
 function phaseState(stage, pick) {
-  if (pick) return String(pick.hits);
+  if (pick) return (pick.points ?? pick.hits)?.toString() ?? 'Em revisão';
   if (!stage || stage.status === 'preparing') return 'Futura';
   return 'Sem cartão';
 }
@@ -42,7 +42,7 @@ function initOverall(active) {
   window.addEventListener('pagehide', remember);
   function render(data) {
     $('rankingStatus').textContent = data.rows.length
-      ? 'A classificação soma os acertos confirmados. Empates dividem a posição.' +
+      ? 'Reapuração D1 · Pontos do Major e, em caso de empate, desafios concluídos. Empates nos dois critérios dividem a posição.' +
         (data.stale ? ' Exibindo a última chave disponível.' : '')
       : 'Nenhum cartão registrado nesta página.';
     $('prevRank').hidden = !page;
@@ -66,7 +66,7 @@ function initOverall(active) {
       detail.id = 'phases-' + player.id;
       nick.setAttribute('aria-controls', detail.id);
       const cell = detail.insertCell();
-      cell.colSpan = 7;
+      cell.colSpan = 8;
       const list = element('ul', undefined, 'phase-details');
       cell.append(list);
       for (const p of phases) {
@@ -77,18 +77,23 @@ function initOverall(active) {
         score.textContent = state;
         const item = element('li');
         item.append(element('b', p.name));
-        if (card) {
+        if (card && !card.review) {
           const view = link('Ver cartão', '/ranking?fase=' + p.key + '#' + card.id);
           view.setAttribute('aria-label', 'Ver cartão de ' + player.nick + ' no ' + p.name);
           view.id = 'view-' + card.id;
           view.dataset.rankingCard = '';
           view.addEventListener('click', remember);
-          item.append(element('span', card.hits + (card.hits === 1 ? ' acerto' : ' acertos') +
-            ' · ' + modelName(card.model, card.nick, card.formVersion)), view);
+          const description = p.format === 'bracket' ? 'Playoffs' : modelName(card.model, card.nick, card.formVersion);
+          item.append(element('span', state + ' pts · ' + description), view);
+          const labels = { participation: 'Envio', five: '5+ acertos', quarters: 'Duas quartas', semis: 'Uma semi', champion: 'Campeão' };
+          const statuses = { achieved: 'concluído', possible: 'possível', pending: 'pendente', failed: 'encerrado sem êxito', unknown: 'sem evidência' };
+          const parts = Object.entries(card.challenges || {}).map(([k,v]) => labels[k] + ' ' + statuses[v]);
+          if (parts.length) item.append(element('small', parts.join(' · ') + (card.provisional ? ' · provisório até o fechamento' : '')));
         } else item.append(element('span', state === 'Futura' ? 'Fase futura' : state));
         list.append(item);
       }
       row.insertCell().append(element('strong', String(player.hits), 'rank-total'));
+      row.insertCell().textContent = String(player.credits ?? '—');
       function toggle(open) {
         detail.hidden = !open;
         nick.setAttribute('aria-expanded', String(open));

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { openDb } from './local-db.js';
 import { cardsApi } from '../server/api.js';
 import { availableGames } from '../dist/js/swiss.js';
+import { findStage } from '../server/stages.js';
 
 const tables = ['participants', 'cards', 'personal_models'];
 const project = JSON.parse(readFileSync(new URL('../.openai/hosting.json', import.meta.url))).project_id;
@@ -101,10 +102,21 @@ async function verifyCompetition(db, snapshot) {
     assert.equal(ranking.hasMore, false);
     assert.equal(ranking.finished, 33);
     const rows = [];
+    const seen = new Set();
+    const closesAt = findStage(id, snapshot.edition).closesAt;
     for (const person of directory.participants.filter(p => p.cardId)) {
       const card = await api('/api/cards/' + person.cardId + scope);
       const ranked = ranking.rows.find(r => r.id === card.id);
       assert(ranked && card.id === person.cardId);
+      assert(!seen.has(person.id));
+      seen.add(person.id);
+      assert.equal(card.settings.stage, id);
+      assert.equal(card.settings.card.length, 10);
+      assert.equal(new Set(card.settings.card).size, 10);
+      assert(card.settings.card.every(t => Number.isInteger(t) && t >= 0 && t < 16));
+      const stored = sqlite.prepare('SELECT submitted,revision FROM cards WHERE stage=? AND id=? AND removed_at IS NULL').get(id, card.id);
+      assert(stored && Number.isSafeInteger(stored.submitted) && stored.submitted > 0 && stored.submitted * 1000 < closesAt);
+      assert.equal(stored.revision, card.revision);
       assert.equal(ranked.place, 1 + ranking.rows.filter(r => r.hits > ranked.hits).length);
       rows.push([person.id, card.id, card.revision, card.settings.card, ranked.hits]);
       const entry = expectedPeople.get(person.id) ?? {};
@@ -128,12 +140,19 @@ async function verifyCompetition(db, snapshot) {
       assert.deepEqual({ id: cardId, hits, model }, expected);
     }
     assert.equal(row.hits, Object.values(parts).reduce((total, p) => total + p.hits, 0));
-    assert.equal(row.place, 1 + overall.rows.filter(r => r.hits > row.hits).length);
+    const credits = Object.values(parts).reduce((n, p) => n + 1 + Number(p.hits >= 5), 0);
+    assert.equal(row.credits, credits);
+    assert.equal(row.place, 1 + overall.rows.filter(r => r.hits > row.hits || (r.hits === row.hits && r.credits > credits)).length);
   }
   const scores = overall.rows.map(r => r.hits);
   assert.deepEqual(scores, [13, 8, 7, 6, 6, 6, 6, 4, 3, 2]);
   assert.equal(externalReads, 0);
-  return { edition: restoredEdition.editionVersion, phases, participants: expectedPeople.size, scores, externalReads };
+  const historical = overall.rows.map(({ nick, hits }) => ({ nick, hits, place: 1 + scores.filter(h => h > hits).length }))
+    .sort((a,b) => a.place - b.place || a.nick.localeCompare(b.nick, 'pt-BR'));
+  const confirmedCredits = overall.rows.reduce((n,r) => n + r.credits, 0);
+  assert.equal(confirmedCredits, 20);
+  return { edition: restoredEdition.editionVersion, phases, participants: expectedPeople.size, scores,
+    confirmedCredits, historical, externalReads };
 }
 
 async function restore(payload, destination, snapshot) {
