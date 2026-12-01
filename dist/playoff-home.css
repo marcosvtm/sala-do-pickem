@@ -21,7 +21,7 @@
 .po-team:not(:disabled):hover { background: #333f39 }
 .po-team:focus-visible { outline: 2px solid var(--acid); outline-offset: -3px }
 .po-team:disabled[aria-pressed] { opacity: 1 }
-.po-final { position: relative; box-sizing: border-box; width: min(100%, 35rem); justify-self: center; padding: 12px 14px 14px; border: 1px solid #536241; border-top: 3px solid var(--acid); border-radius: 9px; background: linear-gradient(110deg,#2c3527,#1d2624 75%) }
+.po-final { position: relative; box-sizing: border-box; width: min(100%, 35rem); justify-self: center; padding: 12px 14px 14px; border: 1px solid var(--line); border-top: 3px solid var(--acid); border-radius: 9px; background: var(--panel) }
 .po-final::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 3px); height: 18px; width: 1px; background: #62736b }
 .po-final h3 { align-items: center; font-size: 1.45rem; gap: 10px; margin-bottom: 10px }
 .po-trophy { width: 31px; height: 38px; object-fit: contain }
