@@ -87,7 +87,7 @@ O ensaio `node scripts/verify-card-saving.mjs` utiliza uma base isolada. Em 1280
 | --- | --- | --- |
 | 006 | Publicado · v58 | A página pública carregou o mesmo código de salvamento testado, exibiu a confirmação e permitiu cancelá-la em computador e celular. Criação, regravação, falhas e disputas de revisão foram testadas com o servidor em base isolada. |
 | PL-01 / PL-04 / PL-05 | Verificado em produção para a apuração | 66 séries, 17 cartões, edições, empates e ausência por fase conferidos. Entregar os dados ao estudo para o balanço estatístico do S2. |
-| PL-02 / PL-03 | Verificado em produção para os cinco modelos disponíveis | Edição S3 com 16 equipes e 33 MD3, simulação e sugestão no navegador. IA S3 permanece planejada e depende da pesquisa. |
+| PL-02 / PL-03 | Verificado em produção · v59 | Os 16 times e as 33 MD3 da v58 receberam o Modelo IA S3. O cartão já registrado preservou picks, ajustes e revisão. [Aceite da integração](historico-do-projeto.md#0112--modelo-ia-do-stage-3) |
 | PL-06 | Abertura verificada em produção · v58 | S3 aberto às 13h39, horário de Cuiabá, com encerramento às 23h de 01/12. Bloqueio no instante exato testado em ambiente isolado. A observação posterior ao prazo permanece planejada. |
 | PL-07 | Dependente de aprovação | Decidir pontuação, bronze e objetivo da sugestão dos playoffs antes de receber cartões. |
 | PL-08 | Planejado | Cartão de sete escolhas e simulação de mata-mata. Ensaiar 128 caminhos antes das quartas. |
@@ -117,7 +117,7 @@ As nove propostas abaixo estão suspensas para implementação enquanto se aguar
 ## Sequência e responsabilidades
 
 1. Operação e QA acompanham a janela do S3, o fechamento real e a atualização da cópia recuperável com os novos cartões.
-2. A equipe do estudo revisa o S2 e entrega uma edição específica de IA para S3 quando validada.
+2. A equipe do estudo acompanha as previsões congeladas e realizará a avaliação após os resultados oficiais do S3.
 3. O grupo decide as regras dos playoffs. A equipe do site prepara o cartão e o ensaio independente do mata-mata antes da divulgação da chave.
 4. Após os resultados oficiais, a operação encerra o S3, abre os playoffs e apura o Geral pela regra aprovada.
 5. O organizador avalia os drafts do 007 e a revisão estratégica conjunta orienta a retomada das propostas opcionais.
