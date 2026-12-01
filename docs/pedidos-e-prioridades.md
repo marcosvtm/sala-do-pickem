@@ -51,7 +51,7 @@ Evidência comum: commit `8eb3e1ca85afa47791e06803b001c09ef870fbfb`, 74 testes r
 
 ## Pedido ativo 006 - Revisar salvamento e edição dos cartões
 
-**P0 · Testado.** Website Revision reproduziu a falsa confirmação após uma alteração no simulador. A interface conservava a indicação de uma gravação anterior. Agora, editar picks ou parâmetros torna o cartão um rascunho. Uma gravação só recebe confirmação após reler o ID, verificar a autoria e comparar a revisão e o conteúdo. Perda de conexão, resposta perdida, alterações durante o envio, conflito e fechamento têm comportamentos próprios.
+**P0 · Publicado na v58.** Website Revision reproduziu a falsa confirmação após uma alteração no simulador. A interface conservava a indicação de uma gravação anterior. Agora, editar picks ou parâmetros torna o cartão um rascunho. Uma gravação só recebe confirmação após reler o ID, verificar a autoria e comparar a revisão e o conteúdo. Perda de conexão, resposta perdida, alterações durante o envio, conflito e fechamento têm comportamentos próprios.
 
 O ensaio `node scripts/verify-card-saving.mjs` utiliza uma base isolada. Em 1280 e 390 px cobre criação, revisão no mesmo link, conflito entre abas, recarga com rascunho, falha ou perda da resposta, encerramento, pausa e edição do modelo sem gravar o cartão. Há uma conferência separada dos links e revisões reais das fases encerradas. O relato individual sobre o S2 não permite determinar quais alterações foram enviadas ao servidor. O registro histórico segue a revisão efetivamente recebida.
 
@@ -85,10 +85,10 @@ O ensaio `node scripts/verify-card-saving.mjs` utiliza uma base isolada. Em 1280
 
 | ID | Estado | Próxima ação ou evidência |
 | --- | --- | --- |
-| 006 | Testado | Confirmar a entrega da correção no mesmo site. Os testes de escrita são isolados. |
+| 006 | Publicado · v58 | A página pública carregou o mesmo código de salvamento testado, exibiu a confirmação e permitiu cancelá-la em computador e celular. Criação, regravação, falhas e disputas de revisão foram testadas com o servidor em base isolada. |
 | PL-01 / PL-04 / PL-05 | Verificado em produção para a apuração | 66 séries, 17 cartões, edições, empates e ausência por fase conferidos. Entregar os dados ao estudo para o balanço estatístico do S2. |
-| PL-02 / PL-03 | Testado | Edição S3 congelada com 16 equipes e 33 MD3. Integrar o estudo IA quando estiver disponível. |
-| PL-06 | Testado | Publicar a abertura e conferir a participação. A observação do fechamento real depende de chegar às 23h de 01/12. |
+| PL-02 / PL-03 | Verificado em produção para os cinco modelos disponíveis | Edição S3 com 16 equipes e 33 MD3, simulação e sugestão no navegador. IA S3 permanece planejada e depende da pesquisa. |
+| PL-06 | Abertura verificada em produção · v58 | S3 aberto às 13h39, horário de Cuiabá, com encerramento às 23h de 01/12. Bloqueio no instante exato testado em ambiente isolado. A observação posterior ao prazo permanece planejada. |
 | PL-07 | Dependente de aprovação | Decidir pontuação, bronze e objetivo da sugestão dos playoffs antes de receber cartões. |
 | PL-08 | Planejado | Cartão de sete escolhas e simulação de mata-mata. Ensaiar 128 caminhos antes das quartas. |
 | PL-09 / PL-10 | Planejado | Apurar S3, validar os oito classificados e a ordem da chave, preparar os modelos e abrir playoffs no prazo confirmado. |

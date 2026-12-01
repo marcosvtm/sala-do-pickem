@@ -32,7 +32,7 @@ Faça um fork, crie uma branch e envie o pull request contra `main`. Conte o que
 
 Publique atualizações no mesmo projeto Sites, com o endereço público e o banco D1 existentes. Mantenha a versão atual disponível enquanto prepara a próxima. Mudanças de formato devem continuar lendo os cartões, modelos e rascunhos já salvos, inclusive seus links e as chaves do navegador.
 
-Se for preciso interromper o recebimento de cartões do Stage 2 durante a janela de picks, configure a variável do Worker `PAUSE_STAGE2_PICKS=1` (ou `PAUSE_STAGE3_PICKS=1` para o Stage 3). O servidor suspende o envio, a edição e a exclusão de cartões dessa fase. A agenda, o ranking, a consulta dos cartões e os modelos publicados continuam disponíveis. Remover a variável retoma os envios até o prazo oficial. Mantenha a edição de equipes já usada pelos cartões.
+Para interromper o recebimento de cartões de uma fase durante a janela de picks, configure a variável do Worker correspondente, `PAUSE_STAGE2_PICKS=1` ou `PAUSE_STAGE3_PICKS=1`. O servidor suspende o envio, a edição e a exclusão de cartões dessa fase. A agenda, o ranking, a consulta dos cartões e os modelos publicados continuam disponíveis. Remover a variável retoma os envios até o prazo oficial. Mantenha a edição de equipes já usada pelos cartões.
 
 ## Recuperação da participação
 
@@ -63,7 +63,7 @@ Se alguém confirmar o nick errado, o organizador deve conferir com os envolvido
 
 ### Cartões por fase
 
-O site aceita um cartão por nick e fase, mesmo sem simulação anterior. Até o contador zerar, o visitante pode editar ou excluir os cartões que salvou nesse navegador. Uma chave aleatória local autoriza as mudanças e o banco guarda apenas seu hash. O mural confere a revisão do registro a cada alteração. A exclusão libera o nick, remove os dados do cartão e retira do mural a cópia do modelo vinculada a ele. O identificador fica reservado para que uma requisição antiga não restaure o cartão. Cartões criados antes da emissão dessas chaves permanecem disponíveis para consulta e compartilhamento. O nick é público e autodeclarado. A regra de fechamento usa o horário da estreia em `dist/data/stage.json` menos uma hora. O servidor e a escrita no banco verificam o prazo. O cartão registra os dez times, a versão dos dados, o modelo e seus ajustes. O ranking da fase calcula em segundo plano a chance atual dos cartões da página e reaproveita o cálculo enquanto os resultados e o cartão forem os mesmos. Os resultados hipotéticos do simulador ficam fora da disputa.
+O site aceita um cartão por nick e fase, mesmo sem simulação anterior. Até o contador zerar, o visitante pode editar ou excluir os cartões que salvou nesse navegador. Uma chave aleatória local autoriza as mudanças e o banco guarda apenas seu hash. O mural confere a revisão do registro a cada alteração. A exclusão libera o nick, remove os dados do cartão e retira do mural a cópia do modelo vinculada a ele. O identificador fica reservado para que uma requisição antiga não restaure o cartão. Cartões criados antes da emissão dessas chaves permanecem disponíveis para consulta e compartilhamento. O nick é público e autodeclarado. O fechamento usa o horário da estreia da respectiva fase menos uma hora, com a edição de dados própria de cada stage. O servidor e a escrita no banco verificam o prazo. O cartão registra os dez times, a versão dos dados, o modelo e seus ajustes. O ranking da fase calcula em segundo plano a chance atual dos cartões da página e reaproveita o cálculo enquanto os resultados e o cartão forem os mesmos. Os resultados hipotéticos do simulador ficam fora da disputa.
 
 Durante a fase, o mural consulta o servidor a cada minuto enquanto estiver aberto. O servidor limita consultas à PGL e guarda em D1 a última chave validada. Só entram séries encerradas, pareadas por adversários, rodada e formato. Se a fonte mudar ou ficar indisponível, o mural sinaliza a última leitura. Cada expansão mostra acerto, erro ou vaga em aberto. As probabilidades inicial e condicional usam os parâmetros congelados, 12 mil fases por estimativa e enumeração exata quando restam até nove jogos. O índice de Brier compara as probabilidades de vitória por confronto com os vencedores publicados. O ranking de cartões conta os acertos das dez vagas.
 
@@ -137,6 +137,12 @@ O estudo é produzido separadamente após a análise do Stage 1. Para obter as c
 | `probabilities` | Matrizes `"1"` e `"3"`, cada uma 16 × 16. A célula [a][b] é a probabilidade integral de a vencer b na série, entre 0 e 1. Diagonal de 0,5 e sentidos opostos complementares. |
 
 Com as oito partidas de abertura confirmadas na PGL, `node scripts/prepare-stage2-study.js --check estudo.json` valida elenco, corte e matrizes. Para ensaio offline, o último argumento opcional é o JSON de uma agenda no formato da PGL. `--install estudo.json` consulta a agenda oficial e prepara o módulo local para a próxima publicação. Instalar a matriz e abrir a fase são operações independentes. O Stage 1 continua usando a matriz original. Enquanto o estudo S2 estiver pendente, a IA fica bloqueada com peso zero nos rascunhos da fase. Ao salvar, o diálogo do cartão combina a confirmação de nick e o aviso da IA. A publicação de um modelo pessoal tem sua própria confirmação.
+
+## Stage 3
+
+A edição `sg26-s3-20261201.1` reúne os oito convidados e os oito classificados em seeds oficiais. As 33 séries são MD3. Agenda, chave, simulação e sugestão usam o mesmo formato e ordem de equipes. A PGL marcou a estreia para 02/12 às 00h de Cuiabá. A janela de picks fecha em 01/12 às 23h. Um novo cartão já pode usar Neutro, Ranking Valve, Ranking HLTV, Forma recente ou Personalizado. O Modelo IA aguarda a edição S3 do estudo. [Agenda da PGL](https://news.pglesports.com/api/groupStageEndpoint?stage=3)
+
+Quem acessou antes da publicação da v58 deve atualizar a aba. Ao mudar o cartão, a página indica que existe um rascunho. Depois da confirmação de nick, ela relê o cartão no servidor e compara o conteúdo e a revisão recebidos. Em caso de conflito entre abas, a pessoa pode preservar a sua seleção local e conferir qual versão foi aceita.
 
 ## Interpretação
 
