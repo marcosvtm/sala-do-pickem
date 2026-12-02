@@ -22,6 +22,7 @@ function button(cls, label) {
 }
 function logo(team) {
   const image = element('img');
+  image.dataset.crest = team.id;
   image.alt = '';
   image.draggable = false;
   image.src = '/assets/' + encodeURIComponent(team.logo);
@@ -95,7 +96,9 @@ export async function startPlayoffHome(view, swissTemplate) {
     if (positions[0] === 'final') {
       const trophy = element('span','po-trophy');
       trophy.setAttribute('aria-hidden','true');
-      group.append(trophy);
+      heading.append(trophy);
+      heading.dataset.destination = 'champion';
+      heading.title = 'Arraste um escudo até a taça para escolher o campeão';
     }
     heading.append(name + ' ', element('small','',format));
     const list = element('div','po-list');
@@ -183,7 +186,7 @@ export async function startPlayoffHome(view, swissTemplate) {
       row.disabled = closed || !team;
       if (team) {
         row.dataset.team = team;
-        row.append(logo(teams.get(team)),element('span','',teams.get(team).name));
+        row.append(logo(teams.get(team)),element('span','po-team-name',teams.get(team).name));
         row.setAttribute('aria-pressed',String(team === picks[pos]));
         row.onclick = () => {
           choose(pos, pos === 'bronze' && team === picks.bronze ? null : team);

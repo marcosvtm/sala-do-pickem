@@ -29,7 +29,7 @@ createServer(async (req,res) => {
         body:chunks.length ? Buffer.concat(chunks) : undefined}), db, now+Date.now()-start, async()=>new Response(null,{status:503}));
       res.writeHead(response.status,Object.fromEntries(response.headers)).end(await response.text()); return;
     }
-    const name = ({'/':'index.html','/partidas':'partidas.html','/modelos':'modelos.html','/ranking':'ranking.html'})[url.pathname]
+    const name = ({'/':'index.html','/partidas':'index.html','/modelos':'index.html','/ranking':'ranking.html'})[url.pathname]
       || decodeURIComponent(url.pathname.slice(1));
     const path = resolve(root,name);
     if (!path.startsWith(resolve(root)+sep) || !mime[extname(path)] || path.startsWith(resolve(root,'server')+sep)) {
