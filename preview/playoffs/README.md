@@ -8,7 +8,7 @@ Abra o arquivo `playoffs-d1.html` na pasta compartilhada `docs/strategic-revisio
 
 A revisão da Inicial usa o banner do FalleN e os dois painéis reais. Execute `node preview/playoffs/serve-home.mjs` e abra o endereço local mostrado. Os confrontos e as probabilidades são de exemplo. Cada execução usa um banco novo em memória.
 
-No computador, a chave converge das duas laterais para a Final. Em telas estreitas, as duas metades descem em paralelo. Clique no vencedor de cada confronto ou arraste um escudo até uma fase para preencher o caminho da equipe. Soltar no confronto da Final define um finalista. Soltar na taça escolhe o campeão. No computador, o espaço entre os louros também aceita esse arraste. No celular, os louros aparecem no botão do campeão e o 3º Lugar vem logo em seguida. O 3º Lugar recebe os perdedores das semifinais. Para encaminhar uma equipe diretamente ao 3º Lugar, é preciso já ter escolhido o vencedor da outra quarta da mesma metade.
+No computador, a chave converge das duas laterais para a Final. Em telas estreitas, as duas metades descem em paralelo. Clique no vencedor de cada confronto ou arraste um escudo até uma fase para preencher o caminho da equipe. Soltar na Final define um finalista. Soltar nos louros escolhe o campeão. O 3º Lugar recebe os perdedores das semifinais. Para encaminhar uma equipe diretamente ao 3º Lugar, é preciso já ter escolhido o vencedor da outra quarta da mesma metade.
 
 Para reproduzir o ensaio da Inicial e as capturas, use `node preview/playoffs/verify-home.mjs preview/playoffs/revisao-d1`.
 

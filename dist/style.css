@@ -1860,18 +1860,6 @@ html:has(#homePanels) { scrollbar-gutter: stable; }
 .scheduled-teams img[src$='/liquid.svg'] {
   filter: brightness(0) invert(0.94);
 }
-.team-side[aria-pressed='true'] img {
-  background-color:#151b1d;
-  border-radius:5px;
-  padding:2px;
-}
-/* Use a light rendition of the monochrome Spirit crest on the dark board. */
-.bracket img[src$='/spirit.svg'],
-img[data-crest='spirit'] {
-  --crest-surface:transparent;
-  background-color:var(--crest-surface);
-  filter:brightness(0) invert(.94);
-}
 .team-side[aria-pressed='true'] {
   background: #2b3438;
   color: #f4f8f3;

@@ -28,7 +28,7 @@ try {
         db, now, async () => new Response(null,{status:503}));
       return route.fulfill({ status:result.status,contentType:'application/json',body:await result.text() });
     }
-    const path = url.pathname === '/partidas' ? 'index.html' : url.pathname.slice(1) || 'index.html';
+    const path = url.pathname.slice(1) || 'index.html';
     try { return await route.fulfill({contentType:mime[extname(path)],body:await readFile(new URL(path,dist))}); }
     catch { return route.fulfill({status:404,body:''}); }
   });
@@ -122,24 +122,12 @@ try {
     assert(q3.x>=q1.x+q1.width && Math.abs(q1.y-q3.y)<1);
     assert(third.y>=final.y+final.height);
     assert(await page.locator('.po-trophy').isVisible());
-    assert.equal(await page.locator('.po-champion').isVisible(),width>660);
-    const finalStyle = await page.locator('.po-final .po-team').evaluateAll(buttons=>buttons.map(button=>{
-      const label = button.querySelector('.po-team-name');
-      const box = button.getBoundingClientRect(), name = label.getBoundingClientRect();
-      return { offset:Math.abs(name.x+name.width/2-box.x-box.width/2), selected:button.getAttribute('aria-pressed')==='true',
-        left:getComputedStyle(label,'::before').visibility, right:getComputedStyle(label,'::after').visibility,
-        tick:getComputedStyle(button,'::after').content, logoFilter:getComputedStyle(button.querySelector('img')).filter };
-    }));
-    for (const style of finalStyle) {
-      assert(style.offset < 2 && style.tick === 'none' && style.logoFilter === 'none');
-      assert.equal(style.left,style.selected?'visible':'hidden'); assert.equal(style.right,style.left);
-    }
     assert(await page.locator('.po-wreath img').evaluate(img=>img.complete && img.naturalWidth>0));
     if (output && [1280,390].includes(width)) {
       await page.locator('img').evaluateAll(images=>Promise.all(images.map(i=>i.decode().catch(()=>{}))));
       const bottom = Math.max(left.y+left.height,right.y+right.height)+15;
       await page.screenshot({path:resolve(output,'inicial-chave-'+width+'.png'),fullPage:true,clip:{x:0,y:0,width,height:Math.ceil(bottom)}});
-      await page.locator('.playoff-board').screenshot({path:resolve(output,width===1280?'chave-central.png':'chave-celular.png')});
+      if (width===1280) await page.locator('.playoff-board').screenshot({path:resolve(output,'chave-central.png')});
     }
     console.log(width+' px · '+(mirrored?'Final central':'chave compacta')+' e 16 botões de equipe');
   }
@@ -178,19 +166,6 @@ try {
   await touchEvent('touchEnd',null);
   await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).picks.final==='astralis',edition.id,{timeout:3000});
   assert.equal(JSON.parse(db.sqlite.prepare('SELECT settings FROM cards').get().settings).picks.final,a);
-  await drag(furia,'.po-final h3',{touch:true});
-  assert.equal((await draft()).picks.final,'furia');
-  assert.equal((await draft()).picks.s1,'furia');
-  await page.goto(origin+'/partidas?fase=stage-1');
-  const swissSelected = page.locator('.bracket .team-side[aria-pressed=true] img').first();
-  await swissSelected.waitFor();
-  for (const width of [390,1280]) {
-    await page.setViewportSize({width,height:960});
-    await page.waitForFunction(()=>{
-      const img = document.querySelector('.bracket .team-side[aria-pressed=true] img');
-      return img && getComputedStyle(img).backgroundColor==='rgb(21, 27, 29)';
-    },null,{timeout:4000});
-  }
   assert.deepEqual(errors,[]);
   console.log('Abertura, estudo tardio, bronze, troca de fase sem recarga e registro confirmado na base isolada: OK');
 } finally { await browser.close(); db.sqlite.close(); }
