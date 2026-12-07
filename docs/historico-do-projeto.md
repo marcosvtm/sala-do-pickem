@@ -106,3 +106,7 @@ Publicação às 19h00 de Cuiabá, commit `6e148d9`. Às 19h01 o [site](https://
 ## 07/12 · Referências e modelo personalizado dos playoffs
 
 Às 19h23 de Cuiabá, v62 publicada no mesmo projeto, commit 7d2813e. Neutro, Valve, HLTV, Forma recente e Personalizado verificados no site. Estudo de IA dos playoffs pendente. Mantidos D1, registros e prazo. [Fontes, cálculos, ensaios e produção](modelos-playoffs-20261207.md). [Duas opções do seletor](../preview/playoffs/seletor/index.html) apenas em prévia local.
+
+## 07/12 · IA dos playoffs ativada
+
+Às 19h38 de Cuiabá, a v62 recebeu a edição regional sg26-playoffs-regional-v1-20261207. API reconferida às 19h39min58s, sugestão e probabilidades reproduzidas no computador e no celular. Preservados D1, prazo, modelos, 28 cartões incluindo o primeiro dos playoffs e três modelos pessoais. [Aceite, hashes, comparação e retorno seletivo](ia-playoffs-20261207.md).
