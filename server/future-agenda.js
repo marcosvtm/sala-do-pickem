@@ -62,12 +62,14 @@ export function parseFutureAgenda(id, rows, previousTeams = []) {
   return { teams, games };
 }
 
-export async function readFutureAgenda(id, db, now, fetcher) {
+export async function readFutureAgenda(id, db, now, fetcher, review) {
   const config = fixtures.get(id);
   const read = () => db.prepare('SELECT schedule,attempted FROM stage_results WHERE stage=?').bind(id).first();
   let row = db ? await read() : null;
-  const last = row?.schedule && JSON.parse(row.schedule);
-  const initial = last ?? { ...parseFutureAgenda(id, config.rows), checked: null };
+  const saved = row?.schedule && JSON.parse(row.schedule);
+  // An old calendar with TBD opponents must not displace the reviewed draw when the source is offline.
+  const last = !saved || (review && !review.matchesDraw(saved)) ? null : saved;
+  const initial = last ?? { ...(review?.calendar ?? parseFutureAgenda(id, config.rows)), checked: null };
   const active = initial.games.some(g => g.status === 'live' ||
     (g.status !== 'end' && Math.abs(now - g.at) <= 6 * 3600000));
   const interval = active ? SCORE_POLL_MS : 30 * 60000;
@@ -84,7 +86,7 @@ export async function readFutureAgenda(id, db, now, fetcher) {
     try {
       const source = await retrieve(fetcher, config.source);
       const data = parseFutureAgenda(id, source, initial.teams);
-      if (retainsFinishedGames(data.games, initial.games))
+      if (retainsFinishedGames(data.games, initial.games) && (!review || review.accept(data, initial)))
         fresh = data;
     } catch { /* Retain the last confirmed opponents and seek independent score coverage. */ }
     const teams = (fresh ?? initial).teams;

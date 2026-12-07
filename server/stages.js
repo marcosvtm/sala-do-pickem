@@ -10,7 +10,7 @@ import { CLOSE, SOURCE, START, emptyLocks, liveResults, createSwissResultReader 
 import { lastSwissSeries, STAGE_TWO, threeHours } from './stage2-activation.js';
 import { majorPhases } from '../dist/js/major-phases.js';
 import { SCORE_POLL_MS, SCHEDULE_FRESH_MS } from '../dist/js/schedule.js';
-import { PLAYOFF_ID, readPlayoffEdition } from './playoff-edition.js';
+import { PLAYOFF_ID, readPlayoffEdition, playoffWinners, playoffAgendaReview } from './playoff-edition.js';
 
 // Unscoped links and requests from the first release always refer to this roster.
 export const LEGACY_STAGE_ID = stageOne.id;
@@ -79,7 +79,11 @@ export function findStage(id, edition, playoffEdition) {
   if (id === PLAYOFF_ID && playoffEdition) {
     const { teams, source, editionVersion, startsAt, closesAt, opensNotBefore } = playoffEdition;
     return { ...phase, teams, source, editionVersion, startsAt, closesAt, opensNotBefore,
-      rosterConfirmed: true, playoffEdition, readResults: (db, now, fetcher) => readFutureAgenda(id, db, now, fetcher) };
+      rosterConfirmed: true, playoffEdition, readResults: async (db, now, fetcher) => {
+        const live = await readFutureAgenda(id, db, now, fetcher, playoffAgendaReview(playoffEdition));
+        const winners = playoffWinners(playoffEdition, { games:live.schedule, teams:live.teams });
+        return { ...live, editionVersion, winners };
+      } };
   }
   if (!phase || id !== STAGE_TWO || !edition) return phase;
   const startsAt = Date.parse(edition.startsAt);
@@ -138,7 +142,8 @@ export function stageCatalog(now, snapshots = [], pausedStage, edition, playoffE
     previousSchedule = schedule;
     const completed = (majorPhases[i].format === 'swiss' && locks.length === 33 &&
       locks.every(side => side === 0 || side === 1)) || Boolean(phase.id === PLAYOFF_ID &&
-      schedule?.games?.length === 8 && schedule.games.every(game => game.status === 'end' && !game.awaitingOfficial));
+      schedule?.games?.length === 8 && schedule.games.every(game => game.status === 'end' && !game.awaitingOfficial) &&
+      (!playoffEdition || Object.keys(playoffWinners(playoffEdition, schedule) ?? {}).length === 8));
     const startDate = info.startsAt ? localStartDay.format(info.startsAt) : majorPhases[i].startDate;
     return { ...info, completed, startDate,
       displayStatus: displayStatus(info, completed, locks, schedule, now) };

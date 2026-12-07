@@ -1,5 +1,6 @@
 import { majorPhases as phases } from './major-phases.js';
 import { loadStageBoard } from './wall.js';
+import { playoffBoard } from './playoff-board.js';
 import { modelName } from './models.js';
 import { bindSectionNavigation, readStageCatalog } from './phase-picker.js';
 
@@ -157,6 +158,7 @@ async function start() {
       if (['/', '/modelos', '/partidas'].includes(link.pathname)) link.search = next ? '?fase=' + next.key : '';
     hero.querySelector('.kicker').lastChild.textContent = next ? next.name + ' · SINGAPURA 2026' : 'PGL MAJOR · SINGAPURA 2026';
     subtitle.textContent = next ? 'Abra um cartão para ver os picks, os acertos e o modelo usado no ' + next.name + '.' : overallText;
+    if (next?.format === 'bracket') subtitle.textContent = 'Veja os palpites, os pontos e os desafios dos playoffs.';
     document.title = 'Ranking Broxas · ' + (next?.name || 'Geral') + " · Pick'em dos Broxinhas";
     if (!next) {
       host.replaceChildren();
@@ -166,10 +168,12 @@ async function start() {
     }
     let board = boards.get(next);
     if (!board) {
-      const root = template.cloneNode(true);
-      root.querySelector('#stageBoard').hidden = false;
-      root.querySelector('h2').textContent = 'Classificação do ' + next.name;
-      board = { root, ...loadStageBoard(next, root, () => selected === next) };
+      const root = next.format === 'bracket' ? document.createElement('section') : template.cloneNode(true);
+      if (next.format !== 'bracket') {
+        root.querySelector('#stageBoard').hidden = false;
+        root.querySelector('h2').textContent = 'Classificação do ' + next.name;
+      }
+      board = { root, ...(next.format === 'bracket' ? playoffBoard : loadStageBoard)(next, root, () => selected === next) };
       boards.set(next, board);
     }
     host.replaceChildren(board.root);

@@ -1,0 +1,33 @@
+.po-models, .po-matches { display:grid; gap:20px; grid-template-columns:minmax(0,1fr) }
+.po-model-list, .po-duel, .po-pick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.po-model-list .model-tile { text-decoration:none }
+.po-model-list .model-tile[aria-disabled] small { color:var(--muted) }
+.po-model-list a:hover { border-color:var(--acid) }
+.po-duel { grid-template-columns:1fr 1fr minmax(95px,.4fr); margin-block:16px }
+.po-duel label { min-width:0 }
+.po-duel select { width:100%; margin-top:6px }
+.po-duel-result, .po-duel-result > span, .po-pick-grid span, .po-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+.po-duel-result, .po-actions { padding-block:12px; gap:20px; font-size:.9rem }
+.po-duel-result img, .po-pick-grid img { object-fit:contain }
+.po-duel-result, .po-standings details { border-top:1px solid var(--line) }
+.po-standings summary { display:flex; align-items:center; gap:16px; padding-block:16px; cursor:pointer; font-size:1rem }
+.po-standings summary strong { flex:1; overflow-wrap:anywhere }
+.po-standings summary::after { content:'+'; color:var(--acid) }
+.po-standings details[open] summary::after { content:'−' }
+.po-pick-grid { grid-template-columns:repeat(8,minmax(0,1fr)); gap:5px }
+.po-pick-grid > div { display:grid; gap:8px; text-align:center; padding:10px 2px; border-radius:6px; background:#111719; font-size:.875rem }
+.po-pick-grid span { justify-content:center; gap:6px }
+.po-pick-grid small { color:var(--muted) }
+.po-pick-grid [data-status=hit] small:last-child { color:#77e9b7 }
+.po-pick-grid [data-status=miss] small:last-child { color:#ffad94 }
+.po-standings .po-actions:has(button[hidden] + button[hidden]) { display:none }
+@media(max-width:850px) { .po-pick-grid { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(max-width:560px) {
+  .po-model-list { grid-template-columns:1fr }
+  .po-duel { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .po-duel-result > strong { width:100% }
+  .po-standings summary { gap:9px; font-size:.9rem }
+  .po-actions { gap:10px }
+  .po-pick-grid span { flex-direction:column }
+  .po-pick-grid { gap:3px }
+}

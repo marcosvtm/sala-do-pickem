@@ -34,7 +34,7 @@ function previews(list, games) {
   }
 }
 
-export function phaseAgenda(phase, { expanded = false, completed = false } = {}) {
+export function phaseAgenda(phase, { expanded = false, completed = false, onFeed, follow } = {}) {
   const panel = element(expanded ? 'section' : 'details');
   panel.className = 'panel phase-agenda';
   const title = 'Agenda ' + (phase.key === 'playoffs' ? 'dos ' : 'do ') + phase.name;
@@ -52,7 +52,7 @@ export function phaseAgenda(phase, { expanded = false, completed = false } = {})
   panel.append(status, rounds, list, retry);
   let busy = false, loaded = false, timer, chosen, signature;
   let nextPoll = SCORE_POLL_MS;
-  const visible = () => panel.isConnected && (expanded || panel.open) && !document.hidden;
+  const visible = () => panel.isConnected && (!follow || follow()) && (expanded || panel.open) && !document.hidden;
   const pollLater = () => {
     clearTimeout(timer);
     if (visible() && !completed) timer = setTimeout(() => { if (visible()) load(); }, nextPoll);
@@ -75,6 +75,7 @@ export function phaseAgenda(phase, { expanded = false, completed = false } = {})
       }
       const games = feed.schedule;
       if (!Array.isArray(games) || !games.length) throw Error();
+      onFeed?.(feed);
       const ids = [...new Set(games.map(game => game.round))].sort((a, b) => a - b);
       nextPoll = games.some(g => g.status === 'live' || (g.status !== 'end' && Math.abs(Date.now() - g.at) <= 6 * 3600000))
         ? SCORE_POLL_MS : 30 * 60000;
@@ -109,7 +110,8 @@ export function phaseAgenda(phase, { expanded = false, completed = false } = {})
     } finally { busy = false; pollLater(); }
   }
   retry.onclick = load;
-  if (expanded) load();
+  if (follow) panel.refreshAgenda = load;
+  else if (expanded) load();
   else panel.ontoggle = () => { clearTimeout(timer); if (panel.open) load(); };
   document.addEventListener('visibilitychange', () => { if (visible()) load(); });
   return panel;

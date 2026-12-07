@@ -57,7 +57,11 @@ const reviewedCards = new Map([
 
 async function verifyCompetition(db, snapshot) {
   const { sqlite } = db;
-  assert.deepEqual(snapshot.phases.map(p => p.id).sort(), [...reviewedCards.keys()]);
+  // Independent replay on 7 December using final series scores and the public participant directory.
+  const references = new Map(reviewedCards);
+  const postSwiss = snapshot.phases.some(p => p.id === 'sg26-s3-v1');
+  if (postSwiss) references.set('sg26-s3-v1', 'ee107565ead0ecc6d65bfe341c06ecae06bb4935b9b6774f8978344be61cca3c');
+  assert.deepEqual(snapshot.phases.map(p => p.id).sort(), [...references.keys()]);
   assert.equal(snapshot.edition.id, 'sg26-s2-v1');
   assert.equal(new Set(snapshot.edition.teams.map(t => t.id)).size, 16);
   sqlite.prepare('INSERT INTO stage_editions(stage,attempted,activated_at,edition) VALUES(?,?,?,?)')
@@ -96,7 +100,7 @@ async function verifyCompetition(db, snapshot) {
   assert.equal(restoredEdition.editionVersion, snapshot.edition.editionVersion);
   const phases = {};
   const expectedPeople = new Map();
-  for (const [id, reference] of reviewedCards) {
+  for (const [id, reference] of references) {
     const scope = '?stage=' + id;
     const [ranking, directory] = await Promise.all([api('/api/ranking' + scope), api('/api/stage/participants' + scope)]);
     assert.equal(ranking.hasMore, false);
@@ -145,14 +149,14 @@ async function verifyCompetition(db, snapshot) {
     assert.equal(row.place, 1 + overall.rows.filter(r => r.hits > row.hits || (r.hits === row.hits && r.credits > credits)).length);
   }
   const scores = overall.rows.map(r => r.hits);
-  assert.deepEqual(scores, [13, 8, 7, 6, 6, 6, 6, 4, 3, 2]);
+  assert.deepEqual(scores, postSwiss ? [18,13,12,11,11,9,8,7,6,3] : [13, 8, 7, 6, 6, 6, 6, 4, 3, 2]);
   assert.equal(externalReads, 0);
   const historical = overall.rows.map(({ nick, hits }) => ({ nick, hits, place: 1 + scores.filter(h => h > hits).length }))
     .sort((a,b) => a.place - b.place || a.nick.localeCompare(b.nick, 'pt-BR'));
   const confirmedCredits = overall.rows.reduce((n,r) => n + r.credits, 0);
-  assert.equal(confirmedCredits, 20);
+  assert.equal(confirmedCredits, postSwiss ? 35 : 20);
   return { edition: restoredEdition.editionVersion, phases, participants: expectedPeople.size, scores,
-    confirmedCredits, historical, externalReads };
+    confirmedCredits, historical: postSwiss ? undefined : historical, externalReads };
 }
 
 async function restore(payload, destination, snapshot) {

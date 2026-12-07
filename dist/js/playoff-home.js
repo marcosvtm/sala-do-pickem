@@ -1,5 +1,4 @@
-import { PLAYOFF_POSITIONS, advancePlayoffTeam, analyzePlayoffs, normalizePlayoffDraft, playoffSeats, validPlayoffCard, validQuarterfinals } from './playoffs.js';
-import { bindPlayoffDrag } from './playoff-drag.js';
+import { PLAYOFF_POSITIONS, analyzePlayoffs, normalizePlayoffDraft, playoffSeats, validPlayoffCard, validQuarterfinals } from './playoffs.js';
 import { phasePath } from './major-phases.js';
 import { bindSaving } from './save-card.js';
 import { editKey, readReceipt, readTabDraft } from './card-access.js';
@@ -45,12 +44,13 @@ export async function startPlayoffHome(view, swissTemplate) {
     document.head.append(link);
   }
   const board = view.dashboard.querySelector('.board'), sim = view.dashboard.querySelector('.evaluation');
+  view.dashboard.classList.add('po-compact');
   board.classList.add('playoff-board');
   const $ = key => view.dashboard.querySelector('#' + key) || view.deadline.querySelector('#' + key);
   board.querySelector('[data-card-title]').textContent = 'Chave dos Playoffs';
-  board.querySelector('[data-card-status]').textContent = 'Toque no vencedor ou arraste o escudo até a fase desejada.';
+  board.querySelector('[data-card-status]').textContent = 'Escolha o vencedor de cada confronto. O bronze é opcional.';
   sim.querySelector('[data-simulation-title]').textContent = 'Simulação dos Playoffs';
-  sim.querySelector('[data-model-status]').textContent = 'Acerte duas quartas, uma semifinal e o campeão.';
+  sim.querySelector('[data-model-status]').textContent = 'Acerte ao menos duas quartas, uma semi e o campeão.';
   const receipt = readReceipt(stage);
   const editId = view.entry.searchParams.get('editar');
   let editing;
@@ -69,9 +69,13 @@ export async function startPlayoffHome(view, swissTemplate) {
     : tabDraft?.settings ?? readDraft(draftKey,localStorage);
   const initial = stored?.editionVersion === stage.editionVersion ? stored : null;
   let picks = normalizePlayoffDraft(stage.quarters, initial?.picks);
-  let model = stage.simulationAvailable ? stage.model : null;
-  let selected = initial?.model ?? model?.id ?? 'manual';
-  let version = initial ? initial.modelVersion ?? null : model?.version ?? null;
+  const optionsFor = data => data.simulationAvailable ? (data.models ?? [data.model]).filter(Boolean) : [];
+  let models = optionsFor(stage);
+  const byId = key => models.find(item => item.id === key);
+  const requested = !editing && view.entry.searchParams.get('modelo');
+  const selection = requested === 'manual' || byId(requested) ? requested : null;
+  let selected = selection ?? initial?.model ?? models[0]?.id ?? 'manual';
+  let version = !selection && initial ? initial.modelVersion ?? null : byId(selected)?.version ?? null;
   let refreshSave, closed = false;
   function state() {
     return { stage:id, rulesVersion:stage.rulesVersion, acceptedRulesVersion:stage.rulesVersion,
@@ -87,38 +91,26 @@ export async function startPlayoffHome(view, swissTemplate) {
   const tree = element('div','po-tree'), slots = new Map();
   const rounds = [
     ['Quartas','MD3',['q1','q2','q3','q4']], ['Semifinais','MD3',['s1','s2']],
-    [names.final,'MD5',['final']], [names.bronze,'MD3',['bronze']],
+    ['Campeão','Final MD5',['final']], ['Bronze','MD3',['bronze']],
   ];
   for (const [name, format, positions] of rounds) {
     const group = element('section','po-round po-' + positions[0]);
     const heading = element('h3');
-    if (positions[0] === 'final') {
-      const trophy = element('span','po-trophy');
-      trophy.setAttribute('aria-hidden','true');
-      group.append(trophy);
-    }
     heading.append(name + ' ', element('small','',format));
     const list = element('div','po-list');
     for (const pos of positions) {
-      const slot = element('div','po-slot');
+      const slot = element('div','po-slot tile');
       slot.dataset.pos = pos;
-      if (pos !== 'final') slot.dataset.destination = pos;
-      slots.set(pos, slot); list.append(slot);
+      const visual = element('div','po-pair');
+      visual.setAttribute('aria-hidden','true');
+      const select = element('select');
+      select.onchange = () => choose(pos, select.value || null);
+      slot.append(visual, select);
+      slots.set(pos, {slot, visual, select});
+      list.append(slot);
     }
     group.append(heading, list); tree.append(group);
-    if (positions.length > 1) {
-      const mirror = heading.cloneNode(true);
-      mirror.className = 'po-mirror-heading'; mirror.setAttribute('aria-hidden','true');
-      group.append(mirror);
-    }
-    if (positions[0] === 'final') group.dataset.destination = 'final';
   }
-  const champion = element('section','po-champion');
-  champion.dataset.destination = 'champion';
-  champion.setAttribute('aria-label','Campeão escolhido');
-  const wreath = element('div','po-wreath'), championName = element('b');
-  champion.append(element('h3','','Seu campeão'),wreath,championName);
-  tree.querySelector('.po-bronze').before(champion);
   const announcement = element('p','hint po-feedback');
   announcement.setAttribute('role','status');
   const dialog = element('dialog','save-confirm po-choose');
@@ -143,7 +135,7 @@ export async function startPlayoffHome(view, swissTemplate) {
   const ruleLink = element('a','','regulamento ' + stage.rulesVersion);
   ruleLink.href = '/regulamento.html'; ruleLink.target = '_blank'; ruleLink.rel = 'noopener';
   rule.append(ruleLink, '.'); $('confirmNickHint').after(rule);
-  $('confirmCardStudy').textContent = 'O estudo dos playoffs ainda está em preparação. Suas escolhas serão registradas como manuais.';
+  $('confirmCardStudy').textContent = 'O Modelo IA dos playoffs ainda está em preparação. Seu cartão manterá a opção escolhida agora.';
 
   const modelLabel = element('label','','Modelo em destaque');
   const selector = element('select'); selector.id = 'playoffsModel'; modelLabel.htmlFor = selector.id;
@@ -151,80 +143,97 @@ export async function startPlayoffHome(view, swissTemplate) {
   const metric = element('div','big'), explanation = element('p','hint');
   const bronzeLine = element('div','po-metric'), bronzeValue = element('b');
   bronzeLine.append('Chance de acertar o 3º lugar',bronzeValue);
-  sim.append(modelLabel, selector, suggest, metric, explanation, bronzeLine);
+  const bracket = element('a','po-bracket-link','Ver chaveamento');
+  bracket.href = phasePath('/partidas',id);
+  sim.append(modelLabel, selector, suggest, metric, explanation, bronzeLine, bracket);
   let recommendation;
   function renderSimulation() {
     selector.replaceChildren(new Option('Escolha manual','manual'));
-    if (model) selector.add(new Option(model.name || 'Modelo dos playoffs', model.id));
-    if (selected !== 'manual' && (model?.id !== selected || model.version !== version)) {
+    for (const item of models) selector.add(new Option(item.name || 'Modelo dos playoffs', item.id));
+    const model = models.find(item => item.id === selected && item.version === version);
+    if (selected !== 'manual' && !model) {
       const historical = new Option('Edição salva · ' + version, 'saved');
       historical.disabled = true; selector.add(historical);
     }
-    selector.value = selected === 'manual' ? selected : model?.id === selected && model.version === version ? selected : 'saved';
-    selector.disabled = !model && selected === 'manual';
-    const analysis = selector.value !== 'manual' && selector.value !== 'saved' && model
-      ? analyzePlayoffs(stage.quarters,model,picks) : null;
+    selector.value = selected === 'manual' || model ? selected : 'saved';
+    selector.disabled = !models.length && selected === 'manual';
+    const analysis = model ? analyzePlayoffs(stage.quarters,model,picks) : null;
+    $('saveModel').textContent = 'Modelo do cartão · ' + selector.selectedOptions[0].textContent +
+      (validPlayoffCard(stage.quarters,picks) ? '' : '. Complete as quartas, as semifinais e a final para salvar.');
     recommendation = analysis?.recommendation;
     suggest.disabled = closed || !recommendation;
     metric.hidden = !analysis?.card;
     metric.textContent = analysis?.card ? percent.format(analysis.card.jointProbability) : '';
     bronzeLine.hidden = !analysis?.card || !picks.bronze;
     bronzeValue.textContent = bronzeLine.hidden ? '' : percent.format(analysis.card.bronzeProbability);
-    explanation.textContent = analysis?.card ? 'Chance de cumprir os três desafios no mesmo torneio.'
+    explanation.textContent = analysis?.card ? (closed ? 'Estimativa antes dos jogos, sem considerar resultados posteriores.' : 'Chance de cumprir os três desafios no mesmo torneio.')
       : analysis ? 'Complete a chave para calcular a chance do seu cartão.'
-      : model ? 'Selecione o modelo para simular este cartão.' : 'As probabilidades aparecerão quando o estudo dos playoffs estiver disponível.';
+      : models.length ? 'Selecione o modelo para simular este cartão.' : 'As probabilidades aparecerão quando o estudo dos playoffs estiver disponível.';
   }
+  function teamText(team) {
+    const label = element('span','po-name');
+    const compact = team.name.replace(/^Team | Esports$/g,'');
+    label.append(element('span','',team.name),element('span','',compact.length > 9 ? team.short : compact));
+    return label;
+  }
+  // Native controls keep keyboard navigation and the phone's own choice sheet.
+  // The two identities have equal weight until the participant explicitly chooses.
   function renderSlot(pos) {
-    const slot = slots.get(pos), candidates = playoffSeats(stage.quarters,picks,pos);
-    const match = element('div','po-match');
-    match.setAttribute('role','group'); match.setAttribute('aria-label',names[pos]);
-    for (const team of candidates) {
-      const row = button('po-team');
-      row.disabled = closed || !team;
-      if (team) {
-        row.dataset.team = team;
-        row.append(logo(teams.get(team)),element('span','',teams.get(team).name));
-        row.setAttribute('aria-pressed',String(team === picks[pos]));
-        row.onclick = () => {
-          choose(pos, pos === 'bronze' && team === picks.bronze ? null : team);
-          slot.querySelector('[data-team="' + CSS.escape(team) + '"]')?.focus();
-        };
-      } else row.append(element('span','','A definir'));
-      match.append(row);
+    const {slot, visual, select} = slots.get(pos);
+    const sides = playoffSeats(stage.quarters,picks,pos).map(key => teams.get(key));
+    const winner = teams.get(picks[pos]);
+    const other = sides.find(t => t && t !== winner);
+    const ready = sides.every(Boolean);
+    const matchup = sides.map(t => t?.name || 'A definir').join(' × ');
+    const prompt = pos === 'bronze' ? 'Sem palpite' : 'Escolha o vencedor';
+    select.setAttribute('aria-label',names[pos] + ' · ' + matchup);
+    select.disabled = closed || !ready;
+    select.replaceChildren(new Option(prompt, ''));
+    select.options[0].disabled = pos !== 'bronze';
+    for (const team of sides) if (team) select.add(new Option(team.name, team.id));
+    // A previous bronze pick may still be legal while a semifinal is being reselected.
+    if (winner && !sides.includes(winner)) select.add(new Option(winner.name,winner.id));
+    select.value = winner?.id || '';
+    slot.classList.toggle('po-pending', !ready);
+    slot.classList.toggle('po-picked', Boolean(winner));
+    visual.replaceChildren();
+    if (winner) {
+      const copy = element('div','po-selection');
+      const opponent = element('small','','× ');
+      opponent.append(other ? teamText(other) : 'A definir');
+      copy.append(teamText(winner), opponent);
+      visual.append(logo(winner),copy);
+    } else if (sides.some(Boolean)) {
+      for (const side of sides) {
+        const line = element('div','po-side');
+        if (side) line.append(logo(side),teamText(side));
+        else line.textContent = 'A definir';
+        visual.append(line);
+      }
+    } else {
+      const waiting = {s1:'Quartas 1 e 2',s2:'Quartas 3 e 4',final:'Vencedores das semis',bronze:'Perdedores das semis'};
+      visual.append(element('span','',waiting[pos]));
     }
-    slot.replaceChildren(match);
   }
+  const review = element('p','po-review');
+  $('confirmNickHint').before(review);
   function render() {
+    review.textContent = rounds.map(([round,,positions]) =>
+      round + ' · ' + positions.map(pos => teams.get(picks[pos])?.name || 'Sem palpite').join(', ')
+    ).join('\n');
     for (const key of PLAYOFF_POSITIONS) renderSlot(key);
-    const winner = teams.get(picks.final);
-    wreath.replaceChildren(...(winner ? [logo(winner)] : []));
-    championName.textContent = winner?.name || 'A definir';
     renderSimulation(); refreshSave?.();
   }
   function choose(pos,team) {
     if (closed) return;
-    updateDraft(normalizePlayoffDraft(stage.quarters, { ...picks, [pos]:team }), pos, '');
-  }
-  function updateDraft(next, pos, message) {
     const before = picks;
-    picks = next;
+    picks = normalizePlayoffDraft(stage.quarters, { ...picks, [pos]:team });
     const cleared = PLAYOFF_POSITIONS.filter(key => key !== pos && before[key] && !picks[key]);
-    announcement.textContent = [message, cleared.length ? 'Escolha novamente: ' + cleared.map(key => names[key]).join(' e ') + '.' : ''].filter(Boolean).join(' ');
+    announcement.textContent = cleared.length ? 'Escolha novamente: ' + cleared.map(key => names[key]).join(' e ') + '.' : '';
     persist(); render();
   }
-  const cancelDrag = bindPlayoffDrag(tree, {
-    enabled: () => !closed && view.active(),
-    routes: team => new Map([...PLAYOFF_POSITIONS,'champion'].map(pos =>
-      [pos, advancePlayoffTeam(stage.quarters,picks,team,pos)])),
-    drop(team,pos) {
-      const next = advancePlayoffTeam(stage.quarters,picks,team,pos);
-      if (!next) return;
-      const destination = pos === 'champion' ? 'campeão' : names[pos];
-      updateDraft(next,pos,teams.get(team).name + ' · ' + destination + '.');
-    },
-  });
   selector.onchange = () => {
-    selected = selector.value; version = selected === 'manual' ? null : model.version;
+    selected = selector.value; version = byId(selected)?.version ?? null;
     if (!closed) persist();
     render();
   };
@@ -237,6 +246,8 @@ export async function startPlayoffHome(view, swissTemplate) {
       detail.append(element('b','',round), ' · ' + positions.map(pos => teams.get(proposed[pos]).name).join(', '));
       options.append(detail);
     }
+    if (selected === 'neutral') options.append(element('p','hint',
+      'No Neutro 50/50, todas as chaves completas têm a mesma chance. Esta é uma das combinações possíveis.'));
     const apply = button('primary','Aplicar ao rascunho');
     apply.onclick = () => {
       dialog.close();
@@ -251,29 +262,46 @@ export async function startPlayoffHome(view, swissTemplate) {
     summary.textContent = nick ? 'Registro de ' + nick : 'Salvar cartão';
   },editing,value => {
     closed = value; saveSection.hidden = closed;
-    if (closed) { cancelDrag(); if (dialog.open) dialog.close(); }
+    if (closed && dialog.open) dialog.close();
+    if (closed) {
+      const ranking = element('a','','Ranking Broxas');
+      ranking.href = phasePath('/ranking',id);
+      board.querySelector('[data-card-status]').replaceChildren('Prazo encerrado. Confira os cartões no ', ranking, '.');
+    }
     render();
   },$,tabDraft?.revision,{
     hasPicks:draft => Object.values(draft.picks).some(Boolean),
     complete:draft => validPlayoffCard(stage.quarters,draft.picks),
-    studyAvailable:() => Boolean(model),
+    studyAvailable:() => models.some(item => item.id !== 'neutral'),
     consent,
     availableModel:(key,draft) => key === 'manual' ||
-      Boolean(model && key === model.id && draft.modelVersion === model.version),
+      models.some(item => item.id === key && item.version === draft.modelVersion),
   });
+  if (selection && !closed) {
+    persist();
+    // 'Usar no cartão' is a one-time action. A later reload must respect the participant's next choice.
+    const url = new URL(location.href);
+    if (view.active() && url.searchParams.get('modelo') === selection) {
+      url.searchParams.delete('modelo');
+      history.replaceState(history.state, '', url);
+    }
+  }
   let loading = false;
   async function refreshModel() {
-    if (model || loading || closed || !view.active() || document.hidden) return;
+    if (models.some(item => item.id !== 'neutral') || loading || closed || !view.active() || document.hidden) return;
     loading = true;
     try {
       const r = await fetch('/api/playoffs/edition',{cache:'no-store',signal:AbortSignal.timeout(8000)});
       const next = r.ok && await r.json();
       if (next?.editionVersion === stage.editionVersion && next.simulationAvailable && next.model) {
-        model = next.model; render();
+        const available = optionsFor(next);
+        if (!available.some(item => !models.some(old => old.id === item.id && old.version === item.version))) return;
+        models = available;
+        renderSimulation(); refreshSave();
       }
     } catch {} finally { loading = false; }
   }
   document.addEventListener('phase-card-writes', e => { if (e.detail.id === id) refreshModel(); });
-  return { pause() { cancelDrag(); if (dialog.open) dialog.close(); if ($('confirmCard').open) $('confirmCard').close(); },
+  return { pause() { if (dialog.open) dialog.close(); if ($('confirmCard').open) $('confirmCard').close(); },
     resume() { refreshSave(); refreshModel(); } };
 }

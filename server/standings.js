@@ -1,6 +1,6 @@
 import { progress, pickStatus } from '../dist/js/progress.js';
 import { findStage, navigationCatalog } from './stages.js';
-import { PLAYOFF_ID, readPlayoffEdition, readPlayoffResults } from './playoff-edition.js';
+import { PLAYOFF_ID, readPlayoffEdition } from './playoff-edition.js';
 import { readScoredPlayoffCards } from './playoff-cards.js';
 
 export const scoredCardsSql = `SELECT id,nick,submitted,revision,settings,participant_id AS participantId,edit_hash IS NOT NULL AS hasEditKey,
@@ -69,7 +69,14 @@ export async function majorRanking(db, now, fetcher, page, size, edition) {
   let stale = false;
   for (const phase of stages.filter(p => p.status !== 'preparing')) {
     if (phase.id === PLAYOFF_ID) {
-      const winners = await readPlayoffResults(db, playoffEdition);
+      // The Geral may be the only page open. Share the same throttled PGL reader with Partidas.
+      const live = await findStage(phase.id, edition, playoffEdition).readResults(db, now, fetcher);
+      const winners = live.winners;
+      stale ||= Boolean(live.stale || !winners);
+      if (winners && Object.keys(winners).length === 8) {
+        phase.completed = true;
+        phase.displayStatus = 'completed';
+      }
       const records = await readScoredPlayoffCards(db, playoffEdition, now, winners);
       for (const row of records) {
         cards.push({ id: row.id, nick: row.nick, participantId: row.participantId, stage: phase.id,

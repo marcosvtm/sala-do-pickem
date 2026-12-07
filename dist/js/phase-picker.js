@@ -21,7 +21,7 @@ export async function readStageCatalog() {
 }
 
 function sectionAvailable(phase, stage) {
-  return phase === majorPhases[0] || Boolean(phase.rosterUrl && stage?.rosterConfirmed &&
+  return phase === majorPhases[0] || Boolean((phase.rosterUrl || phase.format === 'bracket') && stage?.rosterConfirmed &&
     (stage.completed || ['open', 'locked', 'paused'].includes(stage.status)));
 }
 

@@ -43,6 +43,8 @@ export function bindSwissSection(initial, catalog) {
       main.prepend(hero);
       mountedHero = hero;
     }
+    if (path === '/partidas') hero.querySelector('.kicker span').textContent =
+      phase.format === 'bracket' ? 'PGL MAJOR · ELIMINAÇÃO SIMPLES' : 'PGL MAJOR · SISTEMA SUÍÇO';
     const title = hero.querySelector('h1');
     title.textContent = (path === '/modelos' ? 'Modelos' : 'Partidas') + ' · ' + phase.name;
     document.title = title.textContent + " · Pick'em dos Broxinhas";
@@ -71,25 +73,31 @@ export function bindSwissSection(initial, catalog) {
       view.controls?.resume();
       return;
     }
-    const root = template.cloneNode(true);
+    const bracket = phase.format === 'bracket';
+    const root = bracket ? document.createElement('div') : template.cloneNode(true);
     const get = id => root.querySelector('#' + CSS.escape(id));
     view = { get, root, path, entry, active: () => current === phase, pending: true };
     views.set(phase, view);
     showPanels(root);
-    const agenda = root.querySelector('section.agenda');
-    agenda.querySelector('h2').textContent = 'Agenda do ' + phase.name;
-    const hltv = agenda.querySelector('.hltv-event');
-    hltv.href = phase.hltvMatches;
-    hltv.title = 'Agenda do ' + phase.name + ' na HLTV (abre em nova aba)';
-    hltv.setAttribute('aria-label', hltv.title);
-    root.querySelector('.bracket-panel h2').textContent = 'Chaveamento do ' + phase.name;
-    root.querySelector('.community-models h2').textContent = 'Modelos da galera · ' + phase.name;
+    if (!bracket) {
+      const agenda = root.querySelector('section.agenda');
+      agenda.querySelector('h2').textContent = 'Agenda do ' + phase.name;
+      const hltv = agenda.querySelector('.hltv-event');
+      hltv.href = phase.hltvMatches;
+      hltv.title = 'Agenda do ' + phase.name + ' na HLTV (abre em nova aba)';
+      hltv.setAttribute('aria-label', hltv.title);
+      root.querySelector('.bracket-panel h2').textContent = 'Chaveamento do ' + phase.name;
+      root.querySelector('.community-models h2').textContent = 'Modelos da galera · ' + phase.name;
+    }
     host.replaceChildren(root);
     root.hidden = true;
     loading.hidden = false;
     loading.querySelector('h2').textContent = 'Carregando ' + phase.name + '…';
     loading.querySelector('p').replaceChildren();
-    startSwissEdition(phase, view).then(controls => {
+    const start = bracket
+      ? import('./playoff-sections.js').then(m => m.startPlayoffSections(phase, view))
+      : startSwissEdition(phase, view);
+    start.then(controls => {
       view.controls = controls;
       view.pending = false;
       root.hidden = false;

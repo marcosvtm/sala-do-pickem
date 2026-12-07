@@ -29,8 +29,8 @@ function reviewed(e) {
     e.opensNotBefore === e.approvedAt && e.opensNotBefore < e.closesAt;
 }
 
-// Trusted offline preparation only. A calendar refresh cannot publish rules or attest delivery to the group.
-export function preparePlayoffEdition({ stage3Locks, pglRows, editionVersion, verifiedAt, regulation, notice, approvedAt, model }) {
+// Trusted inputs only. A calendar refresh cannot publish rules or attest delivery to the group.
+export function preparePlayoffEdition({ stage3Locks, pglRows, editionVersion, verifiedAt, regulation, notice, approvedAt, model, neutral }) {
   if (!Array.isArray(stage3Locks) || stage3Locks.length !== 33 || !stage3Locks.every(side => side === 0 || side === 1))
     throw Error('Stage 3 ainda não tem 33 resultados oficiais.');
   const advanced = progress(stage3Locks, stageThree.id).teams.flatMap((t, i) => t.wins === 3 ? [stageThree.teams[i].id] : []);
@@ -47,16 +47,20 @@ export function preparePlayoffEdition({ stage3Locks, pglRows, editionVersion, ve
   });
   const edition = { id: PLAYOFF_ID, source, editionVersion, rulesVersion: PLAYOFF_RULE_VERSION,
     startsAt, closesAt: startsAt - hour, opensNotBefore: approvedAt, teams, quarters,
-    verifiedAt, regulation, notice, approvedAt, model: model ?? null };
+    verifiedAt, regulation, notice, approvedAt, model: model ?? null, ...(neutral === true && { neutral: true }),
+    // Keep a trusted, offline fallback for the first agenda request, without substituting a live result.
+    calendar: agenda };
   if (!reviewed(edition)) throw Error('Edição, prazo, publicação do regulamento, aviso confirmado e aceite precisam ser verificados antes da abertura.');
   return edition;
 }
 
 // Called by the trusted release workflow after the organizer supplies the publication and notice receipts.
-// No public route invokes it. Replays of the same installation are safe; a second draw cannot overwrite it.
+// No public input authorizes it. Replays of the same installation are safe; a second draw cannot overwrite it.
 export async function installReviewedPlayoffs(db, input) {
   const previous = await db.prepare('SELECT locks FROM stage_results WHERE stage=?').bind(stageThree.id).first();
   if (!previous) throw Error('Apuração oficial do Stage 3 indisponível.');
+  if (input.stage3Locks && JSON.stringify(input.stage3Locks) !== JSON.stringify(JSON.parse(previous.locks)))
+    throw Error('Os 33 resultados do Stage 3 diferem dos revisados.');
   const edition = preparePlayoffEdition({ ...input, stage3Locks: JSON.parse(previous.locks) });
   const payload = JSON.stringify(edition);
   const replay = JSON.stringify({ stage3: stageThree.id, locks: JSON.parse(previous.locks),
@@ -97,8 +101,23 @@ export function availablePlayoffModel(edition) {
   const model = edition?.model;
   return model && model.stage === PLAYOFF_ID && model.editionVersion === edition.editionVersion &&
     link(model.source) && timestamp(model.cutoff) && model.cutoff < edition.closesAt &&
-    versionId(model.id) && model.id !== 'manual' && versionId(model.version) &&
+    versionId(model.id) && !['manual','neutral'].includes(model.id) && versionId(model.version) &&
     !playoffModelIssue(edition.quarters, model) ? model : null;
+}
+
+export function playoffModels(edition) {
+  const models = [];
+  if (edition?.neutral === true) {
+    const teamIds = edition.quarters.flat();
+    const fair = teamIds.map(() => teamIds.map(() => 0.5));
+    models.push({ id:'neutral', version:'neutral.v1', name:'Neutro 50/50',
+      stage:PLAYOFF_ID, editionVersion:edition.editionVersion, teamIds,
+      configuration:{ type:'fair-series' }, probabilities:{ 3:fair, 5:fair },
+      cutoff:edition.verifiedAt, source:'/modelos?fase=playoffs' });
+  }
+  const study = availablePlayoffModel(edition);
+  if (study) models.push(study);
+  return models;
 }
 
 // A verified scientific package can arrive after participants have already saved manual choices.
@@ -118,9 +137,10 @@ export async function attachPlayoffModel(db, model) {
 export function publicPlayoffEdition(edition) {
   if (!edition) return null;
   const { quarters, teams, source, editionVersion, rulesVersion, regulation, closesAt, startsAt, opensNotBefore } = edition;
-  const model = availablePlayoffModel(edition);
+  const models = playoffModels(edition);
   return { id: PLAYOFF_ID, source, quarters, teams, editionVersion, rulesVersion,
-    regulation, closesAt, startsAt, opensNotBefore, simulationAvailable: Boolean(model), model };
+    regulation, closesAt, startsAt, opensNotBefore, simulationAvailable: Boolean(models.length),
+    model: models[0] ?? null, models };
 }
 
 // Settle official fixed positions only. A displayed live series can be decided while still awaiting PGL.
@@ -146,6 +166,27 @@ export function playoffWinners(edition, agenda) {
     losers[key] = actual[1 - side];
   }
   return winners;
+}
+
+// The schedule is shared by the agenda and the scorer. Never let a reordered draw or a
+// contradictory downstream result destroy the last consistent set of official positions.
+export function playoffAgendaReview(edition) {
+  const matchesDraw = agenda => agenda?.games?.length === 8 && Array.isArray(agenda.teams) &&
+    edition.quarters.every((pair, index) => {
+      const match = agenda.games.find(g => g.round === 1 && g.slot === index + 1);
+      return match?.bo === 3 && pair.every(id => [agenda.teams[match.a]?.id, agenda.teams[match.b]?.id].includes(id));
+    });
+  return {
+    calendar: edition.calendar,
+    matchesDraw,
+    accept(data, previous) {
+      if (!matchesDraw(data)) return false;
+      const winners = playoffWinners(edition, data);
+      if (Object.keys(winners).length !== data.games.filter(g => g.status === 'end').length) return false;
+      const known = playoffWinners(edition, previous);
+      return Object.entries(known ?? {}).every(([key,id]) => winners[key] === id);
+    },
+  };
 }
 
 export async function readPlayoffResults(db, edition) {

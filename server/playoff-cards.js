@@ -1,5 +1,5 @@
 import { PLAYOFF_POSITIONS, scorePlayoffCard, validPlayoffCard } from '../dist/js/playoffs.js';
-import { PLAYOFF_ID, availablePlayoffModel, playoffWinners } from './playoff-edition.js';
+import { PLAYOFF_ID, playoffModels } from './playoff-edition.js';
 
 export function playoffCardSettings(edition, state) {
   if (!state || state.stage !== PLAYOFF_ID || !validPlayoffCard(edition.quarters, state.picks))
@@ -7,7 +7,7 @@ export function playoffCardSettings(edition, state) {
   if (state.editionVersion !== edition.editionVersion || state.rulesVersion !== edition.rulesVersion ||
       state.acceptedRulesVersion !== edition.rulesVersion)
     return { status: 409, message: 'Atualize a chave e confirme o regulamento vigente antes de salvar.' };
-  const model = availablePlayoffModel(edition);
+  const model = playoffModels(edition).find(candidate => candidate.id === state.model);
   if (state.model !== 'manual' && (!model || state.model !== model.id || state.modelVersion !== model.version))
     return { status: 409, message: 'Este modelo de playoffs está indisponível. Você pode escolher os vencedores manualmente.' };
   const used = state.model === 'manual' ? null : model;
@@ -33,7 +33,8 @@ export async function readScoredPlayoffCards(db, edition, now, winners) {
       settings?.rulesVersion === edition.rulesVersion && settings.acceptedRulesVersion === edition.rulesVersion &&
       settings.editionVersion === edition.editionVersion && settings.closesAt === edition.closesAt &&
       JSON.stringify(settings.quarters) === JSON.stringify(edition.quarters);
-    const eligible = known ? row.submitted * 1000 < edition.closesAt : null;
+    const eligible = known ? row.submitted * 1000 >= edition.opensNotBefore &&
+      row.submitted * 1000 < edition.closesAt : null;
     const score = scorePlayoffCard(edition.quarters, settings?.picks, winners, { closed: now >= edition.closesAt, eligible });
     return { ...row, settings, points: score.points, hits: score.hits, score };
   });
@@ -42,7 +43,7 @@ export async function readScoredPlayoffCards(db, edition, now, winners) {
 export async function playoffCardList(db, stage, info, now, url, ranking, fetcher) {
   const edition = stage.playoffEdition;
   const live = await stage.readResults(db, now, fetcher);
-  const winners = playoffWinners(edition, { games: live.schedule, teams: live.teams });
+  const winners = live.winners;
   const rows = await readScoredPlayoffCards(db, edition, now, winners);
   rows.sort((a,b) => (b.points ?? -1) - (a.points ?? -1));
   let place = 0;
