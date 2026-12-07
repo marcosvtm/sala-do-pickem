@@ -84,3 +84,9 @@ A cópia protegida das 18h11 foi restaurada em banco isolado. Continha 23 regist
 Passaram os 88 testes da revisão publicada. Em produção, Chrome a 1280 e 390 px reproduziu as duas apurações históricas e o desempate dos dez participantes, abriu o detalhe do cartão e o histórico, sem rolagem horizontal nem envios de teste. Na consulta, o S3 permanecia aberto e o catálogo marcava 01/12 às 23h (UTC−4). O calendário da PGL, ainda sem os quatro pares definidos, indicava início dos playoffs em 10/12 às 05h de Cuiabá e fechamento previsto às 04h. Divulgação no canal do grupo aguarda comprovante do organizador. A prévia 007 e o backend dos playoffs estão em preparação isolada.
 
 Após a publicação, uma segunda leitura das tabelas mostrou que os 23 registros de cartões e os três de modelos avulsos eram idênticos, campo a campo, aos da cópia das 18h11. O ensaio da confirmação de salvamento em Chrome a 1280 e 390 px cobriu criação, releitura, revisão, perda de resposta, concorrência, pausa e prazo em banco isolado. O [aviso para encaminhar ao grupo](aviso-grupo-playoffs-d1.md) acompanha o regulamento.
+
+## 07/12 · Playoffs em ambiente isolado, sem publicação
+
+A candidata local `4ed1846` integra a Inicial compacta, o Eixo Central de Partidas, Modelos e Ranking à chave conferida da PGL. A v60 continuava ativa. Os 111 testes, as três verificações de navegador e o ensaio de reversão passaram. A cópia protegida pós-S3 restaurou 26 cartões ativos e um retirado, três modelos e os vínculos de dez participantes. A exportação integral dos dados internos da hospedagem continua pendente.
+
+[Registro técnico e limites](validacao-playoffs-20261207.md) · [Prévias](../preview/playoffs/aceite-dez/index.html) · [Passagens preparadas](passagens-playoffs-20261207.md). Aceite visual, divulgação comprovada, publicação, abertura, fechamento e conferência em produção são etapas distintas. Nenhuma foi presumida nesta entrega.
