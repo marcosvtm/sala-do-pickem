@@ -98,3 +98,7 @@ Marcos aprovou definitivamente a versão B de desktop e manteve o celular com p�
 ## 07/12 · Comunicado e autorização da virada
 
 Marcos comprovou o [aviso D1](aviso-grupo-playoffs-d1.md) às 18h53 no grupo de WhatsApp. O prazo e o regulamento foram reconferidos às 18h55. O proprietário autorizou expressamente publicar e abrir com a cópia testada, mantendo o mesmo banco, sem migrações e com a [exportação integral ainda pendente](aceite-eixo-central-20261207.md). A autorização antecede a efetiva abertura.
+
+## 07/12 · Playoffs abertos na v61
+
+Publicação às 19h00 de Cuiabá, commit `6e148d9`. Às 19h01 o [site](https://pickem-dos-broxinhas.marcosvtm.chatgpt.site/) confirmou a edição `sg26-playoffs.v1` aberta com D1, manual e Neutro 50/50. Prazo configurado para 10/12 às 04h de Cuiabá. Mesmo banco sem migração, participação anterior conferida e quatro páginas verificadas no desktop e no celular sem criar inscrição. [Evidências e pendências](aceite-eixo-central-20261207.md) · [Encaminhamento preparado para a fila](encaminhamento-organizar-eixo-20261207.md).
