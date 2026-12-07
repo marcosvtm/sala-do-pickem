@@ -1,0 +1,6 @@
+/* Overlay only for the desktop comparison, after the original central layout. */
+@container pa (width > 830px) {
+  .pa-axis .pa-podium { bottom: 70% }
+  .pa-axis .pa-final { top: 49% }
+  .pa-axis .pa-bronze { top: 79% }
+}

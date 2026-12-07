@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partidas · Comparação do Eixo Central</title>
+<style>
+*{box-sizing:border-box}body{background:#101416;color:#f2f4ef;font:16px/1.45 'Segoe UI',system-ui,sans-serif;margin:0 auto;max-width:2464px;padding:clamp(14px,1.6vw,36px)}
+header,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:24px;flex-wrap:wrap}small{color:#d9f557;letter-spacing:.14em;font-weight:750}h1{font-size:clamp(1.45rem,2vw,2.2rem);margin:4px 0;letter-spacing:-.04em}p{color:#bac4c9;margin:0;font-size:.95rem}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.4vw,28px)}figure{margin:0}figcaption{align-items:baseline;margin:0 0 10px;font-weight:700;font-size:clamp(.95rem,1.3vw,1.3rem)}b{color:#dbf657;padding-right:8px}img{display:block;width:100%;height:auto}nav{display:flex;padding:4px;border:1px solid #394146;border-radius:9px}button{background:none;color:inherit;border:0;border-radius:5px;font:inherit;font-weight:650;font-size:.92rem;cursor:pointer;padding:9px 14px}button[aria-pressed=true]{color:#111618;background:#deefbf}
+body[data-view=a] figure:last-child,body[data-view=b] figure:first-child{display:none}body:not([data-view=ambas]) section{grid-template-columns:minmax(0,1180px);justify-content:center}
+</style>
+<body data-view="ambas">
+<header><div><small>PARTIDAS · PLAYOFFS · PRÉVIA LOCAL</small><h1>Eixo Central</h1>
+<p>Mesmos oito palpites de teste e mesma janela de 1440 × 980 px. Clique em uma chave para ampliá-la.</p></div>
+<nav aria-label="Comparar as composições"><button data-view="ambas" aria-pressed="true">Lado a lado</button><button data-view="a" aria-pressed="false">A · Atual</button><button data-view="b" aria-pressed="false">B · Variação</button></nav></header>
+<section>
+<figure><figcaption><span><b>A</b> Atual · Pódio no centro</span></figcaption><a href="atual.png"><img alt="Grande Final acima do pódio, com terceiro lugar na base" src="atual.png"></a></figure>
+<figure><figcaption><span><b>B</b> Variação · Pódio acima</span></figcaption><a href="acima.png"><img alt="Pódio acima da Grande Final, alinhada às semifinais, e terceiro lugar abaixo" src="acima.png"></a></figure>
+</section>
+<script>
+for(const button of document.querySelectorAll('button')) button.onclick=()=>{
+  document.body.dataset.view=button.dataset.view;
+  for(const item of document.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button));
+};
+</script></body></html>
