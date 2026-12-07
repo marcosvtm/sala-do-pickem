@@ -90,3 +90,7 @@ Após a publicação, uma segunda leitura das tabelas mostrou que os 23 registro
 A candidata local `4ed1846` integra a Inicial compacta, o Eixo Central de Partidas, Modelos e Ranking à chave conferida da PGL. A v60 continuava ativa. Os 111 testes, as três verificações de navegador e o ensaio de reversão passaram. A cópia protegida pós-S3 restaurou 26 cartões ativos e um retirado, três modelos e os vínculos de dez participantes. A exportação integral dos dados internos da hospedagem continua pendente.
 
 [Registro técnico e limites](validacao-playoffs-20261207.md) · [Prévias](../preview/playoffs/aceite-dez/index.html) · [Passagens preparadas](passagens-playoffs-20261207.md). Aceite visual, divulgação comprovada, publicação, abertura, fechamento e conferência em produção são etapas distintas. Nenhuma foi presumida nesta entrega.
+
+## 07/12 · Aceite do Eixo Central e ensaio final dos playoffs
+
+Marcos aprovou definitivamente a versão B de desktop e manteve o celular com pódio na base. Implementação local `4386875` conforme a referência `4b22ac8`. Ver [decisão, validação e limites da recuperação](aceite-eixo-central-20261207.md) e [passagem para a fila oficial](encaminhamento-organizar-eixo-20261207.md). Nenhuma publicação nesta etapa. A conversa de WhatsApp precedeu a decisão final de pontuação. A abertura segue condicionada à divulgação do regulamento definitivo e do prazo antes da primeira inscrição.
