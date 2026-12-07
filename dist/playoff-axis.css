@@ -20,7 +20,7 @@
 .pa-axis .text-btn { margin: 0; width: auto; font-size: .84rem; color: var(--text); min-height: 34px; padding: 0 }
 .pa-axis .text-btn:disabled { cursor: default; opacity: .55; text-decoration: none }
 .pa-board {
-  position: relative; height: 508px; isolation: isolate;
+  position: relative; height: 518px; isolation: isolate;
   background: radial-gradient(ellipse at 50% 46%, #20282d, var(--panel) 65%);
 }
 .pa-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; z-index: -1 }
@@ -38,16 +38,16 @@
 .pa-step-1, .pa-s1 { left: 28% }
 .pa-step-2, .pa-s2 { left: 72% }
 .pa-step-3, .pa-q3, .pa-q4 { left: 90% }
-.pa-step-1, .pa-step-2 { top: 23% }
+.pa-step-1, .pa-step-2 { top: 30% }
 .pa-node {
   width: 16%; background: #1e252b; border: 1px solid #3d484e;
   border-radius: 6px; box-shadow: 0 3px 9px #0002; line-height: 1.15;
 }
 .pa-q1, .pa-q3 { top: 30% }
 .pa-q2, .pa-q4 { top: 69% }
-.pa-s1, .pa-s2 { top: 43%; width: 15% }
-.pa-final { top: 43%; left: 50%; width: 24%; color: var(--text); border-color: #69745a; border-top: 3px solid var(--acid); border-radius: 9px; box-shadow: 0 7px 24px #0003 }
-.pa-bronze { top: 81%; left: 72%; width: 17%; color: var(--pa-bronze); border-color: #795a44 }
+.pa-s1, .pa-s2 { top: 49%; width: 15% }
+.pa-final { top: 49%; left: 50%; width: 24%; color: var(--text); border-color: #69745a; border-top: 3px solid var(--acid); border-radius: 9px; box-shadow: 0 7px 24px #0003 }
+.pa-bronze { top: 79%; left: 50%; width: 19%; color: var(--pa-bronze); border-color: #795a44 }
 .pa-caption {
   height: 24px; justify-content: space-between; font-size: .7rem; font-weight: 680;
   color: var(--muted); gap: 4px; padding: 0 8px; white-space: nowrap;
@@ -101,8 +101,8 @@
 .pa-axis .pa-final .pa-team .pa-logo { width: 32px; height: 32px }
 .pa-axis .pa-final .pa-mark { font-size: .96rem }
 .pa-podium {
-  position: absolute; bottom: 6%; left: 50%; transform: translateX(-50%);
-  width: min(24%,285px); display: flex; align-items: end; gap: 3px;
+  position: absolute; bottom: 70%; left: 50%; transform: translateX(-50%);
+  width: min(25%,285px); display: flex; align-items: end; gap: 3px;
 }
 .pa-podium .pa-award {
   --metal: var(--pa-gold); --step: 54px; --shade: #4a402c;
@@ -153,7 +153,6 @@
 .pa-mask { inset: 0; display: block; padding: 9px 6px; color: #e1f2b6; background: repeating-linear-gradient(135deg,#303b27 0 6px,#37432b 6px 12px) }
 body:has(.pa-board.po-dragging) > .po-drag-logo { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 2px 3px #0009) }
 @media (min-width:1800px) {
-  .pa-board { height: 560px }
   .pa-axis .pa-team { font-size: .875rem; height: 37px }
 }
 @container pa (max-width:1100px) {
@@ -162,7 +161,6 @@ body:has(.pa-board.po-dragging) > .po-drag-logo { position: fixed; top: 0; left:
   .pa-axis .pa-team { padding: 0 6px; gap: 5px; font-size: .775rem; height: 38px }
   .pa-axis .pa-final .pa-caption { font-size: .93rem; padding: 0 6px }
   .pa-axis .pa-final .pa-team { padding: 0 8px; gap: 7px; font-size: .89rem }
-  .pa-bronze { width: 18% }
 }
 @container pa (max-width:830px) {
   .pa-heading, .pa-info, .pa-card { padding: 15px 14px; gap: 6px }

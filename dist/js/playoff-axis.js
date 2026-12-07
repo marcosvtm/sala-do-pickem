@@ -152,7 +152,7 @@ function laurel() {
   return leaf;
 }
 
-function connection(a,b,from,to,mobile,offsetDecider) {
+function connection(a,b,from,to,mobile) {
   const warm = isBronze(to);
 
   if (mobile) {
@@ -164,16 +164,18 @@ function connection(a,b,from,to,mobile,offsetDecider) {
     const x = a.cx + (left?-1:1)*(warm?a.width*.46:a.width*.38);
     return 'M'+x+' '+a.bottom+'V'+(left?b.first:b.last)+'H'+(left?b.left:b.right);
   }
-  if (warm && offsetDecider) {
-    // The lower, offset decider receives both semifinal losers below the title path.
-    const mid = (a.bottom+b.top)/2;
-    return 'M'+a.cx+' '+a.bottom+'V'+mid+'H'+(b.cx+(from==='s1'?-1:1)*b.width*.16)+'V'+b.top;
-  }
   const right = b.cx > a.cx;
-  const x = right?a.right:a.left, end = right?b.left:b.right;
   const semi = from.startsWith('s');
-  return 'M'+x+' '+(a.cy + (semi ? warm?18:-18 : 0))+'H'+(x+(end-x)*(warm ? .22 : .5))+'V'+
-    (semi ? (right?b.first:b.last) : b.cy)+'H'+end;
+  const x = right ? a.right : a.left;
+  const end = semi ? (right ? b.rowLeft : b.rowRight) : (right ? b.left : b.right);
+  const target = semi ? (right ? b.first : b.last) : b.cy;
+  if (warm) {
+    // Route both losing paths below the semis, clear of the direct title path.
+    const corner = x + (right ? -1 : 1) * a.width * .25;
+    return 'M'+corner+' '+a.bottom+'V'+target+'H'+end;
+  }
+  const start = semi ? Math.min(target,a.bottom-12) : a.cy;
+  return 'M'+x+' '+start+'H'+((x+end)/2)+'V'+target+'H'+end;
 }
 
 function draw(board,svg,panels,state,plan) {
@@ -182,11 +184,10 @@ function draw(board,svg,panels,state,plan) {
   for (const [key,el] of Object.entries(panels)) {
     if (awards[key]) continue;
     const r = el.getBoundingClientRect(), left = r.left-box.left, top = r.top-box.top;
-    const mid = slot => {
-      const row = el.querySelector('[data-slot=\"'+slot+'\"]').getBoundingClientRect();
-      return row.top-box.top+row.height/2;
-    };
-    boxes[key] = {left,top,first:mid(0),last:mid(1),width:r.width,right:left+r.width,bottom:top+r.height,cx:left+r.width/2,cy:top+r.height/2};
+    const rows = [0,1].map(slot=>el.querySelector('[data-slot="'+slot+'"]').getBoundingClientRect());
+    const mid = row=>row.top-box.top+row.height/2;
+    boxes[key] = {left,top,first:mid(rows[0]),last:mid(rows[1]),rowLeft:rows[0].left-box.left,
+      rowRight:rows[1].right-box.left,width:r.width,right:left+r.width,bottom:top+r.height,cx:left+r.width/2,cy:top+r.height/2};
   }
   const mobile = boxes.q1.cx === boxes.s1.cx || Math.abs(boxes.q1.cx-boxes.s1.cx) < 1;
   const route = plan ? [...plan.steps,plan.to] : [];
@@ -196,7 +197,7 @@ function draw(board,svg,panels,state,plan) {
     const done = state.picks[from] || (to === 'bronze' && state.losses[from]);
     path.setAttribute('class',[isBronze(to)?'pa-warm':'',done?'pa-done':'',active?'pa-route':
       plan?.replaced.includes(from)?'pa-broken':''].join(' '));
-    path.setAttribute('d',connection(boxes[from],boxes[to],from,to,mobile,boxes.bronze.cx>boxes.final.cx+1));
+    path.setAttribute('d',connection(boxes[from],boxes[to],from,to,mobile));
     path.dataset.edge = from+'-'+to;
     return path;
   }));

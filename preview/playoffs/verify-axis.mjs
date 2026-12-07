@@ -94,8 +94,6 @@ try {
   assert.deepEqual(await medals(),[podiumOrder[1],podiumOrder[0],podiumOrder[2]]);
   await page.getByText('Desfazer',{exact:true}).click();
   assert.deepEqual(await medals(),podiumOrder);
-  for (const variant of ['base','centro']) {
-    if(variant==='centro') await page.addStyleTag({path:resolve('preview/playoffs/podio-centro.css')});
   for (const width of [1280,1366,1440,1920,2560,1100,940,880,820,690,430,390,360,320]) {
     await page.setViewportSize({width,height:980});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
@@ -103,6 +101,13 @@ try {
       const problems = [];
       if (document.documentElement.scrollWidth>innerWidth) problems.push('document');
       const b = document.querySelector('.pa-board').getBoundingClientRect();
+      const box = key=>document.querySelector('.pa-'+key).getBoundingClientRect();
+      const [final,third,podium,s1,s2] = ['final','bronze','podium','s1','s2'].map(box);
+      const center = r=>r.top+r.height/2;
+      if (b.width>830) {
+        if (center(final)!==center(s1)||center(final)!==center(s2)||podium.bottom>=final.top||
+            final.bottom>=third.top||Math.abs(third.x+third.width/2-b.x-b.width/2)>1) problems.push('desktop B');
+      } else if (third.bottom>=podium.top||final.bottom>=third.top) problems.push('mobile');
       const nodes = [...document.querySelectorAll('.pa-node,.pa-runner')].map(n=>n.getBoundingClientRect());
       for (const [i,r] of nodes.entries()) {
         if (r.left<b.left || r.top<b.top || r.right>b.right || r.bottom>b.bottom) problems.push('outside '+i);
@@ -119,8 +124,7 @@ try {
       return problems;
     });
     assert.deepEqual(issues,[],'width '+width+' · '+issues);
-    if ([390,1440].includes(width)) await shot(variant+'-'+width);
-  }
+    if ([390,1440].includes(width)) await shot('aprovado-'+width);
   }
   await at('s1',1).tap();
   assert.deepEqual(await page.evaluate(()=>window.p),{...picks,s1:c,bronze:null});
@@ -137,5 +141,5 @@ try {
   await page.evaluate(()=>window.axis.destroy());
   assert.equal(await panel.count(),0);
   assert.deepEqual(errors,[]);
-  console.log('Eixo Central aprovado no ensaio local · 2 posições do pódio × 14 larguras de 320 a 2560 px, 8 conexões, 3 posições, inversão da final, arraste, teclado, toque, fixação, prévias, resultado invertido, cartão intacto.');
+  console.log('Eixo Central aprovado no ensaio local · composição aprovada em 14 larguras de 320 a 2560 px, 8 conexões, 3 posições, inversão da final, arraste, teclado, toque, fixação, prévias, resultado invertido, cartão intacto.');
 } finally { await browser.close(); db.sqlite.close(); }
