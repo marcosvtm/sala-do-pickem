@@ -1,3 +1,5 @@
+import { editor } from './playoff-editor.js';
+import { savedModel, names } from './playoff-models.js';
 import { phaseAgenda } from './phase-agendas.js';
 import { readReceipt } from './card-access.js';
 import { playoffModelIssue } from './playoffs.js';
@@ -20,13 +22,17 @@ function modelsOf(edition) {
 
 function showModels(root, edition) {
   const models = modelsOf(edition);
+  const descriptions={
+    neutral:'Cada equipe tem 50% de chance de vencer a série em MD3 e MD5.',
+    vrs:'Compara os pontos das oito equipes no ranking global da Valve de 07/12.',
+    hltv:'Usa a distância relativa entre posições no ranking mundial da HLTV de 07/12.',
+    elo:'Atualiza a força das equipes com as 99 séries suíças. Reencontros e circuitos isolados pesam menos.'
+  };
   const list = el('div', '', 'po-model-list');
   for (const model of models) {
     const tile = el('a', '', 'model-tile');
     tile.href = '/?fase=playoffs&modelo=' + encodeURIComponent(model.id);
-    tile.append(el('strong', model.name), el('span', model.id === 'neutral'
-      ? 'Cada equipe tem 50% de chance de vencer a série, tanto em MD3 quanto em MD5.'
-      : 'Usa as probabilidades da edição ' + model.version + ' para cada confronto em MD3 e MD5.'),
+    tile.append(el('strong', model.name), el('span',descriptions[model.id] ?? 'Usa as previsões de série do estudo dos playoffs em MD3 e MD5.'),
       el('small','Usar no cartão'));
     list.append(tile);
   }
@@ -36,9 +42,27 @@ function showModels(root, edition) {
     pending.append(el('strong','Modelo IA'),el('span','O estudo dos playoffs ainda não foi integrado. Você já pode preencher o cartão manualmente.'),el('small','Em preparação'));
     list.append(pending);
   }
+  const ready=models.some(m=>m.id==='vrs');
+  if(ready) {
+    const tile=el('a','','model-tile');
+    tile.href='/?fase=playoffs&modelo=custom';
+    tile.append(el('strong',names.custom),el('span','Combine modelos e ajuste a força das oito equipes no painel abaixo.'),el('small','Usar no cartão'));
+    list.append(tile);
+  }
   const info = el('section','','panel');
   info.append(el('h2','Como funciona a sugestão'),
     el('p','A sugestão procura a maior chance de acertar, no mesmo torneio, pelo menos duas quartas, uma semifinal e o campeão. O bronze é calculado à parte e vale um ponto no ranking.'));
+  if(ready) {
+    const details=el('details');
+    details.append(el('summary','Como estimamos MD3 e MD5'),
+      el('p','Quartas, semifinais e terceiro lugar são MD3. A final é MD5. Para a Valve e a Forma recente, calculamos a chance por mapa que reproduz a MD3. Na HLTV, usamos diretamente a estimativa por mapa.'),
+      el('p','A projeção supõe mapas independentes com uma chance constante. Não considera os vetos nem foi calibrada separadamente em finais MD5. A mistura combina as chances da série já calculadas para cada formato.'));
+    for(const m of models.filter(m=>descriptions[m.id] && m.id!=='neutral')) {
+      const a=el('a',m.name+' ↗');a.href=m.source;a.target='_blank';a.rel='noopener noreferrer';
+      const line=el('p','','hint');line.append(a,' · '+m.version);details.append(line);
+    }
+    info.append(details);
+  }
   const study = models.find(m => m.id === 'study');
   if (study && /^https:\/\//.test(study.source)) {
     const link = el('a','Leia o estudo dos playoffs');
@@ -57,11 +81,12 @@ function showModels(root, edition) {
   });
   const chances = el('div');
   chances.setAttribute('aria-live','polite');
+  let personal;
   function compare() {
     const [a,b,format] = controls.map(c => c.value);
     chances.replaceChildren();
     if (a === b) return chances.append(el('p','Selecione duas equipes diferentes.'));
-    for (const model of models) {
+    for (const model of personal?[...models,personal]:models) {
       const ids = model.teamIds, pair = el('div','','po-duel-result');
       pair.append(el('strong',model.name));
       for (const [x,y] of [[a,b],[b,a]]) {
@@ -78,7 +103,11 @@ function showModels(root, edition) {
   fields.onchange = compare;
   compare();
   duel.append(fields,chances);
-  root.replaceChildren(list,...(models.length ? [duel,info] : []));
+  if(ready) {
+    const mix=editor(edition,models,m=>{personal=m;compare();});
+    root.replaceChildren(list,mix.panel,duel,info,mix.community);
+    void mix.load();
+  } else root.replaceChildren(list,...(models.length ? [duel,info] : []));
 }
 
 export async function startPlayoffSections(phase, view) {
@@ -90,7 +119,8 @@ export async function startPlayoffSections(phase, view) {
   const models = el('div','','po-models'), matches = el('div','','po-matches');
   models.dataset.page = '/modelos'; matches.dataset.page = '/partidas';
   view.root.replaceChildren(models,matches);
-  showModels(models,edition);
+  let rendered=false;
+  document.addEventListener('card-receipt-changed',()=>{rendered=false;});
   const board = el('div');
   const msg = el('p','','hint');
   msg.hidden = true;
@@ -102,7 +132,7 @@ export async function startPlayoffSections(phase, view) {
     const teamId = i => i == null ? null : feed.teams?.[i]?.id;
     const matches = games.map(g => ({ ...g, position:keys[order(g)], teamIds:[teamId(g.a),teamId(g.b)] }));
     const available = modelsOf(edition);
-    const model = available.find(m => m.id === card?.model && m.version === card?.modelVersion) || available.find(m => m.id === 'study') || available[0] || null;
+    const model = card ? card.frozen : (available.find(m=>m.id==='study') || available[0] || null);
     return { edition, teams:edition.teams, matches, results:feed?.winners || {}, model, card:card || null };
   }
   const agenda = phaseAgenda(phase, { expanded:true, follow:()=> !paused && !matches.hidden, onFeed(next) {
@@ -124,14 +154,14 @@ export async function startPlayoffSections(phase, view) {
     try {
       const saved = await read('/api/cards/' + encodeURIComponent(token) + '?stage=' + phase.id);
       const s = saved.settings;
-      card = s?.editionVersion === edition.editionVersion ? { nick:saved.nick, picks:s.picks, model:s.model, modelVersion:s.modelVersion } : null;
+      card = s?.editionVersion === edition.editionVersion ? { nick:saved.nick, picks:s.picks, frozen:savedModel(edition,s), model:s.model, modelVersion:s.modelVersion } : null;
     } catch { card = null; }
     axis?.update({card, model:data().model});
   }
   async function resume() {
     paused = false;
     matches.hidden = view.path !== '/partidas'; models.hidden = !matches.hidden;
-    if (matches.hidden) return;
+    if (matches.hidden) { if(!rendered){showModels(models,edition);rendered=true;} return; }
     if (!axis) {
       pending ??= import('./playoff-axis.js');
       const { mountPlayoffAxis } = await pending;
@@ -149,7 +179,7 @@ export async function startPlayoffSections(phase, view) {
     try {
       const next = await read('/api/playoffs/edition');
       if (next.editionVersion === edition.editionVersion && JSON.stringify(next.models) !== JSON.stringify(edition.models)) {
-        edition = next; showModels(models,edition); axis?.update(data());
+        edition = next; rendered=false; if(!models.hidden){showModels(models,edition);rendered=true;} axis?.update(data());
       }
     } catch { /* preserve the last valid edition */ }
     finally { refreshing = false; }

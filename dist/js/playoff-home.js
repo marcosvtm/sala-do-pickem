@@ -1,3 +1,5 @@
+import { readMix } from './playoff-editor.js';
+import { customModel, mixDescription } from './playoff-models.js';
 import { PLAYOFF_POSITIONS, analyzePlayoffs, normalizePlayoffDraft, playoffSeats, validPlayoffCard, validQuarterfinals } from './playoffs.js';
 import { phasePath } from './major-phases.js';
 import { bindSaving } from './save-card.js';
@@ -71,6 +73,12 @@ export async function startPlayoffHome(view, swissTemplate) {
   let picks = normalizePlayoffDraft(stage.quarters, initial?.picks);
   const optionsFor = data => data.simulationAvailable ? (data.models ?? [data.model]).filter(Boolean) : [];
   let models = optionsFor(stage);
+  function addPersonal(available,prior) {
+    if(!available.some(m=>m.id==='vrs'))return available;
+    const mix=customModel(stage,available,prior || readMix(stage,available));
+    return mix?[...available,mix]:available;
+  }
+  models=addPersonal(models,initial?.model==='custom' && (editing || !view.entry.searchParams.has('modelo')) ? initial.configuration : null);
   const byId = key => models.find(item => item.id === key);
   const requested = !editing && view.entry.searchParams.get('modelo');
   const selection = requested === 'manual' || byId(requested) ? requested : null;
@@ -79,7 +87,8 @@ export async function startPlayoffHome(view, swissTemplate) {
   let refreshSave, closed = false;
   function state() {
     return { stage:id, rulesVersion:stage.rulesVersion, acceptedRulesVersion:stage.rulesVersion,
-      editionVersion:stage.editionVersion, picks:{...picks}, model:selected, modelVersion:version };
+      editionVersion:stage.editionVersion, picks:{...picks}, model:selected, modelVersion:version,
+      ...(selected==='custom' && {configuration:byId('custom')?.configuration ?? initial?.configuration}) };
   }
   function persist() {
     try {
@@ -145,7 +154,8 @@ export async function startPlayoffHome(view, swissTemplate) {
   bronzeLine.append('Chance de acertar o 3º lugar',bronzeValue);
   const bracket = element('a','po-bracket-link','Ver chaveamento');
   bracket.href = phasePath('/partidas',id);
-  sim.append(modelLabel, selector, suggest, metric, explanation, bronzeLine, bracket);
+  const modelDetail=element('p','hint');
+  sim.append(modelLabel, selector, modelDetail, suggest, metric, explanation, bronzeLine, bracket);
   let recommendation;
   function renderSimulation() {
     selector.replaceChildren(new Option('Escolha manual','manual'));
@@ -157,6 +167,8 @@ export async function startPlayoffHome(view, swissTemplate) {
     }
     selector.value = selected === 'manual' || model ? selected : 'saved';
     selector.disabled = !models.length && selected === 'manual';
+    modelDetail.hidden=model?.id!=='custom';
+    if(!modelDetail.hidden)modelDetail.textContent=mixDescription(model.configuration);
     const analysis = model ? analyzePlayoffs(stage.quarters,model,picks) : null;
     $('saveModel').textContent = 'Modelo do cartão · ' + selector.selectedOptions[0].textContent +
       (validPlayoffCard(stage.quarters,picks) ? '' : '. Complete as quartas, as semifinais e a final para salvar.');
@@ -233,6 +245,7 @@ export async function startPlayoffHome(view, swissTemplate) {
     persist(); render();
   }
   selector.onchange = () => {
+    if (selector.value==='custom') models=addPersonal(models.filter(m=>m.id!=='custom'));
     selected = selector.value; version = byId(selected)?.version ?? null;
     if (!closed) persist();
     render();
@@ -272,7 +285,7 @@ export async function startPlayoffHome(view, swissTemplate) {
   },$,tabDraft?.revision,{
     hasPicks:draft => Object.values(draft.picks).some(Boolean),
     complete:draft => validPlayoffCard(stage.quarters,draft.picks),
-    studyAvailable:() => models.some(item => item.id !== 'neutral'),
+    studyAvailable:() => models.some(item => item.id === 'study'),
     consent,
     availableModel:(key,draft) => key === 'manual' ||
       models.some(item => item.id === key && item.version === draft.modelVersion),
@@ -288,7 +301,7 @@ export async function startPlayoffHome(view, swissTemplate) {
   }
   let loading = false;
   async function refreshModel() {
-    if (models.some(item => item.id !== 'neutral') || loading || closed || !view.active() || document.hidden) return;
+    if (models.some(item => item.id === 'study') || loading || closed || !view.active() || document.hidden) return;
     loading = true;
     try {
       const r = await fetch('/api/playoffs/edition',{cache:'no-store',signal:AbortSignal.timeout(8000)});
@@ -296,7 +309,7 @@ export async function startPlayoffHome(view, swissTemplate) {
       if (next?.editionVersion === stage.editionVersion && next.simulationAvailable && next.model) {
         const available = optionsFor(next);
         if (!available.some(item => !models.some(old => old.id === item.id && old.version === item.version))) return;
-        models = available;
+        models = addPersonal(available,byId('custom')?.configuration);
         renderSimulation(); refreshSave();
       }
     } catch {} finally { loading = false; }

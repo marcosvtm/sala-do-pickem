@@ -1,3 +1,5 @@
+import bundle from './playoff-ratings.json' with { type: 'json' };
+import { references } from '../dist/js/playoff-models.js';
 import stageThree from '../dist/data/edition-s3.json' with { type: 'json' };
 import { PLAYOFF_POSITIONS, PLAYOFF_RULE_VERSION, playoffModelIssue, validQuarterfinals } from '../dist/js/playoffs.js';
 import { majorPhases } from '../dist/js/major-phases.js';
@@ -101,7 +103,7 @@ export function availablePlayoffModel(edition) {
   const model = edition?.model;
   return model && model.stage === PLAYOFF_ID && model.editionVersion === edition.editionVersion &&
     link(model.source) && timestamp(model.cutoff) && model.cutoff < edition.closesAt &&
-    versionId(model.id) && !['manual','neutral'].includes(model.id) && versionId(model.version) &&
+    versionId(model.id) && !['manual','neutral','custom','vrs','hltv','elo'].includes(model.id) && versionId(model.version) &&
     !playoffModelIssue(edition.quarters, model) ? model : null;
 }
 
@@ -115,6 +117,7 @@ export function playoffModels(edition) {
       configuration:{ type:'fair-series' }, probabilities:{ 3:fair, 5:fair },
       cutoff:edition.verifiedAt, source:'/modelos?fase=playoffs' });
   }
+  if (edition?.neutral) models.push(...references(edition,bundle));
   const study = availablePlayoffModel(edition);
   if (study) models.push(study);
   return models;

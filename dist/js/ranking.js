@@ -84,7 +84,7 @@ function initOverall(active) {
           view.id = 'view-' + card.id;
           view.dataset.rankingCard = '';
           view.addEventListener('click', remember);
-          const description = p.format === 'bracket' ? 'Playoffs' : modelName(card.model, card.nick, card.formVersion);
+          const description = p.format === 'bracket' && card.model === 'manual' ? 'Escolha manual' : modelName(card.model, card.nick, card.formVersion) || 'Playoffs';
           item.append(element('span', state + ' pts · ' + description), view);
           const labels = { participation: 'Envio', five: '5+ acertos', quarters: 'Duas quartas', semis: 'Uma semi', champion: 'Campeão' };
           const statuses = { achieved: 'concluído', possible: 'possível', pending: 'pendente', failed: 'encerrado sem êxito', unknown: 'sem evidência' };

@@ -1,0 +1,67 @@
+{
+  "version": "refs.20261207.1",
+  "editionVersion": "sg26-playoffs.v1",
+  "cutoff": 1796685120000,
+  "sources": {
+    "vrs": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/invitation/2026/standings_global_2026_12_07.md",
+    "hltv": "https://www.hltv.org/ranking/teams/2026/december/7",
+    "elo": "https://news.pglesports.com/api/groupStageEndpoint?stage=3"
+  },
+  "ratings": [
+    {
+      "id": "g2_esports",
+      "vrs": 1643,
+      "hltvRank": 12,
+      "formElo": 86.81396386
+    },
+    {
+      "id": "ninjas_in_pyjamas",
+      "vrs": 1574,
+      "hltvRank": 17,
+      "formElo": 130.91183837
+    },
+    {
+      "id": "fut_esports",
+      "vrs": 1678,
+      "hltvRank": 9,
+      "formElo": 151.1735816
+    },
+    {
+      "id": "natus_vincere",
+      "vrs": 1762,
+      "hltvRank": 8,
+      "formElo": 120.68388614
+    },
+    {
+      "id": "vitality",
+      "vrs": 1863,
+      "hltvRank": 4,
+      "formElo": 103.98631258
+    },
+    {
+      "id": "1win",
+      "vrs": 1600,
+      "hltvRank": 13,
+      "formElo": 151.95400432
+    },
+    {
+      "id": "furia",
+      "vrs": 1938,
+      "hltvRank": 1,
+      "formElo": 229.16384955
+    },
+    {
+      "id": "spirit",
+      "vrs": 1845,
+      "hltvRank": 3,
+      "formElo": 157.92607596
+    }
+  ],
+  "hashes": {
+    "research/playoff-rankings-20261207.json": "39f46ec9e7c2a2b7b08b1a6b93a48d968f77ff67931eb90294581a472b0c626d",
+    "preview/playoffs/fontes/suicos.json": "8692f47f75d85877d55383b712b15071e3a9c468dbd7a96931c10d22e70eda0a",
+    "preview/playoffs/fontes/s2.json": "67aed55ecf90de50a9ef4751ee5960eb1cd2c3f086a1333f45a582b29c8cb29f",
+    "dist/data/edition-s3.json": "85a145518a743a995af1416a9cc263f358e84663aa7a02d680e8bdc2a4417278",
+    "preview/playoffs/fontes/pgl.json": "04d5d06d68d0bd697e5f2fc575d8979887d265e6ba47799cb4b09072037c0a44"
+  }
+}

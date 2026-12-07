@@ -1,3 +1,4 @@
+import { customModel } from '../dist/js/playoff-models.js';
 import { PLAYOFF_POSITIONS, scorePlayoffCard, validPlayoffCard } from '../dist/js/playoffs.js';
 import { PLAYOFF_ID, playoffModels } from './playoff-edition.js';
 
@@ -7,7 +8,8 @@ export function playoffCardSettings(edition, state) {
   if (state.editionVersion !== edition.editionVersion || state.rulesVersion !== edition.rulesVersion ||
       state.acceptedRulesVersion !== edition.rulesVersion)
     return { status: 409, message: 'Atualize a chave e confirme o regulamento vigente antes de salvar.' };
-  const model = playoffModels(edition).find(candidate => candidate.id === state.model);
+  const available = playoffModels(edition);
+  const model = state.model==='custom' ? customModel(edition,available,state.configuration) : available.find(candidate=>candidate.id===state.model);
   if (state.model !== 'manual' && (!model || state.model !== model.id || state.modelVersion !== model.version))
     return { status: 409, message: 'Este modelo de playoffs está indisponível. Você pode escolher os vencedores manualmente.' };
   const used = state.model === 'manual' ? null : model;

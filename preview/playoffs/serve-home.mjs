@@ -10,6 +10,7 @@ import { homeFixture } from './home-fixture.mjs';
 import { parseFutureAgenda } from '../../server/future-agenda.js';
 import pgl from './fontes/pgl.json' with {type:'json'};
 const {db,edition,picks,now} = homeFixture();
+if(process.env.PO_REFS==='1')edition.editionVersion='sg26-playoffs.v1';
 storeFixture(db,{...edition,neutral:true});
 const agenda = parseFutureAgenda(edition.id,pgl);
 db.sqlite.prepare("INSERT INTO stage_results(stage,locks,schedule,checked,attempted) VALUES(?,?,?,?,?)")

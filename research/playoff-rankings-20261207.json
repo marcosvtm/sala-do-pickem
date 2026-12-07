@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07",
+  "cutoff": "2026-12-07T23:12:00Z",
+  "vrs": "https://github.com/ValveSoftware/counter-strike_regional_standings/blob/main/invitation/2026/standings_global_2026_12_07.md",
+  "blob": "097b3f23477ad4c5de3d48763538960a47ccf198",
+  "top": "### Standings as of 2026_12_07<br />\n<br />\n\n| Standing | Points | Team Name            | Roster                                             |                                                                                                   |\n| :- | -: | :- | :- | :- |\n| 1        |   1959 | MOUZ                 | PR, Spinx, torzsi, xelex, xertioN                  | [details](details/2026_12_07/0001--mouz--pr-spinx-torzsi-xelex-xertion.md)                        |\n| 2        |   1938 | FURIA                | FalleN, KSCERATO, molodoy, YEKINDAR, yuurih        | [details](details/2026_12_07/0002--furia--fallen-kscerato-molodoy-yekindar-yuurih.md)             |\n| 3        |   1863 | Vitality             | flameZ, jL, mezii, ropz, ZywOo                     | [details](details/2026_12_07/0003--vitality--flamez-jl-mezii-ropz-zywoo.md)                       |\n| 4        |   1846 | BETBOOM              | Boombl4, d1Ledez, Magnojez, S1ren, zorte           | [details](details/2026_12_07/0004--betboom--boombl4-d1ledez-magnojez-s1ren-zorte.md)              |\n| 5        |   1845 | Spirit               | donk, magixx, sh1ro, tN1R, zont1x                  | [details](details/2026_12_07/0005--spirit--donk-magixx-sh1ro-tn1r-zont1x.md)                      |\n| 6        |   1790 | Aurora               | Jimpphat, kyxsan, Wicadia, woxic, XANTARES         | [details](details/2026_12_07/0006--aurora--jimpphat-kyxsan-wicadia-woxic-xantares.md)             |\n| 7        |   1762 | Natus Vincere        | Aleksib, b1t, iM, makazze, w0nderful               | [details](details/2026_12_07/0007--natus_vincere--aleksib-b1t-im-makazze-w0nderful.md)            |\n| 8        |   1740 | Falcons              | karrigan, kyousuke, m0NESY, NiKo, TeSeS            | [details](details/2026_12_07/0008--falcons--karrigan-kyousuke-m0nesy-niko-teses.md)               |\n| 9        |   1716 | The MongolZ          | 910, bLitz, cobrazera, nin9, Techno                | [details](details/2026_12_07/0009--the_mongolz--910-blitz-cobrazera-nin9-techno.md)               |\n| 10       |   1678 | FUT                  | dem0n, dziugss, Krabeni, SunPayus, xfl0ud          | [details](details/2026_12_07/0010--fut--dem0n-dziugss-krabeni-sunpayus-xfl0ud.md)                 |\n| 11       |   1643 | G2                   | HeavyGod, huNter-, MATYS, NertZ, r1nkle            | [details](details/2026_12_07/0011--g2--heavygod-hunter--matys-nertz-r1nkle.md)                    |\n| 12       |   1626 | Nemiga               | KaiR0N-, khaN, robo, syph0, Xant3r                 | [details](details/2026_12_07/0012--nemiga--kair0n--khan-robo-syph0-xant3r.md)                     |\n| 13       |   1600 | 1win                 | ArtFr0st, Ax1Le, BELCHONOKK, fame, nafany          | [details](details/2026_12_07/0013--1win--artfr0st-ax1le-belchonokk-fame-nafany.md)                |\n| 14       |   1574 | Ninjas in Pyjamas    | adamb, Krimbo, sjuush, stavn, xKacpersky           | [details](details/2026_12_07/0014--ninjas_in_pyjamas--adamb-krimbo-sjuush-stavn-xkacpersky.md)    |",
+  "hltv": "https://www.hltv.org/ranking/teams/2026/december/7",
+  "positions": {
+    "furia": 1,
+    "spirit": 3,
+    "vitality": 4,
+    "natus_vincere": 8,
+    "fut_esports": 9,
+    "g2_esports": 12,
+    "1win": 13,
+    "ninjas_in_pyjamas": 17
+  }
+}

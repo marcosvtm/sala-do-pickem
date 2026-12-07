@@ -1,3 +1,4 @@
+import { names as modelNames, mixDescription } from './playoff-models.js';
 import { editKey } from './card-access.js';
 import { teamMark } from './team-mark.js';
 
@@ -47,7 +48,8 @@ export function playoffBoard(phase,root,active) {
       item.append(el('small',label),mark,el('small',states[state])); grid.append(item);
     }
     const actions = el('div','','po-actions');
-    const source = card.settings?.model === 'manual' ? 'Manual' : card.settings?.model === 'neutral' ? 'Neutro 50/50' : 'Modelo IA';
+    const source = modelNames[card.settings?.model] ?? 'Modelo em revisão';
+    if(card.settings?.model==='custom') actions.append(el('span',mixDescription(card.settings.configuration),'hint'));
     actions.append(el('span',source+' · Revisão '+card.revision,'hint'));
     const shared = el('a','Link do cartão');
     shared.href = '/ranking?fase=playoffs#'+encodeURIComponent(card.id);

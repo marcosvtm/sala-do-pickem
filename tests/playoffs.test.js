@@ -37,7 +37,7 @@ function matrices(bo3, bo5) {
 
 // Independent expansion of the match tree, including the teams which actually lose
 // both semifinals. Fractional dyadic probabilities make primary and secondary ties exact.
-function oracleOutcomes(model) {
+function oracleOutcomes(model,draw=pairs) {
   const play = ([a, b], format) => {
     const p = model.probabilities[format][model.teamIds.indexOf(a)][model.teamIds.indexOf(b)];
     return [[a, b, p], [b, a, 1 - p]];
@@ -52,7 +52,7 @@ function oracleOutcomes(model) {
     return paths;
   }
   const results = [];
-  for (const q of roundOutcomes(pairs)) {
+  for (const q of roundOutcomes(draw)) {
     const [q1, q2, q3, q4] = q.winners;
     for (const s of roundOutcomes([[q1, q2], [q3, q4]])) {
       const [s1, s2] = s.winners;
@@ -198,4 +198,53 @@ test('D1 manual card remains available when the model lacks MD5; deterministic s
   certain.probabilities[5] = certain.probabilities[3].map(row => [...row]);
   certain.probabilities[3][1][0] = NaN;
   assert.match(playoffModelIssue(pairs, certain), /MD3/);
+});
+
+import { homeFixture } from '../preview/playoffs/home-fixture.mjs';
+import { playoffModels } from '../server/playoff-edition.js';
+import { customModel,newMix } from '../dist/js/playoff-models.js';
+import { makeMatrix } from '../dist/js/models.js';
+import bundle from '../server/playoff-ratings.json' with {type:'json'};
+
+test('all 28 pairs reproduce Swiss series formulas, then use equivalent map strength for MD5', t=>{
+  const {edition:e,db}=homeFixture();t.after(()=>db.sqlite.close());
+  Object.assign(e,{editionVersion:bundle.editionVersion,neutral:true});
+  const models=playoffModels(e);
+  assert.equal(models.length,4);
+  for(const m of models){
+    const swiss=makeMatrix(bundle.ratings,m.id)[3];
+    const config=newMix(models);
+    for(const key in config.weights)config.weights[key]=key===m.id?100:0;
+    const mix=customModel(e,models,config);
+    for(let i=0;i<8;i++)for(let j=0;j<i;j++){
+      const p=swiss[i][j];
+      assert.ok(Math.abs(m.probabilities[3][i][j]-p)<1e-12);
+      const map=.5-Math.sin(Math.asin(1-2*p)/3);
+      const five=map**3*(1+3*(1-map)+6*(1-map)**2);
+      assert.ok(Math.abs(m.probabilities[5][i][j]-five)<1e-12);
+      for(const bo of [3,5])assert.ok(Math.abs(mix.probabilities[bo][i][j]-m.probabilities[bo][i][j])<1e-12);
+    }
+  }
+});
+test('D1 recommendations match an independent 256-outcome calculation for references and custom', t=>{
+  const {edition:e,db}=homeFixture();t.after(()=>db.sqlite.close());
+  Object.assign(e,{editionVersion:bundle.editionVersion,neutral:true});
+  const models=playoffModels(e),config=newMix(models);
+  config.trust[0]=21;config.bonus[4]=-13;config.weights.vrs=79;
+  for(const m of [...models,customModel(e,models,config)]) {
+    const worlds=oracleOutcomes(m,e.quarters);
+    const win=analyzePlayoffs(e.quarters,m).recommendation;
+    let best=0,third=0;
+    for(const {picks} of worlds) {
+      let joint=0,bronze=0;
+      for(const world of worlds){
+        const score=oracleScore(picks,world.picks);
+        if(score.qualifies) joint+=world.mass;
+        if(score.bronzeHit) bronze+=world.mass;
+      }
+      if(joint>best){best=joint;third=bronze;}else if(joint===best) third=Math.max(third,bronze);
+    }
+    assert.ok(Math.abs(best-win.jointProbability)<1e-12);
+    assert.ok(Math.abs(third-win.bronzeProbability)<1e-12);
+  }
 });

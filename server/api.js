@@ -1,3 +1,5 @@
+import { customModel } from '../dist/js/playoff-models.js';
+import { playoffModels } from './playoff-edition.js';
 import { futureAgendaConfig, readFutureAgenda } from './future-agenda.js';
 import { STAGE_TWO, stageTwoActivation } from './stage2-activation.js';
 import { authenticatedParticipant, participantApi, participantDirectory, participantDisplayName } from './participants.js';
@@ -183,10 +185,6 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
   }
   if (url.pathname === '/api/results' && req.method === 'GET')
     return json(await stage.readResults(db, now, fetcher, true));
-  if (playoffEdition && (url.pathname === '/api/models' || url.pathname.startsWith('/api/models/'))) {
-    if (req.method === 'GET' && url.pathname === '/api/models') return json({ models: [], hasMore: false });
-    return failure('Os modelos suíços não se aplicam aos playoffs.', 409);
-  }
   if (req.method === 'GET' && url.pathname.startsWith('/api/models/')) {
     const publicId = url.pathname.slice('/api/models/'.length);
     const standalone = publicId.startsWith('m-');
@@ -203,6 +201,10 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
         .first());
     if (!row) return failure('Modelo não encontrado nesta fase.', 404);
     const settings = JSON.parse(row.settings);
+    if (playoffEdition) {
+      const {model,modelVersion,configuration,editionVersion,seriesModel} = settings;
+      return json({id:publicId,nick:row.nick,model,modelVersion,configuration,editionVersion,seriesModel});
+    }
     return json({
       id: publicId,
       nick: row.nick,
@@ -351,6 +353,23 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
     );
   const nickKey = nick.toLocaleLowerCase('pt-BR');
   if (modelOnly) {
+    if (playoffEdition) {
+      const s=body.settings;
+      if (info.writesPaused || now < stage.opensNotBefore || now >= stage.closesAt) return closed();
+      const model=customModel(playoffEdition,playoffModels(playoffEdition),s?.configuration);
+      if (!uuid.test(body.id) || !model || s.editionVersion!==playoffEdition.editionVersion || model.version!==s.modelVersion)
+        return failure('Confira a edição, os pesos e os ajustes do modelo.',409);
+      const {configuration,teamIds,probabilities,cutoff,source}=model;
+      const snapshot=JSON.stringify({model:'custom',modelVersion:model.version,editionVersion:s.editionVersion,
+        configuration,seriesModel:{teamIds,probabilities,cutoff,source}});
+      const guard=playoffWriteGuard(playoffEdition);
+      await db.prepare('INSERT INTO personal_models(id,stage,nick,nick_key,submitted,settings) '+
+        'SELECT ?,?,?,?,unixepoch(),? WHERE unixepoch()*1000 < ?'+guard.sql+' ON CONFLICT DO NOTHING')
+        .bind(body.id,stage.id,nick,nickKey,snapshot,stage.closesAt,...guard.args).run();
+      const row=await db.prepare('SELECT id,nick FROM personal_models WHERE stage=? AND nick_key=? AND settings=?')
+        .bind(stage.id,nickKey,snapshot).first();
+      return row?json({id:'m-'+row.id,nick:row.nick}):failure('Modelo não confirmado. Confira o prazo e a edição.',409);
+    }
     if (!uuid.test(body.id) || !validPersonal(body.settings))
       return failure('Confira os pesos e os ajustes do modelo.', 400);
     if (stage.modelStatus && !modelAvailable(stage.teams, 'custom', { ...body.settings, stage: stage.id }, stage.modelStatus))
