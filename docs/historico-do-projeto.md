@@ -102,3 +102,7 @@ Marcos comprovou o [aviso D1](aviso-grupo-playoffs-d1.md) às 18h53 no grupo de 
 ## 07/12 · Playoffs abertos na v61
 
 Publicação às 19h00 de Cuiabá, commit `6e148d9`. Às 19h01 o [site](https://pickem-dos-broxinhas.marcosvtm.chatgpt.site/) confirmou a edição `sg26-playoffs.v1` aberta com D1, manual e Neutro 50/50. Prazo configurado para 10/12 às 04h de Cuiabá. Mesmo banco sem migração, participação anterior conferida e quatro páginas verificadas no desktop e no celular sem criar inscrição. [Evidências e pendências](aceite-eixo-central-20261207.md) · [Encaminhamento preparado para a fila](encaminhamento-organizar-eixo-20261207.md).
+
+## 07/12 · Referências e modelo personalizado dos playoffs
+
+Às 19h23 de Cuiabá, v62 publicada no mesmo projeto, commit 7d2813e. Neutro, Valve, HLTV, Forma recente e Personalizado verificados no site. Estudo de IA dos playoffs pendente. Mantidos D1, registros e prazo. [Fontes, cálculos, ensaios e produção](modelos-playoffs-20261207.md). [Duas opções do seletor](../preview/playoffs/seletor/index.html) apenas em prévia local.

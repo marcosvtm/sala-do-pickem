@@ -20,3 +20,13 @@ Confiança encolhe o sinal até a média das oito equipes. O ajuste desloca as c
 ## Validação isolada
 
 114 testes, sem falhas ou saltos. Conferência dos 28 pares por referência nos dois formatos, mistura de um só componente, simulação e sugestão contra 256 resultados com bronze subordinado, recusa de pesos inválidos, recibo e reenvio após a entrada da IA. Worker compilado testado em isolamento. Chrome local com banco em memória em 1440 e 390 px, controle de largura até 320 px, modelo pessoal salvo e relido, cartão confirmado, Partidas e Ranking. Regressão das quatro páginas em dez larguras. As propostas do seletor não fazem parte dos arquivos servidos.
+
+## Publicação e conferência
+
+v62 publicada às 19h23 de Cuiabá de 07/12, commit 7d2813ebe75a0b256fc19b7931fcd62786cc48ee. Implantação appgdep_6b173fdb411881918ccbfffe5bfb480b. SHA-256 do Worker 92fe855f3c90821fb30ac396e5b5ebbb6c0c6f94ecb4769cf620845fd3fd0037. Mesmo endereço, banco, calendário, regulamento e prazo de 10/12 às 04h de Cuiabá. Sem migração. Duas leituras em torno da publicação confirmaram 27 registros de cartões anteriores e três modelos idênticos campo a campo. Nenhum cartão de playoffs nessas leituras. Não se atesta primeiro recibo real.
+
+Na primeira visita, dois módulos novos ainda responderam 404. Na repetição, os dois responderam 200. Em 1440 e 390 px, verificados cinco modelos utilizáveis, IA pendente com peso bloqueado, comparação em MD5, mistura, sugestão, aplicação, diálogo de confirmação cancelado antes do envio, agenda, chave, pódio, classificação geral e da fase. Escritas de teste bloqueadas em produção. A consulta em Partidas do rascunho sem envio devolveu 404 como previsto. Uma aba que já carregara a v61 pode precisar de uma atualização.
+
+## Seletor da Inicial em avaliação
+
+[Comparação A e B](../preview/playoffs/seletor/index.html) fora da publicação. Lista com escudos e opções lado a lado no mesmo exemplo FUT × NAVI. Com o servidor de ensaio em memória, foram conferidos mouse, toque emulado, setas, Enter, Escape, retorno do foco, bronze opcional, altura dos cartões e abertura para cima junto à borda em 320, 390, 768 e 1440 px. Aprovação visual pendente. Não houve alteração no Eixo Central ou implementação de 008 e 009.
