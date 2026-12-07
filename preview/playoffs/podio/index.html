@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partidas · Pódio dos Playoffs</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1560px;padding:clamp(14px,2.2vw,36px);font:16px/1.5 'Segoe UI',system-ui,sans-serif;background:#101416;color:#f2f4ef}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(1.55rem,3vw,2.3rem);line-height:1.15;letter-spacing:-.04em;margin:6px 0}small{color:#d9f557;letter-spacing:.14em;font-weight:700}p{color:#bbc5cb;margin:10px 0 18px}
+nav{justify-content:flex-start;gap:5px;background:#1a2125;border:1px solid #394146;padding:4px;border-radius:9px}button{border:0;border-radius:5px;background:none;color:inherit;font:inherit;font-size:.9rem;font-weight:650;min-height:42px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{color:#111618;background:#deefbf}
+main{display:grid;grid-template-columns: minmax(0,1180fr) minmax(245px,360fr);gap:22px;align-items:start}figure{margin:0}img{display:block;width:100%;height:auto}figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap;margin-bottom:9px;font-weight:700}a{color:#d9f557;text-underline-offset:4px;font-size:.91rem}footer{margin-top:18px;color:#b9c3c9;font-size:.92rem}footer a{margin-right:20px}
+@media(max-width:760px){main{grid-template-columns:1fr}figure+figure{grid-row:1;width:min(100%,360px);margin:auto}nav{width:100%}button{flex:1;font-size:.82rem;padding-inline:4px}}
+</style>
+<header><div><small>PARTIDAS · PRÉVIA LOCAL</small><h1>O pódio dos Playoffs</h1></div>
+<nav aria-label="Posição do pódio"><button data-view="misto" aria-pressed="true">Recomendada</button><button data-view="centro" aria-pressed="false">No centro</button><button data-view="base" aria-pressed="false">Na base</button></nav></header>
+<p>Mesmo cenário de teste nas duas telas. Clique na imagem para conferir em tamanho real.</p>
+<main>
+<figure><figcaption>Computador <a href="axis-centro-1440.png">Centro</a></figcaption><a href="axis-centro-1440.png"><img alt="Computador com pódio no centro" src="axis-centro-1440.png"></a></figure>
+<figure><figcaption>Celular <a href="axis-base-390.png">Na base</a></figcaption><a href="axis-base-390.png"><img alt="Celular com pódio na base" src="axis-base-390.png"></a></figure>
+</main>
+<footer><p>Teste o arraste e mude o vencedor da Grande Final no servidor local. Os palpites são fictícios.</p>
+<a href="http://127.0.0.1:4754/partidas?fase=playoffs&amp;podio=centro">Interagir com o pódio central</a>
+<a href="http://127.0.0.1:4754/partidas?fase=playoffs&amp;podio=base">Interagir com o pódio na base</a></footer>
+<script>
+const controls = document.querySelectorAll('button');
+for (const btn of controls) btn.onclick = () => {
+  for (const other of controls) other.setAttribute('aria-pressed',String(other===btn));
+  document.querySelectorAll('figure').forEach((fig,i)=>{
+    const variant = btn.dataset.view==='misto' ? (i?'base':'centro') : btn.dataset.view;
+    const url='axis-'+variant+'-'+(i?390:1440)+'.png';
+    const caption = variant==='base'?'na base':'no centro';
+    fig.querySelector('figcaption a').textContent='Pódio '+caption;
+    fig.querySelectorAll('a').forEach(a=>a.href=url);
+    const img=fig.querySelector('img');
+    img.src=url; img.alt=(i?'Celular':'Computador')+' com pódio '+caption;
+  });
+};
+controls[0].click();
+</script></html>

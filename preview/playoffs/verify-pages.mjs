@@ -59,7 +59,7 @@ try {
   const axis = page.locator('.pa-axis');
   const choose = async (k,i)=>axis.locator('[data-match="'+k+'"][data-slot="'+i+'"]').click();
   for(const [key,i] of Object.entries({q1:0,q2:1,q3:0,q4:0,s1:1,s2:1,final:1,bronze:1})) await choose(key,i);
-  assert.match(await axis.locator('.pa-champion').innerText(),/FURIA/);
+  assert.match(await axis.locator('.pa-champion').getAttribute('aria-label'),/FURIA/);
   assert.match(await axis.innerText(),/Cartão registrado/);
   const freeze=axis.locator('[data-match="q1"][data-slot="0"]');
   await freeze.press('Shift+Enter');

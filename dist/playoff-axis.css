@@ -32,23 +32,22 @@
 .pa-links .pa-route { stroke: var(--acid); stroke-width: 3; stroke-dasharray: 8 4 }
 .pa-links .pa-route.pa-warm { stroke: var(--pa-bronze); stroke-dasharray: 6 4 }
 .pa-step, .pa-node { position: absolute; transform: translate(-50%,-50%); margin: 0 }
-.pa-step, .pa-medal { text-transform: uppercase; letter-spacing: .13em; font-weight: 750; white-space: nowrap }
-.pa-step { top: 8%; font-size: .66rem; color: var(--muted) }
+.pa-step { text-transform: uppercase; letter-spacing: .13em; font-weight: 750; white-space: nowrap }
+.pa-step { top: 10%; font-size: .66rem; color: var(--muted) }
 .pa-step-0, .pa-q1, .pa-q2 { left: 10% }
 .pa-step-1, .pa-s1 { left: 28% }
 .pa-step-2, .pa-s2 { left: 72% }
 .pa-step-3, .pa-q3, .pa-q4 { left: 90% }
-.pa-step-1, .pa-step-2 { top: 24% }
+.pa-step-1, .pa-step-2 { top: 23% }
 .pa-node {
   width: 16%; background: #1e252b; border: 1px solid #3d484e;
   border-radius: 6px; box-shadow: 0 3px 9px #0002; line-height: 1.15;
 }
 .pa-q1, .pa-q3 { top: 30% }
 .pa-q2, .pa-q4 { top: 69% }
-.pa-s1, .pa-s2 { top: 47%; width: 15% }
-.pa-final, .pa-bronze, .pa-award { left: 50%; width: 19% }
-.pa-final { top: 35%; color: var(--acid); border-color: #75814f }
-.pa-bronze { top: 68%; width: 18%; color: var(--pa-bronze); border-color: #795a44 }
+.pa-s1, .pa-s2 { top: 43%; width: 15% }
+.pa-final { top: 43%; left: 50%; width: 24%; color: var(--text); border-color: #69745a; border-top: 3px solid var(--acid); border-radius: 9px; box-shadow: 0 7px 24px #0003 }
+.pa-bronze { top: 81%; left: 72%; width: 17%; color: var(--pa-bronze); border-color: #795a44 }
 .pa-caption {
   height: 24px; justify-content: space-between; font-size: .7rem; font-weight: 680;
   color: var(--muted); gap: 4px; padding: 0 8px; white-space: nowrap;
@@ -93,20 +92,39 @@
 .pa-official, .pa-node[data-kind="official"] .pa-team[aria-pressed="true"] .pa-mark { color: var(--pa-official) }
 .pa-projected, .pa-node[data-kind="projected"] .pa-team[aria-pressed="true"] .pa-mark { color: var(--blue) }
 @media (hover:hover) { .pa-axis .pa-node .pa-team:not(:disabled):hover { background: #353f45 } }
-.pa-award { flex-direction: column; justify-content: center; gap: 2px; text-align: center }
-.pa-champion { top: 12%; height: 90px; background: #24281f; border-color: #6d6548; color: var(--pa-gold) }
-.pa-third { top: 89%; width: 17%; height: 72px; background: #292522; border-color: #725844; color: var(--pa-bronze) }
-.pa-medal { font-size: .625rem }
-.pa-achievement { justify-content: center; gap: 5px; max-width: 100%; font-size: .95rem; padding: 0 5px }
-.pa-achievement strong { min-width: 0; text-wrap: balance }
-.pa-achievement .pa-logo { width: 26px; height: 26px }
-.pa-achievement .pa-empty { font-size: .79rem; color: var(--muted); font-weight: 500 }
-.pa-laurel { flex: none; width: 22px; height: 39px }
+
+.pa-axis .pa-final .pa-caption { height: 40px; padding: 0 10px; font-size: 1.04rem; font-weight: 750 }
+.pa-final .pa-caption > span:first-child { display: flex; gap: 7px; align-items: center }
+.pa-final .pa-caption small { font-size: .72rem }
+.pa-trophy { flex: none; width: 19px; height: 29px; object-fit: contain }
+.pa-axis .pa-final .pa-team { height: 49px; padding: 0 12px; font-size: .98rem; gap: 10px }
+.pa-axis .pa-final .pa-team .pa-logo { width: 32px; height: 32px }
+.pa-axis .pa-final .pa-mark { font-size: .96rem }
+.pa-podium {
+  position: absolute; bottom: 6%; left: 50%; transform: translateX(-50%);
+  width: min(24%,285px); display: flex; align-items: end; gap: 3px;
+}
+.pa-podium .pa-award {
+  --metal: var(--pa-gold); --step: 54px; --shade: #4a402c;
+  flex: 1; min-width: 0; width: auto; position: relative; transform: none;
+  flex-direction: column; justify-content: end; color: var(--metal);
+  background: transparent; border: 0; box-shadow: none; border-radius: 5px;
+}
+.pa-podium .pa-runner { --metal: #cedbe7; --step: 37px; --shade: #38444f }
+.pa-podium .pa-third { --metal: var(--pa-bronze); --step: 28px; --shade: #49372c }
+.pa-number {
+  display: grid; width: 100%; place-items: center; height: var(--step);
+  border-radius: 4px 4px 1px 1px; border-top: 2px solid var(--metal);
+  background: linear-gradient(180deg,var(--shade),#1c2328); font-size: 1rem; font-weight: 750;
+}
+.pa-champion .pa-number { font-size: 1.45rem }
+.pa-achievement { justify-content: center; height: 51px; width: 100%; pointer-events: none }
+.pa-achievement .pa-logo { width: 36px; height: 36px }
+.pa-champion .pa-achievement { height: 64px }
+.pa-champion .pa-logo { width: 49%; height: 80%; max-width: 46px }
+.pa-laurel { flex: none; width: 24%; max-width: 23px; line-height: 0 }
+.pa-laurel svg { width: 100% }
 .pa-laurel:last-child { transform: scaleX(-1) }
-.pa-trophy { position: absolute; top: 4px; right: 8px; width: 22px; height: 24px; opacity: .9 }
-.pa-number { font-size: 1.3rem }
-.pa-third .pa-achievement { font-size: .9rem }
-.pa-award-state { font-size: .65rem; font-weight: 650 }
 .pa-legend { padding: 11px 20px; gap: 8px 18px; font-size: .765rem; color: var(--muted); flex-wrap: wrap }
 .pa-legend, .pa-info, .pa-card { border-top: 1px solid var(--line) }
 .pa-legend i { width: 17px; border-top: 2px solid #91a76a; margin-right: 6px }
@@ -142,16 +160,15 @@ body:has(.pa-board.po-dragging) > .po-drag-logo { position: fixed; top: 0; left:
   .pa-caption { padding: 0 5px; gap: 3px }
   .pa-caption .pa-time { display: none }
   .pa-axis .pa-team { padding: 0 6px; gap: 5px; font-size: .775rem; height: 38px }
-  .pa-achievement { font-size: .855rem; gap: 3px }
-  .pa-laurel { width: 17px; height: 29px }
-  .pa-medal { font-size: .57rem }
-  .pa-trophy { width: 17px; right: 4px }
+  .pa-axis .pa-final .pa-caption { font-size: .93rem; padding: 0 6px }
+  .pa-axis .pa-final .pa-team { padding: 0 8px; gap: 7px; font-size: .89rem }
+  .pa-bronze { width: 18% }
 }
 @container pa (max-width:830px) {
   .pa-heading, .pa-info, .pa-card { padding: 15px 14px; gap: 6px }
   .pa-heading h2 { font-size: 1.33rem }
   .pa-tools { gap: 12px }
-  .pa-board { height: 925px; --col: min(43%, 262px) }
+  .pa-board { height: 893px; --col: min(43%, 262px) }
   .pa-step { top: 20px }
   .pa-step-1,.pa-step-2 { display: none }
   .pa-step-0,.pa-q1,.pa-q2,.pa-s1 { left: 26% }
@@ -160,16 +177,12 @@ body:has(.pa-board.po-dragging) > .po-drag-logo { position: fixed; top: 0; left:
   .pa-q1,.pa-q3 { top: 99px }
   .pa-q2,.pa-q4 { top: 235px }
   .pa-s1,.pa-s2 { top: 378px }
-  .pa-champion { top: 500px; width: min(60%, 280px) }
-  .pa-final { top: 625px; width: min(60%, 280px) }
-  .pa-bronze { top: 762px; width: min(58%, 270px) }
-  .pa-third { top: 877px; width: min(56%, 260px); height: 68px }
+  .pa-final { top: 529px; width: min(74%,320px) }
+  .pa-bronze { top: 682px; left: 50%; width: min(62%,260px) }
+  .pa-podium { bottom: 16px; width: min(76%,285px) }
   .pa-axis .pa-team { height: 42px; font-size: .81rem; padding: 0 7px }
   .pa-caption { padding: 0 7px; font-size: .715rem }
-  .pa-achievement, .pa-third .pa-achievement { font-size: .89rem; gap: 4px }
-  .pa-laurel { width: 20px; height: 35px }
-  .pa-medal { font-size: .61rem }
-  .pa-trophy { width: 20px; right: 6px }
+  .pa-axis .pa-final .pa-caption { font-size: 1rem; padding: 0 10px }
   .pa-legend { gap: 7px 14px; padding: 12px 14px }
   .pa-manual { width: 100% }
   .pa-move select { max-width: none }
@@ -179,6 +192,6 @@ body:has(.pa-board.po-dragging) > .po-drag-logo { position: fixed; top: 0; left:
   .pa-caption { font-size: .64rem; padding: 0 4px }
   .pa-axis .pa-team img { width: 21px; height: 21px }
   .pa-axis .pa-mark { font-size: .7rem }
-  .pa-achievement { font-size: .82rem }
+  .pa-axis .pa-final .pa-caption { font-size: .9rem; padding: 0 6px }
   .pa-tools .text-btn { font-size: .78rem }
 }

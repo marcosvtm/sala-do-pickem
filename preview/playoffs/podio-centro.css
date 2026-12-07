@@ -1,0 +1,14 @@
+/* Alternative for review only. Dist keeps the title match on the semifinal axis. */
+@container pa (width > 830px) {
+  .pa-axis .pa-board { height: 518px }
+  .pa-axis .pa-final { top: 20% }
+  .pa-axis .pa-s1, .pa-axis .pa-s2 { top: 49% }
+  .pa-axis .pa-step-1, .pa-axis .pa-step-2 { top: 30% }
+  .pa-axis .pa-bronze { top: 82%; left: 50%; width: 19% }
+  .pa-axis .pa-podium { bottom: 38%; width: min(25%,285px) }
+}
+@container pa (max-width:830px) {
+  .pa-axis .pa-board { height: 897px }
+  .pa-axis .pa-podium { bottom: 158px }
+  .pa-axis .pa-bronze { top: 817px }
+}

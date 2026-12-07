@@ -5,11 +5,11 @@ import { bindPlayoffDrag } from './playoff-drag.js';
 import { teamMark } from './team-mark.js';
 
 const names = { q1:'Quartas 1', q2:'Quartas 2', q3:'Quartas 3', q4:'Quartas 4',
-  s1:'Semifinal 1', s2:'Semifinal 2', final:'Grande final', bronze:'Disputa de 3º lugar',
+  s1:'Semifinal 1', s2:'Semifinal 2', final:'Grande Final', bronze:'Disputa de 3º lugar',
   champion:'Campeão', third:'3º lugar' };
 const halves = ['s1', 's2'];
 const edges = [['q1','s1'],['q2','s1'],['q3','s2'],['q4','s2'],['s1','final'],['s2','final'],
-  ['s1','bronze'],['s2','bronze'],['final','champion'],['bronze','third']];
+  ['s1','bronze'],['s2','bronze']];
 const awards = {champion:'final', third:'bronze'};
 const distinct = (a,b) => keys.some(k => a[k] !== b[k]);
 const isBronze = key => key === 'bronze' || key === 'third';
@@ -152,31 +152,41 @@ function laurel() {
   return leaf;
 }
 
-function connection(a,b,from,to,mobile) {
+function connection(a,b,from,to,mobile,offsetDecider) {
   const warm = isBronze(to);
-  if (awards[to]) return 'M'+a.cx+' '+(warm?a.bottom:a.top)+'V'+(warm?b.top:b.bottom);
+
   if (mobile) {
     const left = from === 's1' || to === 's1';
     if (from.startsWith('q')) {
       const x = left ? a.left : a.right;
       return 'M'+x+' '+a.cy+'H'+(x+(left?-7:7))+'V'+b.cy+'H'+x;
     }
-    const x = a.cx + (left?-1:1)*(warm?a.width*.36:a.width*.2);
-    return 'M'+x+' '+a.bottom+'V'+b.cy+'H'+(left?b.left:b.right);
+    const x = a.cx + (left?-1:1)*(warm?a.width*.46:a.width*.38);
+    return 'M'+x+' '+a.bottom+'V'+(left?b.first:b.last)+'H'+(left?b.left:b.right);
+  }
+  if (warm && offsetDecider) {
+    // The lower, offset decider receives both semifinal losers below the title path.
+    const mid = (a.bottom+b.top)/2;
+    return 'M'+a.cx+' '+a.bottom+'V'+mid+'H'+(b.cx+(from==='s1'?-1:1)*b.width*.16)+'V'+b.top;
   }
   const right = b.cx > a.cx;
   const x = right?a.right:a.left, end = right?b.left:b.right;
   const semi = from.startsWith('s');
-  return 'M'+x+' '+(a.cy + (semi ? warm?18:-18 : 0))+'H'+((x+end)/2)+'V'+
-    (b.cy+(semi ? right?-9:9 : 0))+'H'+end;
+  return 'M'+x+' '+(a.cy + (semi ? warm?18:-18 : 0))+'H'+(x+(end-x)*(warm ? .22 : .5))+'V'+
+    (semi ? (right?b.first:b.last) : b.cy)+'H'+end;
 }
 
 function draw(board,svg,panels,state,plan) {
   const box = board.getBoundingClientRect();
   const boxes = {};
   for (const [key,el] of Object.entries(panels)) {
+    if (awards[key]) continue;
     const r = el.getBoundingClientRect(), left = r.left-box.left, top = r.top-box.top;
-    boxes[key] = {left,top,width:r.width,right:left+r.width,bottom:top+r.height,cx:left+r.width/2,cy:top+r.height/2};
+    const mid = slot => {
+      const row = el.querySelector('[data-slot=\"'+slot+'\"]').getBoundingClientRect();
+      return row.top-box.top+row.height/2;
+    };
+    boxes[key] = {left,top,first:mid(0),last:mid(1),width:r.width,right:left+r.width,bottom:top+r.height,cx:left+r.width/2,cy:top+r.height/2};
   }
   const mobile = boxes.q1.cx === boxes.s1.cx || Math.abs(boxes.q1.cx-boxes.s1.cx) < 1;
   const route = plan ? [...plan.steps,plan.to] : [];
@@ -186,7 +196,7 @@ function draw(board,svg,panels,state,plan) {
     const done = state.picks[from] || (to === 'bronze' && state.losses[from]);
     path.setAttribute('class',[isBronze(to)?'pa-warm':'',done?'pa-done':'',active?'pa-route':
       plan?.replaced.includes(from)?'pa-broken':''].join(' '));
-    path.setAttribute('d',connection(boxes[from],boxes[to],from,to,mobile));
+    path.setAttribute('d',connection(boxes[from],boxes[to],from,to,mobile,boxes.bronze.cx>boxes.final.cx+1));
     path.dataset.edge = from+'-'+to;
     return path;
   }));
@@ -221,14 +231,20 @@ export function mountPlayoffAxis(root, data) {
     label.setAttribute('aria-hidden','true');
     board.append(label);
   }
+  const podium = node('div','pa-podium'), runner = node('div','pa-award pa-runner');
+  podium.role = 'group';
+  podium.setAttribute('aria-label','Pódio do cenário');
+  runner.role = 'img';
+  podium.append(runner);
   for (const key of Object.keys(names)) {
     const item = node('div','pa-node pa-'+key+(awards[key]?' pa-award':''));
     item.dataset.destination = key;
     item.role = 'group';
     item.setAttribute('aria-label', names[key]);
     panels[key] = item;
-    board.append(item);
+    (awards[key] ? podium : board).append(item);
   }
+  board.append(podium);
   const legend = node('div','pa-legend');
   legend.innerHTML = '<span><i></i>Título</span><span><i class="pa-dash"></i>Bronze</span>'+
     '<span class="pa-official">◆ Oficial</span><span class="pa-choice">✓ Hipótese</span>'+
@@ -253,23 +269,26 @@ export function mountPlayoffAxis(root, data) {
     return state.official[key] ? 'official' : state.fixed[key] ? 'fixed' :
       state.projected[key] ? 'projected' : state.picks[key] ? 'choice' : 'future';
   }
+  function place(el,rank,id,source) {
+    const kind = id ? style(source) : 'future';
+    el.title = rank+'º lugar · '+name(id)+(id ? ' · '+statusNames[kind] : '');
+    el.setAttribute('aria-label',el.title);
+    const row = node('div','pa-achievement');
+    row.setAttribute('aria-hidden','true');
+    if (rank === 1 && id) row.append(laurel());
+    row.append(id ? logo(teams.get(id)) : node('span','pa-placeholder','–'));
+    if (rank === 1 && id) row.append(laurel());
+    el.replaceChildren(row,node('span','pa-number',String(rank)));
+  }
+
   function award(el,key) {
     const position = awards[key], id = state.picks[position];
-    const row = node('div','pa-achievement');
-    const label = node('strong',null,name(id));
-    if (!id) label.className = 'pa-empty';
-    const title = node('div','pa-medal',key==='champion'?'Campeão':'3º lugar · Bronze');
+    place(el,key==='champion'?1:3,id,position);
     if (key === 'champion') {
-      const trophy = node('img','pa-trophy');
-      trophy.src = '/assets/singapore-trophy-mark.svg'; trophy.alt = '';
-      title.append(trophy);
-      row.append(laurel());
-    } else row.append(node('span','pa-number','③'));
-    if (id) row.append(logo(teams.get(id)));
-    row.append(label);
-    if (key === 'champion') row.append(laurel());
-    el.replaceChildren(title,row);
-    if (id) el.append(node('small','pa-award-state pa-'+style(position),statusNames[style(position)]));
+      // Second place is derived, never an extra pick or a drop target.
+      const other = id && axisSeats(pairs,state,'final').find(team=>team && team!==id);
+      place(runner,2,other,position);
+    }
   }
 
   function game(el,key) {
@@ -286,6 +305,12 @@ export function mountPlayoffAxis(root, data) {
     const title = node('span',null,names[key]);
     const badge = node('span',settled?'pa-official':live?'pa-live':'pa-time',hint);
     if (time) badge.title = time + ' (Cuiabá)';
+    if (key === 'final') {
+      const trophy = node('img','pa-trophy');
+      trophy.src = '/assets/singapore-trophy-mark.svg';
+      trophy.alt = '';
+      title.prepend(trophy);
+    }
     caption.append(title,badge,node('small',null,key==='final'?'MD5':'MD3'));
     el.replaceChildren(caption);
     el.dataset.kind = outcome;
@@ -399,7 +424,7 @@ export function mountPlayoffAxis(root, data) {
         el.classList.add(k===to?'pa-dest':k===loss?'pa-loss':steps.includes(k)?'pa-path':'pa-replace');
         const note = k===to ? 'Destino · '+subject : k===loss ? 'Derrota · '+subject :
           steps.includes(k) ? 'Vitória · '+subject : 'Escolha substituída';
-        el.append(node('span','pa-note',note));
+        el.append(node('span','pa-note',awards[k] ? names[k] : note));
       }
       for (const k of keys) {
         const current = axisSeats(pairs,state,k);

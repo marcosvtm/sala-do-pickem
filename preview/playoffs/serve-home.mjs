@@ -35,6 +35,9 @@ createServer(async (req,res) => {
         body:chunks.length ? Buffer.concat(chunks) : undefined}), db, now+(Date.now()-start)%7200000, async()=>new Response(null,{status:503}));
       res.writeHead(response.status,Object.fromEntries(response.headers)).end(await response.text()); return;
     }
+    if (url.pathname === '/podio-centro.css') {
+      res.writeHead(200,{'Content-Type':'text/css','Cache-Control':'no-store'}).end(await readFile(new URL('./podio-centro.css',import.meta.url))); return;
+    }
     const name = ({'/':'index.html','/partidas':'index.html','/modelos':'index.html','/ranking':'ranking.html'})[url.pathname]
       || decodeURIComponent(url.pathname.slice(1));
     const path = resolve(root,name);
@@ -43,6 +46,22 @@ createServer(async (req,res) => {
     }
     let body = await readFile(path);
     if (name === 'index.html' || name === 'ranking.html') {
+      if (url.pathname === '/partidas' && url.searchParams.get('podio')==='centro') {
+        body = body.toString().replace('</head>','<link rel="stylesheet" href="/podio-centro.css"></head>');
+      }
+      if (url.pathname === '/partidas' && url.searchParams.has('podio')) {
+        // Seed an ephemeral scenario in the isolated reviewer only.
+        body = body.toString().replace('</body>', `<script>
+          const demo = new MutationObserver(() => {
+            if (!document.querySelector('.pa-board .pa-q1 .pa-team')) return;
+            demo.disconnect();
+            for (const [round,slot] of Object.entries({q1:0,q2:0,q3:0,q4:0,s1:0,s2:1,final:1,bronze:0}))
+              document.querySelector('.pa-board .pa-'+round+' [data-slot="'+slot+'"]').click();
+            document.querySelector('.pa-axis').scrollIntoView({block:'start'});
+          });
+          demo.observe(document.body,{childList:true,subtree:true});
+        </script></body>`);
+      }
       body = body.toString().replace('<body>','<body><script>if(location.pathname==="/" && !localStorage.getItem("'+edition.id+'"))localStorage.setItem("'+edition.id+'",JSON.stringify('+JSON.stringify(example)+'))</script>')
         .replace('Monte seu cartão para o último Major do FalleN','Prévia local · Chave da PGL · Relógio e palpites de teste');
     }

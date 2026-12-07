@@ -52,8 +52,10 @@ try {
   };
   await page.waitForFunction(()=>document.querySelector('.pa-board').offsetHeight>=490);
   assert.equal(await board.locator('.pa-node').count(),10);
-  assert.equal(await board.locator('svg.pa-links path').count(),10);
-  assert.equal(await board.locator('path.pa-warm').count(),3);
+  assert.equal(await board.locator('svg.pa-links path').count(),8);
+  assert.equal(await board.locator('path.pa-warm').count(),2);
+  const medals = ()=>board.locator('.pa-award').evaluateAll(nodes=>nodes.map(n=>n.querySelector('img')?.getAttribute('src')||null));
+  assert.deepEqual(await medals(),[null,null,null]);
   await at('q1').focus();
   await page.keyboard.press('m');
   await page.locator('.pa-move select').last().selectOption('third');
@@ -68,10 +70,12 @@ try {
   await page.mouse.move(aBox.x+35,aBox.y+12); await page.mouse.down();
   await page.mouse.move(cBox.x+20,cBox.y+40,{steps:10});
   await page.locator('.pa-champion.pa-dest').waitFor();
-  assert.equal(await board.locator('path.pa-route').count(),3);
+  assert.equal(await board.locator('path.pa-route').count(),2);
   await shot('previa-campeao');
   await page.mouse.up();
   assert.equal(await page.evaluate(()=>window.p.final),a);
+  assert.equal((await medals())[0],null);
+  assert.ok((await medals())[1]);
   await page.getByText('Desfazer',{exact:true}).click();
   assert.equal(await board.locator('[aria-pressed=true]').count(),0);
   await at('q1').focus();
@@ -82,6 +86,16 @@ try {
   await page.getByText('Limpar cenário').click();
   for (const [k,v] of Object.entries(picks)) await page.locator('.pa-'+k+' [data-team="'+v+'"]').click();
   assert.deepEqual(await page.evaluate(()=>window.p),picks);
+  const teamLogo = id=>board.locator('[data-team="'+id+'"] img').first().getAttribute('src');
+  const podiumOrder = [await teamLogo(a),await teamLogo(g),await teamLogo(c)];
+  assert.deepEqual(await medals(),podiumOrder);
+  assert.equal((await board.locator('.pa-podium').innerText()).replace(/\s/g,''),'213');
+  await at('final',0).click();
+  assert.deepEqual(await medals(),[podiumOrder[1],podiumOrder[0],podiumOrder[2]]);
+  await page.getByText('Desfazer',{exact:true}).click();
+  assert.deepEqual(await medals(),podiumOrder);
+  for (const variant of ['base','centro']) {
+    if(variant==='centro') await page.addStyleTag({path:resolve('preview/playoffs/podio-centro.css')});
   for (const width of [1280,1366,1440,1920,2560,1100,940,880,820,690,430,390,360,320]) {
     await page.setViewportSize({width,height:980});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
@@ -89,13 +103,13 @@ try {
       const problems = [];
       if (document.documentElement.scrollWidth>innerWidth) problems.push('document');
       const b = document.querySelector('.pa-board').getBoundingClientRect();
-      const nodes = [...document.querySelectorAll('.pa-node')].map(n=>n.getBoundingClientRect());
+      const nodes = [...document.querySelectorAll('.pa-node,.pa-runner')].map(n=>n.getBoundingClientRect());
       for (const [i,r] of nodes.entries()) {
         if (r.left<b.left || r.top<b.top || r.right>b.right || r.bottom>b.bottom) problems.push('outside '+i);
         for (const other of nodes.slice(i+1)) if (r.left<other.right && r.right>other.left && r.top<other.bottom && r.bottom>other.top)
           problems.push('overlap '+i);
       }
-      for (const name of document.querySelectorAll('.pa-name,.pa-achievement strong')) {
+      for (const name of document.querySelectorAll('.pa-name')) {
         if (name.scrollWidth>name.clientWidth+1 || name.offsetHeight>name.parentElement.clientHeight+1) problems.push('fit '+name.textContent);
       }
       for (const img of document.querySelectorAll('.pa-logo')) {
@@ -105,10 +119,12 @@ try {
       return problems;
     });
     assert.deepEqual(issues,[],'width '+width+' · '+issues);
-    if ([390,1440].includes(width)) await shot('completo-'+width);
+    if ([390,1440].includes(width)) await shot(variant+'-'+width);
+  }
   }
   await at('s1',1).tap();
   assert.deepEqual(await page.evaluate(()=>window.p),{...picks,s1:c,bronze:null});
+  assert.deepEqual(await medals(),[podiumOrder[2],podiumOrder[1],null]);
   await page.evaluate(({b,a})=>window.axis.update({results:{q1:b},matches:[
     {position:'q1',status:'end',teamIds:[b,a],series:[2,1]}]}),{b,a});
   assert(await at('q1').isDisabled());
@@ -121,5 +137,5 @@ try {
   await page.evaluate(()=>window.axis.destroy());
   assert.equal(await panel.count(),0);
   assert.deepEqual(errors,[]);
-  console.log('Eixo Central aprovado no ensaio local · 14 larguras de 320 a 2560 px, 10 nós e rotas, arraste, teclado, toque, fixação, prévias, resultado invertido, cartão intacto.');
+  console.log('Eixo Central aprovado no ensaio local · 2 posições do pódio × 14 larguras de 320 a 2560 px, 8 conexões, 3 posições, inversão da final, arraste, teclado, toque, fixação, prévias, resultado invertido, cartão intacto.');
 } finally { await browser.close(); db.sqlite.close(); }
