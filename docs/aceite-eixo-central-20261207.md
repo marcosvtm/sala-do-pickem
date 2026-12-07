@@ -24,8 +24,10 @@ Em 07/12 às 18h45, as respostas da [PGL para o S3](https://news.pglesports.com/
 - Chrome local, testes `verify-axis.mjs` em 14 larguras, `verify-home.mjs` em nove, `verify-pages.mjs` nas quatro páginas e fases em dez larguras. Toque emulado, arraste, teclado, inversão da final, correção do terceiro lugar, sugestão, confirmação, edição, revisão e prazo passaram. Sem escrita em produção.
 - Revalidar no momento de ativar a mesma edição `sg26-playoffs.v1`, a agenda, o relógio e os dados. Manter o projeto, o endereço, o banco e os links. Não declarar publicação, disponibilidade, primeiro recibo ou fechamento real antes de conferir cada evento.
 
-## PL-07-COM · Comunicação
+## PL-07-COM · Comprovado antes da abertura
 
-Marcos esclareceu que a conversa foi uma consulta anterior à definição do regulamento. Os dois prints do grupo de WhatsApp mostram, na terça-feira, consulta sobre dois pontos por acerto às 14h30, alternativas de zero e um ponto para o terceiro lugar às 14h31 e 14h32 e anúncio do desempate por desafios às 15h24. Os prints não demonstram a comunicação da regra final do terceiro lugar nem do prazo. Não arquivar imagens, nomes ou identificadores privados no Git. O canal já foi identificado. Falta Marcos disponibilizar a todos o [aviso final](aviso-grupo-playoffs-d1.md) ou equivalente, com um ponto pelo terceiro lugar e o prazo revalidado, e confirmar o envio com hora e referência reais antes da primeira inscrição. Preservar o texto efetivo. Não aproveitar dados de ensaio como comprovante.
+O quarto print de 07/12 comprova o envio pelo organizador no grupo de WhatsApp às **18h53 de Cuiabá**. A [mensagem](aviso-grupo-playoffs-d1.md) informa o terceiro lugar opcional de um ponto, os dois pontos por vencedor no caminho do título, os 45 pontos, o desempate, o prazo e o link da regra D1. A consulta preliminar da terça não foi utilizada como recibo. A prova original continua no chat com o organizador. Não se presume leitura individual.
 
-Abertura e publicação não executadas neste corte. [Encaminhamento preparado](encaminhamento-organizar-eixo-20261207.md).
+Às 18h55 a PGL devolveu novamente as duas fontes idênticas às arquivadas e o site ainda registrava a fase em preparação. Após a explicação da limitação da leitura do banco, Marcos autorizou explicitamente publicar e abrir no mesmo projeto e banco, sem migrações, com a recuperação da participação já validada. A exportação integral dos seis campos truncados fica pendente, por decisão expressa. Essa exceção substitui a exigência de fazê-la antes desta virada. Não atesta implantação nem recebimento de cartões.
+
+[Passagem de responsabilidade](encaminhamento-organizar-eixo-20261207.md).

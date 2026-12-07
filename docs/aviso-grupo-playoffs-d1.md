@@ -1,9 +1,15 @@
-# Aviso ao grupo · Regulamento D1
+# Aviso D1 enviado ao grupo em 07/12/2026 às 18h53 de Cuiabá
 
-Pessoal, fechamos as regras dos playoffs! Cada acerto nas quartas, semis e Grande Final vale **2 pontos**. O palpite do **3º lugar é opcional e vale 1 ponto**. São 15 pontos nos playoffs e 45 no Major. Vale acertar o vencedor daquela posição mesmo que o adversário seja outro.
+Transcrição do comunicado confirmado pelo organizador no WhatsApp. A imagem original e os dados privados ficam fora do repositório.
 
-Em caso de empate, vale o número de desafios cumpridos entre os 10 do grupo. O terceiro lugar não entra no desempate. Se o empate continuar, a posição é compartilhada.
+Galera, fechamos o regulamento dos playoffs!
 
-Salvem o cartão no site antes das **04h de quinta-feira, 10/12, no horário de Cuiabá**. O Pick’em da Valve é separado.
+· Quartas, semifinais e final: 2 pontos por acerto.
+· Terceiro lugar: 1 ponto (palpite opcional).
+· Total de 45 pontos no Major.
+· Desempate pelo número de desafios cumpridos, como combinamos.
 
-Regulamento completo em https://pickem-dos-broxinhas.marcosvtm.chatgpt.site/regulamento.html
+Prazo para salvar os picks: quinta-feira, 10/12, às 04h de Cuiabá.
+
+Regulamento completo:
+https://pickem-dos-broxinhas.marcosvtm.chatgpt.site/regulamento.html

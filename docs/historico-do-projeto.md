@@ -94,3 +94,7 @@ A candidata local `4ed1846` integra a Inicial compacta, o Eixo Central de Partid
 ## 07/12 · Aceite do Eixo Central e ensaio final dos playoffs
 
 Marcos aprovou definitivamente a versão B de desktop e manteve o celular com pódio na base. Implementação local `4386875` conforme a referência `4b22ac8`. Ver [decisão, validação e limites da recuperação](aceite-eixo-central-20261207.md) e [passagem para a fila oficial](encaminhamento-organizar-eixo-20261207.md). Nenhuma publicação nesta etapa. A conversa de WhatsApp precedeu a decisão final de pontuação. A abertura segue condicionada à divulgação do regulamento definitivo e do prazo antes da primeira inscrição.
+
+## 07/12 · Comunicado e autorização da virada
+
+Marcos comprovou o [aviso D1](aviso-grupo-playoffs-d1.md) às 18h53 no grupo de WhatsApp. O prazo e o regulamento foram reconferidos às 18h55. O proprietário autorizou expressamente publicar e abrir com a cópia testada, mantendo o mesmo banco, sem migrações e com a [exportação integral ainda pendente](aceite-eixo-central-20261207.md). A autorização antecede a efetiva abertura.

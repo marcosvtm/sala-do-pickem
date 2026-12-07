@@ -19,5 +19,5 @@ PL-06 — Registre duas leituras consistentes e restauração verificada dos 27 
 
 PL-09/10 — Registre agenda PGL revalidada em 07/12 às 18h45 de Cuiabá. A primeira quarta começa em 10/12 às 05h e o prazo é 04h. Os testes isolados passaram. Manual e Neutro independem da IA. A v60 continuava pública e os playoffs em preparação.
 
-PL-07-COM — O canal é o grupo de WhatsApp. Marcos confirmou que os prints documentam a consulta anterior à decisão, com terceiro lugar ainda em debate. Mantenha pendente somente a comprovação do comunicado final a todos com o prazo e a pontuação definitivos. Não arquive dados privados na fila. Atualize após confirmação real do aviso e aguarde evidência de Desenvolvimento para marcar publicação, abertura e aceite operacional. Confirme os registros que efetivamente atualizou.
+PL-07-COM — Registre como comprovado o envio do comunicado final pelo organizador no WhatsApp em 07/12 às 18h53 de Cuiabá. Registre também a autorização expressa de Marcos para publicar e abrir com a cópia validada, no mesmo banco e sem migrações. A exportação integral dos seis campos técnicos segue pendente em PL-06. Não arquive dados privados na fila. Aguarde evidência de produção para registrar a abertura. Confirme os registros que atualizou.
 ```
