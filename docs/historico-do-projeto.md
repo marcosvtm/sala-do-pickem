@@ -110,3 +110,31 @@ Publicação às 19h00 de Cuiabá, commit `6e148d9`. Às 19h01 o [site](https://
 ## 07/12 · IA dos playoffs ativada
 
 Às 19h38 de Cuiabá, a v62 recebeu a edição regional sg26-playoffs-regional-v1-20261207. API reconferida às 19h39min58s, sugestão e probabilidades reproduzidas no computador e no celular. Preservados D1, prazo, modelos, 28 cartões incluindo o primeiro dos playoffs e três modelos pessoais. [Aceite, hashes, comparação e retorno seletivo](ia-playoffs-20261207.md).
+
+## 07/12 · Ranking Geral publicado na v63
+
+Às 20h12min59s de Cuiabá, a hospedagem publicou o [Geral](https://pickem-dos-broxinhas.marcosvtm.chatgpt.site/ranking) com a configuração 2. Fonte Sites `4645bea3f5ed0c4af11c4a233bddac5ee3c95ff2`, implantação `appgdep_6b174b7f1fa48191b6e042afc7840793`. A árvore dist coincide com a do commit de desenvolvimento `455f773`. A mudança se limita a dist/style.css e dist/js/ranking.js. O proprietário aprovou o destaque e a centralização de Pontos, Desafios em segundo plano e a substituição de “Sem cartão” nas células de pontuação por — com explicação “Cartão não enviado”.
+
+O ensaio isolado passou em 16 larguras de 320 a 1440 px e nos 114 testes de regressão. A primeira leitura pública não localizou o indicador. Na repetição às **20h13min51s**, os dois arquivos novos responderam 200. As dez linhas coincidiram com a API, inclusive 13 ausências e um cartão com zero. Conferidos foco, teclado, mouse, toque emulado, detalhe no celular e quatro larguras sem rolagem horizontal. O catálogo mantinha a IA e as inscrições abertas. A contagem descreve essa leitura.
+
+**013 parcial.** Comprovada a parte visual da tabela recolhida. Continuam fora da entrega o texto “Reapuração D1”, a revisão dos links, “Saiba mais” em nova guia e as miniaturas da expansão de 007. A expressão “Sem cartão” no detalhe textual é distinta do pedido sobre as células. O aceite não abrange o seletor de vencedores da Inicial.
+
+## 07/12 · Baixas conciliadas para o fechamento da fila
+
+| Origem | Entrega comprovada | Limite da evidência |
+|---|---|---|
+| 001–005 | Foto e subtítulo de Partidas, status Aberto, FUT e IA S2 conferidos na v57 em 27/11. | Ver o registro da v57 acima. |
+| 006 | Correção da falsa confirmação na v58. Releitura por ID, autoria, revisão e conteúdo. Regressões posteriores na v60. | Escritas e falhas em base isolada, consulta e cancelamento em produção. O relato antigo não autoriza reconstruir picks. |
+| PL-01/04/05 | S2 encerrado e apurado. As 66 séries de S1 e S2 e seus 17 cartões ativos foram conciliados. A retrospectiva do S2 existe em `Stage 3/revisao/RETROSPECTIVA-STAGE-2.md`. | Encerrar a apuração. Não inferir a experiência exata no prazo antigo, cada minuto ao vivo ou uma mensagem entre chats. |
+| PL-02/03 | S3 com 16 equipes e 33 MD3 na v58, IA na v59. | Edições próprias das fases preservadas. |
+| PL-06/09 | S3 encerrado, 99 séries suíças, 26 cartões ativos e um retirado, três modelos, dez participantes, 23/38/37 acertos somados. Chave oficial dos oito confirmada. Retrospectiva em `Playoffs/retrospectiva/RELATORIO.md`. | Momento exato do bloqueio S3 não observado. Recuperação parcial testada no mesmo perfil. Seis campos técnicos e portabilidade permanecem em aberto. |
+| PL-07 e PL-07-COM | Regulamento v60 e comunicação comprovada às 18h53, antes da abertura. | Não presume leitura individual. O bronze opcional vale um ponto e zero desafios. |
+| PL-08/09/10 | Inicial compacta, Eixo Central B e pódio aprovados e conferidos na v61. Referências e IA verificadas na v62. Primeiro cartão real identificado antes da ativação da IA às 19h37, Valve, revisão 1, mesmo link e configuração após a ativação. | 19h37 é hora de consulta. Não se observou o diálogo do jogador. A leitura das 19h05 com zero inscrições foi superada. Lock de 10/12 às 04h, jogos e resultado final continuam futuros. |
+
+A implantação v61, as duas etapas da v62 e a v63 têm registros próprios. O seletor A/B de `684d5d6` tem testes isolados, sem aprovação definitiva ou inclusão no pacote v63. A preferência por A permanece uma referência. A proposta de desempatar sugestões pela média de pontos não foi adotada. Os objetivos D1 permanecem inalterados.
+
+### Conferência documental e pública · 07/12 às 21h02 de Cuiabá
+
+Nova leitura das quatro páginas com gravações do navegador bloqueadas. A Inicial exibia oito seletores nativos. As propostas A e B continuam fora da publicação. O catálogo mostrava sg26-playoffs.v1 aberta, fechamento configurado em 10/12 às 04h de Cuiabá e cinco modelos de base, incluindo o regional. Modelos oferecia seis cartões com a mistura personalizada. Partidas ordenava pódio, final e terceiro em 1440 px, e final, terceiro e pódio em 390 px. No Geral foram vistos 13 travessões e a coluna de pontos em 20 px no desktop. Ainda havia “Reapuração D1”, dois links de regulamento na mesma guia, sem “Saiba mais”, e uma expansão textual sem escudos no primeiro participante.
+
+A hospedagem confirmou publicações bem-sucedidas v61, v62 e v63. Os objetos Git dist e server da fonte v63 coincidiram com os do desenvolvimento em 455f773. Após consultar o GitHub, origin/main estava em 628a29b, com histórico até a v60. A branch remota feature/playoffs-d1 estava em 48eea24, treze commits atrás da implementação local 455f773 no momento da comparação. A revisão documental r6 já tinha edições locais fora de origin/main. Essa comparação não representa uma sincronização. Nenhum código, configuração, inscrição ou resultado foi alterado nesta rodada.
