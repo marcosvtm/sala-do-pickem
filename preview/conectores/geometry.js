@@ -14,7 +14,7 @@ function draw(board, svg, panels, state, plan, pairs) {
   const mobile = Math.abs(boxes.q1.left-boxes.s1.left)<1;
   const effective = plan?.next ?? state;
   const route = plan ? [...plan.steps,plan.to] : [];
-  const paths = edges.map(([from,to]) => {
+  svg.replaceChildren(...edges.map(([from,to]) => {
     const a = boxes[from], b = boxes[to], warm = to === 'bronze';
     const quarter = from.startsWith('q');
     const left = (quarter ? to : from) === 's1', sign = left ? 1 : -1;
@@ -22,57 +22,31 @@ function draw(board, svg, panels, state, plan, pairs) {
     const id = axisSeats(pairs,effective,to)[slot];
     const index = id ? axisSeats(pairs,effective,from).indexOf(id) : -1;
     const defined = index >= 0;
-    // Neutral ports straddle the row divider where two edges share a side.
-    const offset = quarter ? 0 : (warm !== mobile ? 4 : -4);
-    const y = defined ? a.rows[index] : a.mid+offset;
-    const endY = defined ? b.rows[slot] : b.mid+(quarter ? (slot ? 4 : -4) : 0);
-    const side = (box,outer) => left === outer ? box.left : box.right;
-    const x = side(a,mobile), end = side(b,!(mobile && quarter));
+    const width = a.right-a.left, outer = left ? a.left : a.right;
+    const start = left ? a.right : a.left, end = left ? b.left : b.right;
     let points;
-    if (!mobile) {
-      const gap = Math.abs(side(boxes.final,true)-x);
-      const rail = quarter ? (x+end)/2 : x+sign*gap*(warm ? .32 : .68);
-      points = [[x,y],[rail,y],[rail,endY],[end,endY]];
+    if (mobile && quarter) {
+      // One exterior rail per column. The adjacent quarter takes the short gap.
+      const rail = outer-sign*7, stem = outer+sign*width*.25;
+      points = slot ? [[stem,a.bottom],[stem,b.top]] :
+        [[outer,a.mid],[rail,a.mid],[rail,b.mid],[outer,b.mid]];
+    } else if (mobile || warm) {
+      // The v70 lower exits keep third place separate from the title.
+      const x = mobile ? outer+sign*width*(warm ? .04 : .12) : start-sign*width*.25;
+      points = [[x,a.bottom],[x,b.rows[slot]],[end,b.rows[slot]]];
     } else {
-      const outer = Math.min(20,left ? x : bounds.width-x);
-      if (quarter) {
-        // Nested turns in the gap above the semi. The two inputs enter from
-        // the centre, leaving the outside edge free for the two outputs.
-        const lower = boxes[left?'q2':'q4'];
-        const rail = x-sign*outer*(slot ? .32 : .72);
-        const gutter = Math.min(18,Math.abs(bounds.width/2-end));
-        const inner = end+sign*gutter*(slot ? .76 : .26);
-        const cross = lower.bottom+(b.top-lower.bottom)*(slot ? .21 : .42);
-        points = [[x,y],[rail,y],[rail,cross],[inner,cross],[inner,endY],[end,endY]];
-      } else {
-        const otherY = warm ? axisSeats(pairs,effective,'final')[slot] : axisSeats(pairs,effective,'bronze')[slot];
-        const otherIndex = otherY ? axisSeats(pairs,effective,from).indexOf(otherY) : -1;
-        const upper = defined ? index===0 : otherIndex>=0 ? otherIndex===1 : warm;
-        const rail = x-sign*outer*(upper ? .73 : .30);
-        points = [[x,y],[rail,y],[rail,endY],[end,endY]];
-      }
+      const y = defined ? a.rows[index] : a.mid;
+      const target = defined ? b.rows[slot] : b.mid+(quarter ? (slot ? 4 : -4) : 0);
+      const mid = (start+end)/2, level = (y+target)/2;
+      // A horizontal stroke fits inside both rows for small offsets.
+      points = Math.abs(y-target)<=18 ? [[start,level],[end,level]] :
+        [[start,y],[mid,y],[mid,target],[end,target]];
     }
-    return {from,to,warm,defined,points};
-  });
-  // The order can be reversed on one or both sides. Interrupt only the
-  // dashed bronze underpass at the actual intersection, keeping title solid.
-  svg.replaceChildren(...paths.map(({from,to,warm,defined,points}) => {
     const path = document.createElementNS('http://www.w3.org/2000/svg','path');
     const active = route.includes(from) && route[route.indexOf(from)+1] === to;
-    let d = 'M'+points.join('L');
-    if (warm) {
-      const title = paths.find(p=>p.from===from && !p.warm).points;
-      const [start,[x,y],[,bottom],end] = points;
-      for (const i of [0,2]) {
-        const [ax,cy] = title[i], [bx] = title[i+1];
-        if (cy>y && cy<bottom && x>Math.min(ax,bx) && x<Math.max(ax,bx)) {
-          d = 'M'+start+'L'+[x,y]+'V'+(cy-5)+'M'+[x,cy+5]+'V'+bottom+'L'+end;
-        }
-      }
-    }
     path.setAttribute('class',[warm?'pa-warm':'',defined?'pa-done':'',active?'pa-route':
       plan?.replaced.includes(from)?'pa-broken':''].join(' '));
-    path.setAttribute('d',d);
+    path.setAttribute('d','M'+points.join('L'));
     path.dataset.edge = from+'-'+to;
     return path;
   }));

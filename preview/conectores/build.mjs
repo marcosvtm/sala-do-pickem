@@ -31,4 +31,4 @@ const html = read('shell.html').replace('/*BASE*/',()=>styles)
     'const teamMark = file => ('+JSON.stringify(marks)+')[file];',
     js('playoffs'),js('playoff-drag'),axis,read('scenarios.js')
   ].join('\n'));
-writeFileSync(new URL('index.html',import.meta.url),html);
+writeFileSync(new URL('revisada.html',import.meta.url),html);

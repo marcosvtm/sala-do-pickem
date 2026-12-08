@@ -13,7 +13,8 @@ export function verify() {
     .filter(el=>el.getClientRects().length).map(local);
   const lines=[],points={};
   const all=[...board.querySelectorAll('.pa-links path')];
-  let defined=0,bridges=0;
+  const mobile=near(local(board.querySelector('.pa-q1')).l,local(board.querySelector('.pa-s1')).l);
+  let defined=0;
   assert(all.length===8 && new Set(all.map(p=>p.dataset.edge)).size===8,'arestas');
   assert(document.documentElement.scrollWidth<=innerWidth,'rolagem');
   for(const path of all) {
@@ -26,31 +27,37 @@ export function verify() {
     const bronze=to==='bronze',style=getComputedStyle(path);
     assert((style.strokeDasharray!=='none')===bronze && style.stroke!=='none',edge+' traço');
     const start=path.getPointAtLength(0),end=path.getPointAtLength(path.getTotalLength());
-    assert((near(a.l,start.x)||near(a.r,start.x)) && (near(b.l,end.x)||near(b.r,end.x)),edge+' borda');
+    const lower=mobile&&(from==='q2'||from==='q4');
+    if(bronze||lower||mobile&&from.startsWith('s'))assert(near(start.y,a.b),edge+' saída inferior');
+    else assert(near(a.l,start.x)||near(a.r,start.x),edge+' saída lateral');
+    assert(lower?near(b.t,end.y):near(b.l,end.x)||near(b.r,end.x),edge+' chegada');
+    if(bronze)assert(path.getAttribute('d').split('L').length===3,edge+' bronze em L');
     assert(Boolean(chosen)===path.classList.contains('pa-done'),edge+' estado');
     assert(style.stroke===(bronze?(chosen?'rgb(225, 173, 131)':'rgb(136, 110, 89)'):
       (chosen?'rgb(159, 185, 107)':'rgb(98, 112, 120)')),edge+' cor '+style.stroke);
     if(chosen){
       defined++;
-      assert(near(start.y,local(chosen).y)&&near(end.y,local(target).y),edge+' centro da equipe');
+      if(!mobile&&!bronze){
+        const delta=Math.abs(local(chosen).y-local(target).y);
+        assert(Math.abs(start.y-local(chosen).y)<=9.1&&Math.abs(end.y-local(target).y)<=9.1,edge+' linha da equipe');
+        if(delta<=18)assert(path.getAttribute('d').split('L').length===2&&near(start.y,end.y),edge+' microdegrau');
+      }
       if(!bronze || rows.some(r=>r.ariaPressed==='true'))
         assert(chosen.ariaPressed===(bronze?'false':'true'),edge+' equipe');
-    } else {
+    } else if(!mobile&&!bronze) {
       const center=rs=>(local(rs[0]).y+local(rs[1]).y)/2;
-      assert(Math.abs(start.y-center(rows))<=4.1 && Math.abs(end.y-center(targets))<=4.1,edge+' centro neutro');
+      assert(Math.abs(start.y-center(rows))<=9.1 && Math.abs(end.y-center(targets))<=9.1,edge+' centro neutro');
     }
     let prev;
     points[edge]=[];
     for(const [,op,x,y] of path.getAttribute('d').matchAll(/([MLV])([\d.]+)(?:,([\d.]+))?/g)){
       const pos=op==='V'?[prev[0],+x]:[+x,+y];
       points[edge].push(pos);
-      if(op==='M' && prev) {
-        assert(bronze && near(pos[1]-prev[1],10),'passagem inferior');
-        bridges++;
-      }
+      assert(op!=='M'||!prev,'interrupção');
       if(op!=='M'){
         const [l,r]=[pos[0],prev[0]].sort((a,b)=>a-b),[t,b]=[pos[1],prev[1]].sort((a,b)=>a-b);
         assert(near(l,r)||near(t,b),'ortogonal');
+        if(!mobile&&!bronze&&near(l,r))assert(b-t>18,'degrau');
         assert(l>=1 && r<=bounds.width-1 && t>=1 && b<=bounds.height-1,'corte');
         for(const o of obstacles)assert(!(l<o.r-.1 && r>o.l+.1 && t<o.b-.1 && b>o.t+.1),edge+' cartão/texto');
         for(const v of lines)if(v.edge!==edge)
@@ -61,6 +68,6 @@ export function verify() {
     }
   }
   if(!defined)for(const [a,b] of [['q1-s1','q3-s2'],['q2-s1','q4-s2'],['s1-final','s2-final'],['s1-bronze','s2-bronze']])
-    points[a].forEach(([x,y],i)=>assert(near(x+points[b][i][0],bounds.width)&&near(y,points[b][i][1]),'simetria '+a));
-  return {defined,bridges};
+    points[a].forEach(([x,y],i)=>assert(near(x+points[b][i][0],bounds.width)&&(a.endsWith('bronze')||mobile&&a.endsWith('final')||near(y,points[b][i][1])),'simetria '+a));
+  return {defined,mobile,points};
 }
