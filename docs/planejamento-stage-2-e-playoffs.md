@@ -1,6 +1,6 @@
 # Pick’em dos Broxinhas · Planejamento até a final
 
-**ORG-FECHAMENTO-20261208-r9 · atualizado em 08/12/2026, Cuiabá (UTC−4).** Delta pós-r8 recebido em [devolucao-r8-20261208.md](devolucao-r8-20261208.md), com aceites e entrega v65; preservadas as fontes anteriores: [relatório](fechamento-abcd-20261207.md), [diagnóstico](diagnostico-fechamento-20261207.md), [arquivo/ensaio](arquivo-major-20261207.md) e [histórico](historico-do-projeto.md). [Fila e índice completo](pedidos-e-prioridades.md) · [Propostas](propostas-de-melhoria.md).
+**ORG-GOV-20261208-r10 · atualizado em 08/12/2026, Cuiabá (UTC−4).** Delta pós-r8 recebido em [devolucao-r8-20261208.md](devolucao-r8-20261208.md), com aceites e entrega v65; preservadas as fontes anteriores: [relatório](fechamento-abcd-20261207.md), [diagnóstico](diagnostico-fechamento-20261207.md), [arquivo/ensaio](arquivo-major-20261207.md) e [histórico](historico-do-projeto.md). [Fila e índice completo](pedidos-e-prioridades.md) · [Propostas](propostas-de-melhoria.md).
 
 Somente saldo ativo abaixo. v65 verificada e GitHub main/feature em 04d2f32 registrados na fila; r8 preservada em 6e80a3e; isso não equivale ao fechamento do prazo nem à conclusão do Major. D1–D5, Inicial, Eixo Central e tabela aprovada permanecem. Os lotes mantêm os IDs; **E não será executado e migração física não está autorizada**.
 
@@ -24,6 +24,16 @@ Somente saldo ativo abaixo. v65 verificada e GitHub main/feature em 04d2f32 regi
 **Saldo de Dev após oito séries oficiais:** resolver divergências, reconciliar classificação/desafios/empates, conferir hash e cadeia de revisões, validar restauração e links desktop/mobile, registrar aceite definitivo dos dados, gerar candidata isolada e testar antes de publicar. A aprovação visual já existe; não pedir novamente o mesmo conceito. Pódio geral e quatro pódios de fase, classificação completa, campeão esportivo separado e cartões originais integram o escopo aprovado. O PNG local tem 1080 px e altura adaptável; não há envio automático nem teste pelo WhatsApp.
 
 007-A foi aprovado e 007-B publicado/verificado na v65; PL-08 lista A aprovada/entregue; 013 permanece encerrado. Esses itens saem do saldo ativo. Alternativa B e personalizações futuras ficam somente nas [propostas](propostas-de-melhoria.md), sem compromisso ou coleta de fotos.
+
+## 014 · Governança transversal — P2
+
+**Aplicação imediata aprovada por Marcos em 08/12.** Dev deve preservar por padrão funções, interações, estados e padrões visuais entre fases/edições/formatos, reaproveitando componentes quando adequado e verificando paridade quando houver implementação específica. Mudança esportiva/estatística/técnica não autoriza perda funcional não relacionada. Durante o Major, familiaridade e continuidade prevalecem sobre simplificação abstrata, salvo necessidade técnica, melhoria com evidência ou decisão expressa. [Princípios completos, hierarquia e origem](pedidos-e-prioridades.md#pedido-014--governança-continuidade-funcional-e-consistência-entre-fases).
+
+**Saldo documental:** Strategic Reconciliation coordena com Dev e Organizar pedidos a consolidação nos documentos permanentes, preferencialmente após conclusão de CS2 Major — UX & Usability Audit, numa única atualização com os aprendizados. Aplicação prática não aguarda essa consolidação. Registrar critérios proporcionais de paridade, exceções e referências; não reabrir integralmente D1–D5. Encaminhamento preparado, sem recebimento presumido.
+
+**Independência:** não alterar escopo da auditoria nem enviar estes achados/hipóteses ao auditor antes de concluir sua primeira utilização independente. A consolidação preferencialmente aguarda o relatório final, não apenas o fim dessa etapa.
+
+**Evidência motivadora:** regressão Modelos dos playoffs relatada por Marcos. Divergência de catálogo/interação conferida no código; correção local 226c101 em andamento sob Dev. Nenhuma publicação/QA presumidos. Influência de documentos estratégicos, simplificação excessiva ou critérios insuficientes são hipóteses processuais. Não duplicar a implementação nem encerrar 014 com a correção pontual. P2 não desloca proteção/prazos P1; demais compromissos da r9 preservados.
 
 ## Eventos futuros — operação e encerramento
 

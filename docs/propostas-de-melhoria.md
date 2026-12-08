@@ -1,8 +1,16 @@
 # Sugestões para o Pick’em dos Broxinhas
 
-**ORG-FECHAMENTO-20261208-r9 · atualizado em 08/12/2026, Cuiabá (UTC−4).** Delta pós-r8 recebido com aceites expressos de Marcos; r8 preservada em 6e80a3e. Origem das sugestões do assessor em 27/11 e textos propositivos originais preservados abaixo. [Fila oficial](pedidos-e-prioridades.md) · [Plano com saldo](planejamento-stage-2-e-playoffs.md) · [Histórico](historico-do-projeto.md).
+**ORG-GOV-20261208-r10 · atualizado em 08/12/2026, Cuiabá (UTC−4).** Delta pós-r8 recebido com aceites expressos de Marcos; r8 preservada em 6e80a3e. Origem das sugestões do assessor em 27/11 e textos propositivos originais preservados abaixo. [Fila oficial](pedidos-e-prioridades.md) · [Plano com saldo](planejamento-stage-2-e-playoffs.md) · [Histórico](historico-do-projeto.md).
 
 Fontes da atualização: [relatório A–D](fechamento-abcd-20261207.md), [diagnóstico](diagnostico-fechamento-20261207.md), [ensaio do arquivo](arquivo-major-20261207.md) e [galeria](../preview/fechamento/README.md). Fontes posteriores: [devolução pós-r8](devolucao-r8-20261208.md) e [encerramento](../encerramento/README.md), E12 na fila. v65 publicada/verificada em 08/12; GitHub main/feature em 04d2f32. Aceites de 007, lista A, celebração, Hall e base PNG são expressos; publicação v65 e implementação isolada do encerramento têm estados distintos.
+
+## Princípios aprovados — 014, aplicação imediata
+
+**Origem: decisão expressa de Marcos em 08/12; P2 transversal, associado a D3/D4/D5 e vinculado a 008/012/PL-11.** É requisito aprovado, não ideia em avaliação. Preservar funções/interações/estados/padrões visuais entre fases e verificar paridade proporcional quando a implementação divergir. Reutilizar componentes/contratos quando adequado. Diferença esportiva, estatística ou técnica não autoriza remover funções/jornadas sem relação com ela.
+
+Hierarquia padrão, flexível: integridade/correção → decisões explícitas do proprietário → continuidade/familiaridade/consistência → usabilidade com evidência → diretrizes abstratas de design/simplificação/intuitividade → preferências estéticas/liberdade criativa. Exceções exigem necessidade técnica, evidência concreta de melhoria ou decisão expressa. Durante o Major, reduzir reaprendizagem; entre Majors/design aberto há maior liberdade, sem limitar inovação isolada.
+
+Consolidação permanente por Strategic Reconciliation com Dev e Organizar pedidos, preferencialmente após auditoria concluída. Não alterar seu escopo nem comunicar achados ao auditor antes de sua primeira utilização independente. A regressão de Modelos motivou o pedido; código confirma implementação/interação divergentes, mas influência das diretrizes estratégicas é hipótese, não causalidade estabelecida. [Registro completo e aceite 014](pedidos-e-prioridades.md#pedido-014--governança-continuidade-funcional-e-consistência-entre-fases). Ideias futuras e aceites anteriores permanecem; nenhuma implementação concorrente ou execução do lote E.
 
 ## Natureza e estado após a devolução
 
