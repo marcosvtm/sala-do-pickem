@@ -1,6 +1,6 @@
 # Pedidos e prioridades — Pick'em dos Broxinhas
 
-**Revisão documental ORG-FECHAMENTO-20261208-r9**, em 08/12/2026, horários de Cuiabá (UTC−4). Delta pós-r8 autorizado por Marcos, conforme E12. v65 publicada 03h26min58s, quatro páginas verificadas até 03h27min52s. Main e feature/playoffs-d1, com referências origin, conferidos localmente em 04d2f32; r8 preservada em 6e80a3e. Preservados 35 IDs, origens, r6–r8 e decisões. Somente fila/plano/propostas editados, sem código, histórico técnico, publicação, push, lote E ou migração.
+**Revisão documental ORG-GOV-20261208-r10**, em 08/12/2026, horários de Cuiabá (UTC−4). Requisito transversal 014 aprovado por Marcos em 08/12, com aplicação imediata e consolidação permanente preferencialmente após auditoria. Entregas pós-r8 preservadas conforme E12. v65 publicada 03h26min58s, quatro páginas verificadas até 03h27min52s. Main e feature/playoffs-d1, com referências origin, conferidos localmente em 04d2f32; r8 preservada em 6e80a3e. Preservados os 35 IDs anteriores, origens, r6–r9 e decisões; criado somente 014, total de 36 IDs. Somente fila/plano/propostas editados, sem código, histórico técnico, publicação, push, lote E ou migração.
 
 ## Finalidade e fontes
 
@@ -43,7 +43,7 @@ Registrar o grau de entrega de cada item como **Solicitado**, **Planejado**, **E
 
 Concluir com data, versão ou commit e evidência proporcional ao pedido. O histórico guarda o relato detalhado; esta fila conserva uma linha de referência. Uma regressão deve ser um novo pedido relacionado ao anterior, preservando o registro da entrega original.
 
-Os pedidos **006–013** foram registrados em 01/12; o próximo identificador livre é **014**. IDs existentes são preservados. PL- são compromissos de planejamento; SUG- são propostas. O 013 corrige a apresentação publicada na v60 e se articula ao 007, sem duplicar a implementação das miniaturas.
+Os pedidos **006–013** foram registrados em 01/12; **014** foi registrado em 08/12 para governança transversal. O próximo identificador livre é **015**. IDs existentes são preservados. PL- são compromissos de planejamento; SUG- são propostas. O 013 corrige a apresentação publicada na v60 e se articula ao 007, sem duplicar a implementação das miniaturas.
 
 Para cada pedido novo: registrar data, objetivo observável, origem, prioridade e motivo, estado, etapa, dependências, responsável pela execução e critério de aceite. Anotar qual entrega seria deslocada se entrar à frente. Propostas não se tornam compromissos de implementação apenas por aparecerem nesta fila.
 
@@ -89,6 +89,7 @@ A proposta antiga de 37 pontos permanece como evidência histórica no [acervo a
 | 011 · requests.md / D4, Hall de interesse de Marcos; investigação | **Recorte por edição aprovado e implementado/testado isoladamente**, E12; estrutura evolutiva do Hall | Dev; Ciência para comparações futuras | Ativação após apuração/validação definitiva; comparação transversal continua exploratória | Pódio geral e quatro pódios por fase, classificação completa, campeão esportivo separado e histórico. Não equiparar dificuldades por percentual. |
 | 012 · requests.md / D4; investigação de engenharia | Parcial: **custo da expansão tratado e verificado v65**, E12; diagnóstico E10 preservado | Dev; SR coordena eventual migração | Medição física/rede real, oito campos técnicos e recuperação independente continuam abertos | Até quatro cartões por consulta, reuso por ID/revisão e estado esportivo corrente; cálculo histórico sob demanda, chance atual preservada. Sem generalização autorizada. |
 | 013 · Marcos em 01/12 + aceite expresso da tabela em 07/12; requisito | **Correções próprias concluídas/publicadas/verificadas v64**, E9; tabela v63 preservada | Dev | Expansão compacta permanece exclusivamente em 007, sem duplicar tarefa | Jargão retirado; Saiba mais e histórico em nova guia, aviso acessível, estado/foco preservados. Aceite não inclui miniaturas/seletor. |
+| 014 · Marcos em 08/12; princípios aprovados D3/D4/D5 | **P2 transversal: aplicação imediata vigente; consolidação documental pendente** | Organizar pedidos: fila; Dev: aplicação/aceites; Strategic Reconciliation: coordenação permanente | Preferencialmente após conclusão de CS2 Major — UX & Usability Audit; proteger primeira utilização independente | Continuidade e hierarquia registradas, paridade proporcional e exceções justificadas; consolidar documentos sem reabrir D1–D5 ou duplicar correção de Modelos. |
 
 Evidência comum de 001–005: v57/8eb3e1ca85afa47791e06803b001c09ef870fbfb, 74 testes e preservação dos cartões/modelos/Geral (E0). [Estudo S2](https://singapore-major-pickem-2026-br.marcosvtm.chatgpt.site/stage-2).
 
@@ -131,6 +132,40 @@ O ensaio `node scripts/verify-card-saving.mjs` utiliza uma base isolada. Em 1280
 **Correções próprias concluídas, publicadas e verificadas na v64 (E9).** Origem e aceites de Marcos em 01/12 e 07/12 preservados. A v63 entregou Pontos centralizado/destacado, Desafios secundário e travessão explicativo; a v64 retirou “Reapuração D1” e incluiu “Saiba mais” junto de “Atualizar”, regulamento e histórico em nova guia com aviso acessível. Ensaios preservaram fase, expansão, posição, foco e armazenamento local em 16 larguras; leitura pública com mouse, teclado e toque emulado.
 
 Não reabrir a tabela aprovada. **A expansão vinculada ao 007 foi entregue na v65 (E12).** Esse vínculo preserva a origem sem duplicar a tarefa no 013, que permanece encerrado. A v64 não havia publicado miniaturas/seletor; a v65 entregou ambos. Hall e celebração continuam isolados.
+
+## Pedido 014 · Governança: continuidade funcional e consistência entre fases
+
+**P2 transversal · requisito aprovado por Marcos em 08/12/2026, nesta conversa · associado a D3, D4 e D5.** Aplicação prática **vigente desde já**. A incorporação definitiva aos documentos permanentes de governança, engenharia e design é uma entrega documental distinta, preferencialmente após a conclusão de **CS2 Major — UX & Usability Audit**.
+
+**Por que um novo ID:** 008 investiga compreensão, 012 engenharia/portabilidade e PL-11 verifica navegação/acessibilidade. Nenhum contém o mandato transversal de hierarquia, continuidade e consolidação pós-auditoria. 014 articula esses itens, sem duplicar suas correções ou criar nova frente de implementação. Próximo ID livre: 015.
+
+### Princípios aprovados e aplicação imediata
+
+- Em nova fase, edição ou formato, preservar por padrão funcionalidades, interações, estados de interface e padrões visuais existentes. Mudanças exigidas pelo esporte, método estatístico ou requisito técnico não autorizam remover funcionalidades ou alterar jornadas sem relação com essa necessidade.
+- Reaproveitar componentes e contratos comportamentais quando tecnicamente adequado. Implementação específica exige verificar paridade funcional e comportamental com a anterior; equivalência não significa impor a mesma matemática ou formato esportivo.
+- Durante o Major, continuidade, familiaridade e consistência prevalecem por padrão sobre interpretações abstratas de intuitividade, simplicidade ou inovação. Exceções precisam de necessidade técnica, evidência concreta de melhoria ou decisão expressa do proprietário, com justificativa e alcance identificados.
+- Hierarquia orientadora, **não absolutamente inflexível**: **1)** integridade dos dados e correção funcional; **2)** decisões/requisitos explícitos do proprietário; **3)** continuidade, familiaridade e consistência; **4)** melhorias de usabilidade com evidência; **5)** diretrizes abstratas de design/simplificação/intuitividade; **6)** preferência estética/liberdade criativa do desenvolvedor.
+- Além dos aceites matemáticos, operacionais, técnicos e visuais, verificar proporcionalmente funções e comportamentos previamente disponíveis em componentes equivalentes. Comparar ações, seleção, estados, navegação/retorno e persistência pertinentes ao escopo, com evidência de paridade ou exceção justificada; não exigir bateria indiscriminada.
+- Durante o Major, reduzir reaprendizagem. Entre Majors e em tarefas explicitamente abertas de design há maior liberdade para reformular jornadas. A orientação não limita ambição técnica ou inovação em isolamento.
+
+### Evidência motivadora e limites causais
+
+**Ocorrência relatada pelo proprietário:** regressão de Modelos nos playoffs, com perda de continuidade em uma página de funções equivalentes. Não converter o relato em diagnóstico sobre decisões internas do desenvolvedor.
+
+**Mecanismo técnico conferido em leitura local:** na versão anterior à correção 226c101, showModels em dist/js/playoff-sections.js criava seu próprio catálogo com links diretos à Inicial, em vez de preservar o componente e a seleção em página usados no fluxo anterior; a implementação não incluía o conjunto de guias/comparação que o commit restaura. O delta local **226c1017f55c1e79f44d2eaa2b47c5e18ee64407**, no checkout de Desenvolvimento, reutiliza renderModelTiles/openModelGuide de pages.js e restaura catálogo, guias, escolha sem redirecionamento e comparação. Isso confirma a divergência técnica de implementação, não a motivação processual.
+
+**Estado da correção observado nesta organização:** commit local de Desenvolvimento e alterações de testes/QA em andamento. Não foram repetidos testes nem confirmadas publicação ou validação de produção desta correção. Registrar sua devolução quando recebida; não duplicar implementação ou declarar que a v65 já a contém.
+
+**Hipóteses processuais, não conclusões:** possível interpretação excessiva de simplificação/intuitividade, influência da revisão documental estratégica ou insuficiência dos critérios de paridade. Nem o relato nem o diff demonstram que D3–D5 ou as auditorias causaram a regressão. A confirmação exige evidência própria do processo; não inferir intenção.
+
+### Responsabilidade, dependência e aceite documental
+
+- **Desenvolvimento do website:** aplicar os princípios imediatamente nas mudanças e nos aceites do próprio escopo; manter a correção de Modelos na frente já existente, com evidência de paridade e exceções. O 014 não autoriza redesign adicional.
+- **Organizar pedidos do site:** custodiar requisito, origem, prioridade, estado e vínculos; manter demais compromissos. P2 não desloca integridade/P1 nem o prazo dos playoffs.
+- **Strategic Reconciliation:** coordenar proposta de consolidação permanente com Desenvolvimento para engenharia/design e Organizar pedidos para a fila, respeitando a custódia de cada documento. Encaminhamento preparado, sem envio ou recebimento presumidos.
+- **Dependência preferencial:** conclusão da auditoria independente para reunir aprendizados numa única atualização documental, com princípios aprovados já em vigor enquanto isso. Não reabrir integralmente D1–D5 nem converter este item em lote E/migração.
+- **Proteção da independência:** não alterar o escopo da auditoria nem comunicar ao auditor estes achados, hipóteses ou instruções direcionadas antes de concluir sua primeira utilização independente. Este registro é para os responsáveis internos; não deve ser anexado ao material dessa etapa. Nenhum contato com o auditor por esta organização.
+- **Aceite de 014:** após receber a auditoria concluída, confrontar seus achados com estes princípios sem alterar retroativamente sua etapa independente; consolidar diretrizes permanentes nos documentos pertinentes, preservando decisões/origens, limites e custódias; incluir critérios proporcionais de paridade e exceções, registrar referências/revisão e informar o saldo. Correção pontual de Modelos, isoladamente, não encerra esta entrega de governança.
 
 ## Índice dos compromissos PL-01–13
 
@@ -202,7 +237,7 @@ Origem: sugestões do assessor registradas em 27/11, preservadas em [propostas-d
 
 ## Sequência e responsabilidades
 
-Aplicar só o saldo no [planejamento](planejamento-stage-2-e-playoffs.md). E12 encerra aprovações e entregas sem reabrir D1–D5 ou reiniciar lotes.
+Aplicar só o saldo no [planejamento](planejamento-stage-2-e-playoffs.md). E12 encerra aprovações e entregas sem reabrir D1–D5 ou reiniciar lotes. **014/P2 transversal aplica-se agora a todos os lotes pertinentes; consolidação documental preferencialmente após auditoria, sem deslocar P1.**
 
 1. **A/P1 técnico:** PL-06/012 exportação integral de oito campos e recuperação independente; PL-12 pronto, uso real apenas em caso confirmado/autorizado.
 2. **B/P2:** 007-A aprovado/007-B entregue, PL-08 lista A entregue, 013 encerrado. PL-11 mantém leitor de tela e aparelho reais. Nenhuma escolha visual atual pendente nesses itens.
@@ -238,7 +273,7 @@ Ideias preservadas, sem execução do lote E, migração física ou comparação
 - **01/12, registro anterior.** O incidente 006 e a proposta visual 007 foram registrados. Website Revision confirmou o defeito de interface, produziu as prévias do 007 e apurou as fases encerradas. O histórico descreve a correção, o ensaio de recuperação e o resultado do lote operacional. Naquele momento o próximo ID livre era 008.
 - **01/12, ORG-D1D5-20261201-r1.** Executado `requests.md` sobre o aceite v59, preservando as três alterações locais da transição. Confirmada custódia exclusiva de fila/plano/propostas e preparação isolada dos devs. D1 incorporada; PL-07-COM centraliza divulgação ainda sem comprovante; PL-07–10 registram início informado, não entrega. 007 preserva aprovação por versão e acrescenta bronze. Criadas investigações 008–012 e passagens manuais; próximo ID 013. 001–006 e estados históricos PL/SUG preservados. Nenhuma implementação, publicação ou nova auditoria de produção executada por esta organização.
 
-**Nota ao sucessor:** r9 prevalece no estado atual; r1–r8 abaixo são cortes históricos. v65 entregue para 007 e lista A; encerramento aprovado/implementado isoladamente, aguardando resultados e validações, sem aprovações visuais a repetir. Pendências técnicas e de calendário da r8 preservadas. Oito campos/portabilidade e lock 10/12 04h continuam abertos. Lote E/migração não autorizados. Próximo ID 014.
+**Nota ao sucessor:** r10 acrescenta somente 014/P2 transversal aos estados da r9. Princípios aprovados vigentes já; consolidação documental preferencialmente após auditoria. Não comunicar achados ao auditor antes de sua primeira utilização independente. Correção de Modelos em frente existente de Dev, commit local 226c101, sem publicação inferida. Restantes entregas/pendências preservadas; próximo ID 015; lote E/migração não autorizados.
 
 - **01/12, ORG-D1D5-20261201-r3.** Recebido aceite técnico final da rodada: main documental `628a29b`, v60 pública `dbc4229` e candidata isolada `2d8a9b8`. Relatório de 100/100 testes, 65.536 combinações, navegador/API/banco isolados e rollback/restauração 5/5 conferido no commit. Histórico confirma preservação integral dos 23 cartões e três modelos na leitura pós-v60. Aviso preparado vinculado a PL-07-COM; 007 aguarda aceite do HTML com nove imagens. Mantidos IDs e pendências reais; próximo livre 013. Nenhuma implantação, envio ao grupo ou teste repetido por esta organização.
 
@@ -255,3 +290,5 @@ Ideias preservadas, sem execução do lote E, migração física ou comparação
 - **08/12, ORG-FECHAMENTO-20261208-r8.** Recebida devolução A–D da r7, fontes E8–E11 e commits locais conferidos. v64/6e9213c publicada 07/12 21h19min47s e verificada 21h20, GitHub sincronizado adaf17f. Correções próprias 013 concluídas; PL-11 automação/produção aceitas, escuta/aparelho real pendentes. 007-A e galeria D entregues em isolamento; aprovações/integrações pendentes. PL-12 procedimento/ensaio e PL-13 preparação sintética concluídos; diagnósticos 008/009/012/SUG-01–05 classificados com seus limites. PL-06 atualiza seis para oito campos técnicos sem exportação integral. Plano separa técnica, decisão humana e eventos futuros. Origem/IDs/histórico preservados; nenhuma mudança no histórico técnico, código, worktree, publicação, commit/push ou envio por esta organização. Lote E e migração física não autorizados.
 
 - **08/12, ORG-FECHAMENTO-20261208-r9.** Delta de devolucao-r8-20261208.md recebido e aplicado sobre r8 preservada em 6e80a3e, checkout 04d2f32. 007-A aprovado e 007-B entregue; lista A PL-08 aprovada/entregue; custo da expansão 012/SUG-02 tratado. v65/60a7242/Sites 7053a9d publicada 03h26min58s, quatro páginas até 03h27min52s e 123 testes; 28 registros/três modelos/resultados e revisão incremental preservados. SUG-07/08/base PNG SUG-09 aprovadas e implementadas/testadas em isolamento com SUG-06/011/PL-13; ativação só após oito séries, apuração e validações definitivas. 013 encerrado; pendências r8 mantidas. B/escudos/personalizações Hall/arte somente exploratórios, sem coleta de fotos. Somente três documentos editados; nenhum código/histórico técnico/publicação/push/lote E/migração alterado ou executado.
+
+- **08/12, ORG-GOV-20261208-r10.** Registrado 014 por decisão expressa de Marcos: continuidade funcional/comportamental/visual, hierarquia padrão de usabilidade, aceites proporcionais de paridade e liberdade maior entre Majors/design aberto. Aplicação imediata, consolidação permanente preferencialmente após auditoria independente. Vínculos 008/012/PL-11 sem duplicação; regressão Modelos motivadora com mecanismo técnico lido no delta 226c101 e hipóteses processuais não confirmadas. Custódias e primeira utilização independente preservadas; nenhum envio ao auditor, alteração de seu escopo, implementação concorrente, mudança nos documentos permanentes, código ou histórico técnico. 36 IDs no índice; próximo 015.
