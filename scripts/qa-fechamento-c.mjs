@@ -32,10 +32,10 @@ const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.json':'application/json','.ico':'image/x-icon'};
 const baseFiles = new Map();
 const git=(...args)=>execFileSync('git',args,{cwd:resolve(root,'..'),maxBuffer:8192*1024});
-for(const path of git('diff','--name-only','--diff-filter=M','86d9626','--','dist/').toString().trim().split('\n').filter(Boolean)){
-  baseFiles.set(path.slice(5),git('show','86d9626:'+path));
+for(const path of git('diff','--name-only','--diff-filter=M','adaf17f','--','dist/').toString().trim().split('\n').filter(Boolean)){
+  baseFiles.set(path.slice(5),git('show','adaf17f:'+path));
 }
-console.log('v63 → working tree', [...baseFiles.keys()]);
+console.log('v64 → working tree', [...baseFiles.keys()]);
 let baseline=false;
 const assets=new Map(), host='127.0.0.1';
 let origin;
@@ -208,6 +208,9 @@ for(let n=1;n<=2;n++) {
   await visit('/ranking','rank','/api/ranking/geral');
   await visit('/ranking?fase=stage-1','chances','/api/cards?');
   await p.locator('.wall-summary').first().click();
+  if (!baseline) {
+    await p.locator('.wall-initial').first().click();
+  }
   await p.waitForFunction(()=>window.qa.calculated,undefined,{timeout:20000});
   out.expand=await p.evaluate(()=>[qa.expanded-qa.clicked,qa.calculated-qa.clicked,qa.ready-qa.job].map(n=>Math.round(n*10)/10));
   await visit('/?fase=playoffs','agenda','/api/results?stage=sg26-playoffs');
@@ -302,7 +305,7 @@ async function cacheProbe(){
   await reload();revision++;await reload();model='vrs';revision++;await reload();edition='QA2';await reload();
   result=0;await reload();result=1;await reload();model='hltv';await reload();
   console.log('wall worker dispatches',counts.join('/'));
-  assert.deepEqual(counts,[1,1,2,3,4,5,6,6]);
+  assert.deepEqual(counts,[1,1,2,3,4,5,6,7]);
   await p.close();
 }
 async function diagnostics(){

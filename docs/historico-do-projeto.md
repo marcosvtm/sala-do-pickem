@@ -144,3 +144,9 @@ A hospedagem confirmou publicações bem-sucedidas v61, v62 e v63. Os objetos Gi
 Publicado às 21h19 de Cuiabá e conferido em produção às 21h20. O 013 simplifica o Geral e abre regulamento e histórico em nova guia. PL-11 restaura o foco ao voltar ao cartão, informa confronto e formato na árvore de acessibilidade e mantém o contraste da Liquid na agenda. Os registros e resultados comparados permaneceram intactos. Configuração 2 e prazo de 10/12 às 04h preservados.
 
 A regressão passou em 118 testes. Restauração local de 28 registros e três modelos conferida, incluindo nova escrita e conflito em cópia. Oito campos técnicos seguem sem exportação integral. A validação em outro perfil e o uso com leitor de voz real continuam pendentes. A galeria e os ensaios de apuração ficaram isolados. Nenhum fechamento real ou vencedor foi antecipado. [Entrega, reprodução, referências públicas e limites](fechamento-abcd-20261207.md) · [Galeria](../preview/fechamento/README.md).
+
+## 08/12/2026 · v65 e aceites posteriores à r8
+
+Às 03h26min58s de Cuiabá, publicação da lista A (PL-08), miniaturas por fase (007-A/B) e otimização da expansão (012). Implementação 60a7242, fonte Sites 7053a9d. Leitura pública até 03h27min52s em três larguras e quatro páginas, uma consulta reutilizada para o participante, nenhum cálculo na expansão. 123 testes aprovados. Os 28 registros, três modelos e resultados conferidos após publicação incluem a revisão recebida entre as duas cópias. Prazo mantido em 10/12 às 04h. Oito campos técnicos e restauração independente seguem pendentes.
+
+A celebração, o Hall com pódio geral e por fase e o PNG foram implementados isoladamente com base no PL-13 e validados em cenários fictícios. Ativação somente após apuração definitiva. 013 continua encerrado. [Aceites, testes, limites e devolução ao organizador](devolucao-r8-20261208.md) · [Encerramento](../encerramento/README.md).
