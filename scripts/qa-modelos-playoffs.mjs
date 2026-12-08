@@ -100,6 +100,20 @@ async function verify(width) {
     await tap(other.locator('summary'));await active(k);
     assert.equal(await p.evaluate(()=>localStorage.getItem('sg26-playoffs')),stored);
     if(k==='custom') {
+      const weights=()=>el('.po-editor .mix-row input[type=number]').evaluateAll(fields=>fields.map(f=>Number(f.value)));
+      const shares=()=>el('.po-editor .mix-share').allTextContents();
+      assert.deepEqual(await weights(),Array(5).fill(20));
+      assert.deepEqual(await shares(),Array(5).fill('20%'));
+      // A chosen zero looks like the old default. Keep it until explicit reset.
+      await el('#po-weight-study').fill('0');
+      await p.reload({waitUntil:'domcontentloaded'});
+      await el('#po-weight-study').waitFor();
+      assert.deepEqual(await weights(),[20,20,20,20,0]);
+      assert.deepEqual(await shares(),['25%','25%','25%','25%','0%']);
+      await tap(el('.po-editor .panel-title button'));
+      assert.deepEqual(await weights(),Array(5).fill(20));
+      assert.deepEqual(await shares(),Array(5).fill('20%'));
+      assert.deepEqual(await picks(),before);
       await el('#po-weight-study').fill('53');
       await el('.po-editor summary').first().click();
       const markers=await el('.po-editor summary').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n,'::after').content));
@@ -111,7 +125,7 @@ async function verify(width) {
       await tap(el('.po-editor .po-actions .primary'));
       assert.equal(p.url(),address);
     }
-    if(!live && (k==='study'||k==='custom')){
+    if(!live && !process.argv.includes('--no-captures') && (k==='study'||k==='custom')){
       await p.evaluate(()=>window.scrollTo(0,0));
       await p.screenshot({path:dir+'/'+k+'-'+width+'.png',fullPage:true});
     }

@@ -156,6 +156,7 @@ test('custom receipt includes exact sliders, ignores client matrices and never a
   const {install,save,payload,read}=rehearsal(t);
   await install();
   const e=await read('playoffs/edition'),c=newMix(e.models);
+  assert.deepEqual(c.weights,{neutral:20,vrs:20,hltv:20,elo:20,study:0});
   c.weights.study=10;
   assert.equal(customModel(e,e.models,c),null);
   c.weights.study=0;c.bonus[0]=8;
@@ -174,6 +175,15 @@ test('custom receipt includes exact sliders, ignores client matrices and never a
   assert.notEqual(sig,cardSignature(payload.nick,other));
   const study={...e.model,id:'study',version:'test.v1',name:'IA teste',source:'/test-study'};
   await install({PLAYOFF_MODEL_JSON:JSON.stringify(study)});
+  const active=await read('playoffs/edition');
+  const fallback=newMix(active.models);
+  assert.deepEqual(fallback.weights,{neutral:20,vrs:20,hltv:20,elo:20,study:20});
+  const balanced=customModel(active,active.models,fallback);
+  assert.equal(balanced.configuration.versions.study,study.version);
+  for (const bo of [3,5]) for(let i=0;i<8;i++) for(let j=0;j<8;j++){
+    const average=active.models.reduce((sum,model)=>sum+model.probabilities[bo][i][j],0)/5;
+    assert.ok(Math.abs(balanced.probabilities[bo][i][j]-average)<1e-12);
+  }
   assert.equal((await save()).status,200);
   assert.deepEqual((await read(path)).settings,saved.settings);
   assert.deepEqual(customModel(e,[...e.models,study],m.configuration),m);

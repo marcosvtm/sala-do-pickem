@@ -40,7 +40,7 @@ export function references(edition, bundle) {
   }).filter(m=>!playoffModelIssue(edition.quarters,m));
 }
 export function newMix(models) {
-  return {weights:Object.fromEntries(bases.map(k=>[k,k!=='study' && models.some(m=>m.id===k)?20:0])),
+  return {weights:Object.fromEntries(bases.map(k=>[k,models.some(m=>m.id===k)?20:0])),
     trust:Array(8).fill(100),bonus:Array(8).fill(0)};
 }
 const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
