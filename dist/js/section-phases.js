@@ -2,6 +2,53 @@ import { phasePath } from './major-phases.js';
 import { bindSectionNavigation } from './phase-picker.js';
 import { startSwissEdition } from './app.js';
 
+function agendaNavigation(hero, host) {
+  const nav = hero.querySelector('.phase-picker');
+  const row = document.createElement('div');
+  row.className = 'agenda-nav';
+  nav.before(row);
+  const action = (label, path) => {
+    const button = document.createElement('button');
+    const ns = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(ns, 'svg');
+    const shape = document.createElementNS(ns, 'path');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    shape.setAttribute('d', path);
+    shape.setAttribute('fill', 'none');
+    shape.setAttribute('stroke', 'currentColor');
+    shape.setAttribute('stroke-width', '1.8');
+    icon.append(shape);
+    button.type = 'button';
+    button.className = 'agenda-shortcut';
+    button.append(icon, label);
+    return button;
+  };
+  const jump = action('Horários e resultados', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 5v7l5 3');
+  const back = action('Voltar à chave', 'M2 4h6v5H2zM2 15h6v5H2zM8 6.5h4v11H8M12 12h4M16 9h6v6h-6z');
+  row.append(nav, jump);
+  let previousY;
+  jump.onclick = () => {
+    const agenda = host.querySelector('section.agenda, section.phase-agenda');
+    const title = agenda?.querySelector('h2');
+    if (!title) return;
+    previousY = window.scrollY;
+    agenda.prepend(back);
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    agenda.scrollIntoView({ behavior: 'instant', block: 'start' });
+  };
+  back.onclick = () => {
+    back.remove();
+    jump.focus({ preventScroll: true });
+    window.scrollTo({ top: previousY, behavior: 'instant' });
+  };
+  return pending => {
+    back.remove();
+    jump.disabled = pending;
+  };
+}
+
 export function bindSwissSection(initial, catalog) {
   const main = document.getElementById('majorMain');
   const heroes = {
@@ -30,6 +77,7 @@ export function bindSwissSection(initial, catalog) {
   const host = document.createElement('div');
   host.id = 'sectionContent';
   main.replaceChildren(loading, host);
+  const resetAgenda = agendaNavigation(heroes['/partidas'], host);
   const views = new Map();
   let current, mountedHero;
 
@@ -64,6 +112,7 @@ export function bindSwissSection(initial, catalog) {
       }
     }
     let view = views.get(phase);
+    resetAgenda(!view || view.pending);
     if (view) {
       view.path = path;
       showPanels(view.root);
@@ -102,6 +151,7 @@ export function bindSwissSection(initial, catalog) {
       view.pending = false;
       root.hidden = false;
       if (view.active()) {
+        resetAgenda(false);
         loading.hidden = true;
         if (view.path === '/modelos' && view.entry.searchParams.has('modelo')) get('importPanel')?.scrollIntoView({ block: 'start' });
       } else controls?.pause();

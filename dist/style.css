@@ -2583,3 +2583,35 @@ html:has(#homePanels) { scrollbar-gutter: stable; }
 .swiss-agenda .agenda-round select { margin-bottom: 0; }
 .phase-timeslot { display: flex; align-items: center; gap: 22px; padding: 8px 0; border-top: 1px solid var(--line); }
 .phase-timeslot span { color: var(--muted); }
+
+/* Partidas */
+.agenda-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.agenda-shortcut {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #91a47a94;
+  background: #0c1216ba;
+  border-radius: 7px;
+  color: #e1f1c6;
+  font-size: .875rem;
+  font-weight: 650;
+  padding: 7px 12px;
+  min-height: 38px;
+}
+.agenda-shortcut:is(:hover, :focus-visible) { border-color: var(--acid); color: var(--acid); }
+.agenda-shortcut svg { width: 17px; height: 17px; color: var(--acid); }
+#sectionContent .agenda-shortcut { margin: 8px 0; }
+#sectionContent :is(.agenda, .phase-agenda) h2[tabindex="-1"]:focus-visible {
+  outline: 3px solid var(--acid);
+  outline-offset: 3px;
+  border-radius: 4px;
+  width: fit-content;
+}
+.agenda-row img[src$="/spirit.svg"] { filter: brightness(0) invert(.94); }
+@media (max-width: 600px) {
+  .agenda-shortcut { min-height: 44px; }
+  .agenda-nav { gap: 7px; }
+  .agenda-nav .agenda-shortcut { width: 100%; }
+}
