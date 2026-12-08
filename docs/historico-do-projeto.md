@@ -166,3 +166,9 @@ Publicação às 04h11min50s de Cuiabá. Código 45c312b, fonte Sites a39dd4c, c
 Ativada às 04h28min37s de Cuiabá. Código 484800a e fonte Sites aaf5e0c, configuração 2. Por decisão permanente do proprietário, os cartões e seus derivados permanecem sigilosos até o fechamento efetivo de cada fase. A chave privada do recibo dá acesso ao titular. Avulsos publicados e fases anteriores continuam públicos. D1, prazos e banco preservados. A versão anterior expunha conteúdo sem credencial. A proteção começa nesta publicação e não recolhe cópias anteriores.
 
 125 testes aprovados. Recuperação em memória e virada automática com abas abertas ensaiadas. Leitura em produção até 04h29min37s, 1280/390 px, sem envio real de teste. Uma inscrição protegida nos playoffs e 26 cartões suíços públicos. PL-10 mantém a verificação real às 04h de 10/12 e PL-06 mantém os limites da exportação administrativa. [Evidências e devolução do 015](devolucao-015-v68-20261208.md).
+
+## 08/12/2026 · v69 · U1–U6 e sugestão D1.3
+
+Publicação às 04h49min54s de Cuiabá. Código 32668aa, fonte Sites b4d52f5 e configuração 2. Servidor da v68 preservado. Contraste da fase selecionada, transparência da confirmação, origem e ajustes da mistura, comparação e desfazer local. A expectativa de pontos escolhe NAVI sobre G2 somente após empate exato em chance conjunta e bronze. Nenhuma alteração nos cartões, critérios do ranking ou estudo congelado.
+
+128 testes aprovados e 458.752 pares de cartões e desfechos na conferência independente. Em produção, somente leituras, uma inscrição protegida e 26 cartões históricos públicos. Preservar a verificação real de 10/12 às 04h em PL-10 e a recuperação independente em PL-06. U7 continua apenas em prévia local. U8 preserva 007. Validação humana de 008 e 009 ainda pendente. [Evidências e encaminhamentos](devolucao-ux-v69-20261208.md).
