@@ -1,3 +1,4 @@
+import { originLabel, adjustments } from './config-review.js';
 import { phasePath, majorPhases } from './major-phases.js';
 import { MODELS, explanations, modelName, describeBase, studyFor, modelAvailable } from './models.js';
 import { personalSettings } from './state.js';
@@ -202,7 +203,7 @@ export function bindPages(stage, apply, view) {
       if (requested !== id) return;
       $('importName').textContent = modelName('custom', model.nick);
       $('importInfo').textContent =
-        model.description || 'Ajustes publicados por ' + model.nick + '.';
+        originLabel(model.id.startsWith('m-') ? 'model' : 'card',model.nick) + (model.description ? ' · ' + model.description : '');
       const info = document.createElement('p');
       info.textContent =
         describeBase(model) +
@@ -210,18 +211,8 @@ export function bindPages(stage, apply, view) {
         (model.formVersion === 2
           ? 'Forma recente com ajuste regional.'
           : 'Forma recente da edição anterior.');
-      const changes = teams.flatMap((t, i) =>
-        model.trust[i] === 100 && model.bonus[i] === 0
-          ? []
-          : [
-              t.name +
-                ' · confiança ' +
-                model.trust[i] +
-                '% · ajuste ' +
-                model.bonus[i] +
-                ' p.p.',
-            ]
-      );
+      const changes = adjustments(model,teams);
+      if (changes.length) info.textContent += ' ' + (changes.length === 1 ? '1 equipe ajustada.' : changes.length + ' equipes ajustadas.');
       $('importSettings').append(info);
       for (const line of changes) {
         const p = document.createElement('p');

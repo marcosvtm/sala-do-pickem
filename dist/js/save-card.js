@@ -1,3 +1,4 @@
+import { confirmReview } from './config-review.js';
 import { phasePath } from './major-phases.js';
 import { modelAvailable } from './models.js';
 import { shareButton } from './share.js';
@@ -140,6 +141,7 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
     const same = next.signature === cardSignature(name || '', draft);
     conflict = !wrote && !!baseRevision && next.revision !== baseRevision && !same;
     if (!conflict) baseRevision = next.revision;
+    if (record?.revision !== next.revision) options.onInvalidate?.();
     record = next;
     saved = next.nick;
     participantId ||= token;
@@ -264,6 +266,7 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
   };
   check.onclick = verify;
   $('anotherNick').onclick = () => {
+    options.onInvalidate?.();
     ++readGeneration;
     saved = null;
     record = null;
@@ -283,13 +286,17 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
     if (submit.disabled || dialog.open || !form.reportValidity()) return;
     const who = choice();
     if (!who?.nick) return;
-    confirmedChoice = { ...who, revision: record?.revision };
+    const draft = current();
+    confirmedChoice = { ...who, revision: record?.revision, signature: cardSignature(who.nick,draft) };
+    dialog.querySelector('.confirm-review')?.remove();
+    $('confirmNickHint').before(confirmReview(draft, stage.teams, form.querySelector('[data-reveal-note]')?.textContent));
     $('confirmNick').textContent = "Deseja realmente Salvar como '" + who.nick + "'?";
     $('confirmCardStudy').hidden = studyAvailable(current());
     confirm.textContent = 'Sim, salvar como ' + who.nick;
     if (options.consent) { options.consent.checked = false; confirm.disabled = true; }
     dialog.showModal();
-    $('correctNick').focus();
+    $('correctNick').focus({preventScroll:true});
+    dialog.scrollTop = 0;
   });
   dialog.addEventListener('close', () => {
     confirmedChoice = null;
@@ -309,6 +316,10 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
         !complete(current()) || !availableModel(current().model, current())) { refresh(); return; }
     const state = structuredClone(current());
     const submitted = cardSignature(nick, state);
+    if (submitted !== confirmedChoice.signature) {
+      feedback('O rascunho mudou. Confira as escolhas e confirme novamente.');
+      return;
+    }
     let secret;
     try {
       secret = revision ? editKey(stage, token) : prepareEditKey(stage, token);
@@ -318,6 +329,7 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
       refresh();
       return;
     }
+    options.onInvalidate?.();
     ++readGeneration;
     pending = true;
     problem = '';

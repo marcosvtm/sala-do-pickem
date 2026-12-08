@@ -151,7 +151,7 @@ function initOverall(active) {
           view.id = 'view-' + card.id;
           view.dataset.rankingCard = '';
           view.addEventListener('click', () => remember(view.id));
-          const description = p.format === 'bracket' && card.model === 'manual' ? 'Escolha manual' : modelName(card.model, card.nick, card.formVersion) || 'Playoffs';
+          const description = p.format === 'bracket' && card.model === 'manual' ? 'Sem avaliação' : modelName(card.model, card.nick, card.formVersion) || 'Playoffs';
           view.className = 'mini-link';
           view.replaceChildren(element('strong',state === 'Em revisão' ? '?' : state),element('span','Ver cartão'),element('i','›'));
           view.setAttribute('aria-label',view.getAttribute('aria-label') + ', ' + (state==='Em revisão' ? state : state+' pontos'));

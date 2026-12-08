@@ -1,6 +1,6 @@
 import { playoffModelIssue } from './playoffs.js';
 
-export const names = { manual:'Escolha manual', neutral:'Neutro 50/50', vrs:'Ranking Valve', hltv:'Ranking HLTV', elo:'Forma recente', study:'Modelo IA', custom:'Modelo personalizado' };
+export const names = { manual:'Sem avaliação', neutral:'Neutro 50/50', vrs:'Ranking Valve', hltv:'Ranking HLTV', elo:'Forma recente', study:'Modelo IA', custom:'Modelo personalizado' };
 export const bases = ['neutral','vrs','hltv','elo','study'];
 const fields = ['vrs','hltv','elo'];
 const logistic = x => 1/(1+Math.exp(-x));

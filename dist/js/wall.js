@@ -1,3 +1,4 @@
+import { mixReview, originLabel } from './config-review.js';
 import { lockedRow, ownEntries } from './card-privacy.js';
 import { modelName, makeMatrix, describeBase, modelAvailable, refreshEditionStudy } from './models.js';
 import { phasePath } from './major-phases.js';
@@ -273,6 +274,7 @@ export function loadStageBoard(phase, root, active) {
         estimate(c, data.live.locks, paintCurrent);
       }
       function buildModelDetails() {
+        modelInfo.append(node('p',originLabel('card',c.nick),'hint'));
         if (canEstimate) modelInfo.append(
           node(
             'p',
@@ -284,26 +286,14 @@ export function loadStageBoard(phase, root, active) {
         if (c.settings.description && c.settings.model === 'custom')
           modelInfo.append(node('p', c.settings.description));
         if (c.settings.model === 'custom') {
-          const tweaks = c.settings.trust
-            .map((t, i) =>
-              t !== 100 || c.settings.bonus[i] !== 0
-                ? stage.teams[i].name +
-                  ' (confiança ' +
-                  t +
-                  '%, ajuste ' +
-                  c.settings.bonus[i] +
-                  ' p.p.)'
-                : null
-            )
-            .filter(Boolean);
+          modelInfo.append(mixReview(c.settings,stage.teams,true));
           modelInfo.append(
             node(
               'p',
               describeBase(c.settings) +
                 (c.settings.formVersion === 2
                   ? '. Forma recente revisada.'
-                  : '. Forma recente da edição anterior.') +
-                (tweaks.length ? ' ' + tweaks.join(' · ') : ''),
+                  : '. Forma recente da edição anterior.'),
               'hint'
             )
           );

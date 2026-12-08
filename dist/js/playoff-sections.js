@@ -156,7 +156,7 @@ function showModels(root, edition) {
   }
   const info = el('section','','panel');
   info.append(el('h2','Como funciona a sugestão'),
-    el('p','A sugestão procura a maior chance de acertar, no mesmo torneio, pelo menos duas quartas, uma semifinal e o campeão. Entre escolhas empatadas, prioriza a chance de acertar o terceiro lugar. Esse palpite é opcional e vale um ponto no ranking.'));
+    el('p','A sugestão procura a maior chance de acertar, no mesmo torneio, pelo menos duas quartas, uma semifinal e o campeão. Entre escolhas empatadas, prioriza a chance de acertar o terceiro lugar. Se o empate persistir, prefere a maior média esperada de pontos. O bronze é opcional e vale um ponto no ranking.'));
 
   const duel = el('section','','panel');
   duel.append(el('h2','Compare duas equipes'));

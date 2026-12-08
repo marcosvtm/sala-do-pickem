@@ -76,3 +76,13 @@
   .po-compact .po-round h3 { font-size: .92rem }
   .po-compact .po-round h3 small { font-size: .69rem }
 }
+
+.po-options { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.suggest-chance { font-size: 1.42rem; font-weight: 700; }
+.suggest-chance strong { color: var(--acid); }
+.suggest-chance small { display: block; font-size: .83rem; font-weight: 500; color: var(--muted); }
+.suggest-pick { display: flex; align-items: center; gap: .45rem; border-top: 1px solid var(--line); padding-top: 6px; font-size: .86rem; }
+.suggest-pick small { margin-right: auto; color: var(--muted); }
+.suggest-pick span { display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.suggest-pick img { object-fit: contain; }
+.po-options details.mix-review > summary { display: list-item; }

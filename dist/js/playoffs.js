@@ -41,16 +41,16 @@ export function validPlayoffCard(pairs, picks) {
 }
 
 // Bit i chooses the right-hand team in position i. The first 7 bits define the entire title path.
-function world(pairs, bits, seriesChance) {
+function world(pairs, bits, seriesChance, unit = 1) {
   const picks = {};
-  let mass = 1, titleMass = 1;
+  let mass = unit === 1 ? 1 : 1n, titleMass = mass;
   for (const [i, key] of PLAYOFF_POSITIONS.entries()) {
     const [a, b] = contestants(pairs, picks, key);
     const right = (bits >> i) & 1;
     picks[key] = right ? b : a;
     if (seriesChance) {
       const p = seriesChance(a, b, key === 'final' ? 5 : 3);
-      mass *= right ? 1 - p : p;
+      mass *= right ? unit - p : p;
       if (key === 'final') titleMass = mass;
     }
   }
@@ -186,29 +186,69 @@ export function playoffModelIssue(pairs, model) {
   return null;
 }
 
+export const SUGGESTION_POLICY = 'D1.3';
+
+// Every finite input is a binary fraction. Use a common power-of-two denominator
+// for each series, so every complete outcome has exactly the same denominator.
+// No epsilon or display rounding can promote a loss on a higher priority.
+function integerLaw(probabilities) {
+  let shift = 0;
+  const parts = new Map();
+  for (const matrix of [probabilities[3], probabilities[5]]) {
+    for (const p of matrix.flat()) {
+      if (parts.has(p)) continue;
+      let n = p, k = 0;
+      while (!Number.isInteger(n)) { n *= 2; k++; }
+      shift = Math.max(shift,k);
+      parts.set(p,[BigInt(n),k]);
+    }
+  }
+  const unit = 1n << BigInt(shift);
+  const values = new Map();
+  for (const [p,[n,k]] of parts) values.set(p,n << BigInt(shift-k));
+  return { unit, values };
+}
+
+export function betterForecast(a,b) {
+  if (a.joint !== b.joint) return a.joint > b.joint;
+  if (a.bronze !== b.bronze) return a.bronze > b.bronze;
+  return a.points > b.points;
+}
+
 export function analyzePlayoffs(pairs, model, picks) {
   const reason = playoffModelIssue(pairs, model);
   if (reason) return { available: false, reason };
   const { teamIds, probabilities } = model;
   const index = new Map(teamIds.map((id, i) => [id, i]));
   const chance = (a, b, format) => probabilities[format][index.get(a)][index.get(b)];
+  const {unit,values} = integerLaw(probabilities);
+  const exactChance = (a,b,format) => values.get(chance(a,b,format));
+  const exact = Object.fromEntries(PLAYOFF_POSITIONS.map(key => [key, new Map()]));
   const marginals = Object.fromEntries(PLAYOFF_POSITIONS.map(key => [key, new Map()]));
   const paths = Array.from({ length: 128 }, (_, bits) => {
     const left = world(pairs, bits, chance), right = world(pairs, bits + 128, chance);
+    const exactLeft = world(pairs,bits,exactChance,unit);
+    const exactRight = world(pairs,bits+128,exactChance,unit);
+    for (const { picks: winners, mass } of [exactLeft,exactRight]) {
+      for (const key of PLAYOFF_POSITIONS) {
+        const id = winners[key];
+        exact[key].set(id,(exact[key].get(id) ?? 0n) + mass);
+      }
+    }
     for (const { picks: winners, mass } of [left, right]) {
       for (const key of PLAYOFF_POSITIONS) {
         const id = winners[key];
         marginals[key].set(id, (marginals[key].get(id) ?? 0) + mass);
       }
     }
-    return { titleCard: left.picks, mass: left.titleMass };
+    return { titleCard: left.picks, mass: left.titleMass, exactMass:exactLeft.mass + exactRight.mass };
   });
-  const success = predicted => {
-    let sum = 0;
-    for (const { titleCard, mass } of paths) {
+  const success = (predicted, exactOnly = false) => {
+    let sum = exactOnly ? 0n : 0;
+    for (const { titleCard, mass, exactMass } of paths) {
       if (titleCard.final === predicted.final &&
           (titleCard.s1 === predicted.s1 || titleCard.s2 === predicted.s2) &&
-          quarters.filter(key => titleCard[key] === predicted[key]).length >= 2) sum += mass;
+          quarters.filter(key => titleCard[key] === predicted[key]).length >= 2) sum += exactOnly ? exactMass : mass;
     }
     return sum;
   };
@@ -217,16 +257,19 @@ export function analyzePlayoffs(pairs, model, picks) {
     const expectedPoints = title.reduce((sum, key) => sum + 2 * marginals[key].get(predicted[key]), bronzeProbability);
     return { picks: { ...predicted }, jointProbability, bronzeProbability, expectedPoints };
   };
-  let recommendation;
+  // Stable residual order: title path bits, then first semifinal loser.
+  let best;
   for (const { titleCard } of paths) {
-    const jointProbability = success(titleCard);
-    if (recommendation && jointProbability < recommendation.jointProbability) continue;
-    const [a, b] = contestants(pairs, titleCard, 'bronze');
-    const bronze = marginals.bronze.get(a) >= marginals.bronze.get(b) ? a : b;
-    const candidate = estimate({ ...titleCard, bronze }, jointProbability);
-    if (!recommendation || jointProbability > recommendation.jointProbability ||
-        candidate.bronzeProbability > recommendation.bronzeProbability) recommendation = candidate;
+    const joint = success(titleCard,true);
+    if (best && joint < best.joint) continue;
+    const points = title.reduce((sum,key) => sum + 2n * exact[key].get(titleCard[key]),0n);
+    for (const team of contestants(pairs,titleCard,'bronze')) {
+      const bronze = exact.bronze.get(team);
+      const candidate = {joint,bronze,points:points+bronze,picks:{...titleCard,bronze:team}};
+      if (!best || betterForecast(candidate,best)) best = candidate;
+    }
   }
+  const recommendation = estimate(best.picks,success(best.picks));
   const card = validPlayoffCard(pairs, picks) ? estimate(picks, success(picks)) : null;
   return { available: true, titlePaths: 128, outcomeCount: 256, card, recommendation };
 }

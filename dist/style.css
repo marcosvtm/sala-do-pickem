@@ -1138,6 +1138,10 @@ dialog::backdrop {
 #participantChoice { width: 100%; }
 #chooseParticipant + #newParticipant { margin-top: 10px; }
 .save-confirm { width: min(30rem, calc(100% - 24px)); }
+.confirm-review, details.mix-review { font-size: .875rem; overflow-wrap: anywhere; line-height: 1.45; }
+.confirm-review strong { display: block; margin-top: .65rem; }
+details.mix-review > summary { cursor: pointer; font-size: inherit; color: var(--text); padding: .4rem 0; }
+details.mix-review > div { margin: .25rem 0; }
 .save-confirm h3, .save-confirm button { overflow-wrap: anywhere; }
 .save-confirm p { color: var(--muted); line-height: 1.5; }
 .save-confirm .save-actions { flex-wrap: wrap; }
@@ -2471,7 +2475,7 @@ html:has(#homePanels) { scrollbar-gutter: stable; }
   text-decoration: none;
   text-shadow: 0 1px 3px #080d10;
 }
-.phase-picker a[href]:hover { background: rgb(223 239 190 / 15%); }
+.phase-picker a[href]:not([aria-current]):hover { background: rgb(223 239 190 / 15%); }
 .phase-picker a[aria-current] {
   background: #dfefbe;
   color: #202a15;

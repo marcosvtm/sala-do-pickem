@@ -1,3 +1,4 @@
+import { mixReview } from './config-review.js';
 const pct = new Intl.NumberFormat('pt-BR', {
   style: 'percent',
   minimumFractionDigits: 1,
@@ -135,6 +136,8 @@ export function bindSuggestions(teams, current, name, apply, $ = id => document.
     $('ready').hidden = true;
     $('refine').disabled = false;
     $('modelTag').textContent = name();
+    dialog.querySelector('.mix-review')?.remove();
+    if (original.model === 'custom') $('suggestionLocks').after(mixReview(original, teams));
     const locks = original.locks.filter((side) => side >= 0).length;
     $('suggestionLocks').textContent = locks
       ? locks + ' de 33 resultados definidos na simulação.'

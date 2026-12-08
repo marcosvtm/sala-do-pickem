@@ -1,3 +1,4 @@
+import { mixReview } from './config-review.js';
 import { lockedRow, ownEntries, nextRead } from './card-privacy.js';
 import { names as modelNames, mixDescription } from './playoff-models.js';
 import { editKey } from './card-access.js';
@@ -56,7 +57,8 @@ export function playoffBoard(phase,root,active) {
     }
     const actions = el('div','','po-actions');
     const source = modelNames[card.settings?.model] ?? 'Modelo em revisão';
-    if(card.settings?.model==='custom') actions.append(el('span',mixDescription(card.settings.configuration),'hint'));
+    if(card.settings?.model==='custom') actions.append(el('span',mixDescription(card.settings.configuration),'hint'),
+      mixReview(card.settings.configuration,(card.settings.seriesModel?.teamIds ?? [...teams.keys()]).map(id=>teams.get(id)),true));
     actions.append(el('span',source+' · Revisão '+card.revision,'hint'));
     const shared = el('a','Link do cartão');
     shared.href = '/ranking?fase=playoffs#'+encodeURIComponent(card.id);

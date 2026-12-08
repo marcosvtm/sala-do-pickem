@@ -1,3 +1,4 @@
+import { mixReview, originLabel } from './config-review.js';
 import { customModel, newMix, bases, names, mixDescription } from './playoff-models.js';
 import { teamMark } from './team-mark.js';
 
@@ -45,6 +46,7 @@ export function editor(e,models,onChange,onUse) {
     catch { msg.textContent='Não foi possível guardar o ajuste neste navegador.'; return false; }
   }
   link.onclick=()=>{if(store()) onUse();};
+  let changes=el('div');
   function update(write=true) {
     delete config.versions;
     msg.textContent='';
@@ -66,6 +68,9 @@ export function editor(e,models,onChange,onUse) {
         val.textContent=range.value+(key==='trust'?'%':' p.p.');
       }
     }
+    const review=mixReview(config,e.teams,true);
+    review.open = changes.querySelector('details')?.open && !review.hidden;
+    changes.replaceChildren(...(review.hidden ? [] : [review]));
     onChange(current,write);
   }
   for(const key of bases) {
@@ -88,6 +93,7 @@ export function editor(e,models,onChange,onUse) {
     sliders.push({key,input,value,share,stripe});
   }
   panel.append(el('h3','Força por equipe'),el('p','Média contra as outras sete equipes. Abra um time para ajustar a confiança e o desempenho. A confiança em 0% usa a média do grupo. O ajuste atua nos modelos competitivos e preserva a parcela neutra.','hint'));
+  panel.append(changes);
   for(const [i,t] of e.teams.entries()) {
     const item=el('details'),summary=el('summary'),img=new Image(28,28),output=el('span','','hint'), controls=[];
     img.src=teamMark(t.logo);img.alt='';
@@ -155,7 +161,7 @@ export function editor(e,models,onChange,onUse) {
       community.dataset.sealed=String(data.sealed);page=n;
       if(!data.models.length)community.append(el('p','Ainda não há modelos registrados nos playoffs.','hint'));
       for(const item of data.models) {
-        const row=el('details'),summary=el('summary',item.nick+' · '+(item.source==='card'?'Cartão':'Modelo')),body=el('div');
+        const row=el('details'),summary=el('summary',originLabel(item.source,item.nick)),body=el('div');
         row.append(summary,body);community.append(row);
         row.ontoggle=async()=>{
           if(!row.open || body.childNodes.length)return;
@@ -164,9 +170,7 @@ export function editor(e,models,onChange,onUse) {
             const saved=await read(item.id),c=saved.configuration;
             body.replaceChildren(el('p',(names[saved.model]||'Modelo')+' · '+(saved.modelVersion||'Sem previsão'),'hint'));
             if(saved.model!=='custom')return;
-            body.append(el('p',mixDescription(c)));
-            for(const [i,id] of saved.seriesModel.teamIds.entries())
-              body.append(el('p',e.teams.find(t=>t.id===id).name+' · Confiança '+c.trust[i]+'% · Ajuste '+c.bonus[i]+' p.p.','hint'));
+            body.append(el('p',mixDescription(c)),mixReview(c,saved.seriesModel.teamIds.map(id=>e.teams.find(t=>t.id===id)),true));
             if(saved.editionVersion!==e.editionVersion || customModel(e,models,c)?.version!==saved.modelVersion)return;
             const copy=el('button','Copiar para o meu rascunho','outline');
             copy.onclick=()=>{config=structuredClone(c);update();panel.closest('.model-guide').open=true;panel.scrollIntoView({block:'start'});};

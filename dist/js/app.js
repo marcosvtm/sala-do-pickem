@@ -1,3 +1,5 @@
+import { mixReview } from './config-review.js';
+import { draftUndo } from './draft-undo.js';
 import { phasePath } from './major-phases.js';
 import { bindCommunityModels } from './community-models.js';
 import { MODELS, makeMatrix, modelName, modelAvailable, omitPendingWeights, refreshEditionStudy, FORM_VERSION } from './models.js';
@@ -151,16 +153,29 @@ export async function startSwissEdition(edition, view) {
   }
   if (entry.hash.startsWith('#c=')) persist();
   bind();
+  const adjustLine = document.createElement('div');
+  $('activeModel').after(adjustLine);
+  const undo = draftUndo($('suggest'),stage.id,()=>state,card=>{
+    refreshSaving();
+    if (picksClosed) return;
+    state.card = card;
+    renderCard();
+    invalidate();
+    toast('Palpites anteriores restaurados no rascunho.');
+  });
   refreshSuggestion = bindSuggestions(
     stage.teams,
     () => state,
-    () => modelName(state.model, personalNick(), state.formVersion),
+    () => modelName(state.model, personalNick(), state.formVersion) + ' · ' + (stage.editionVersion || stage.version || stage.id),
     (card) => {
+      refreshSaving();
       if (picksClosed) return;
+      const before = state.card;
       state.card = [...card];
       renderCard();
       invalidate();
       toast('Sugestão aplicada ao rascunho.');
+      undo.offer(before);
     }, $
   );
   let community, showPage;
@@ -252,6 +267,7 @@ export async function startSwissEdition(edition, view) {
     editingCard,
     (closed) => {
       picksClosed = closed;
+      if (closed) undo.clear();
       $('closedBadge').hidden = $('followCard').hidden = !closed;
       $('pickInstructions').hidden = $('restore').hidden = $('suggest').hidden = closed;
       if (closed) {
@@ -261,7 +277,7 @@ export async function startSwissEdition(edition, view) {
       follow(closed);
       renderCard();
       invalidate();
-    }, $, draftRevision
+    }, $, draftRevision, {onInvalidate:undo.clear}
   );
   if (homeView) {
     const identity = savedModelIdentity(stage, () => state);
@@ -318,6 +334,9 @@ export async function startSwissEdition(edition, view) {
           !updated.teams.every((t, i) => t.id === stage.teams[i].id)) return;
       await refreshEditionStudy(updated);
       if (sameEdition && !modelAvailable(updated.teams, 'study', state, updated.modelStatus)) return;
+      undo.clear();
+      if ($('suggestion').open) $('suggestion').close();
+      if ($('confirmCard').open) $('confirmCard').close();
       const teams = stage.teams;
       for (const [i, team] of updated.teams.entries()) Object.assign(teams[i], team);
       Object.assign(stage, updated, { teams, scheduleUrl: edition.scheduleUrl });
@@ -335,6 +354,7 @@ export async function startSwissEdition(edition, view) {
   start('preview');
   return {
     pause() {
+      undo.clear();
       clearTimeout(delay);
       if (worker) {
         cancelWorker();
@@ -538,13 +558,20 @@ export async function startSwissEdition(edition, view) {
       mode === 'exact'
         ? 'Enumera ' +
           number(paths) +
-          ' caminhos do modelo em destaque. A faixa mostra os limites até terminar.'
+          ' caminhos do modelo selecionado. A faixa mostra os limites até terminar.'
         : mode === 'continuous'
           ? 'Simula todos os modelos enquanto a página estiver aberta. Pare quando quiser.'
           : 'A mesma sequência de sorteios permite comparar os modelos.';
   }
   function renderEstimate() {
     const incomplete = needsCard();
+    const mixKey = state.model === 'custom' ? JSON.stringify([state.trust,state.bonus]) : '';
+    if (adjustLine.dataset.key !== mixKey) {
+      adjustLine.dataset.key = mixKey;
+      adjustLine.replaceChildren();
+      if (mixKey) adjustLine.append(mixReview(state,stage.teams,true));
+      adjustLine.hidden = !adjustLine.querySelector('details:not([hidden])');
+    }
     const nick = personalNick();
     const canSimulate = available(state.model);
     $('run').disabled = incomplete || !canSimulate;
@@ -605,7 +632,11 @@ export async function startSwissEdition(edition, view) {
     }
     const changed = state.model !== key;
     state.model = key;
-    if (changed) refreshSuggestion?.();
+    if (changed) {
+      undo.clear();
+      refreshSuggestion?.();
+      if (homeView && state.card.some(i=>i>=0)) toast('Palpites mantidos · avaliação por ' + modelName(key,personalNick(),state.formVersion));
+    }
     $('activeModel').value = key;
     persist();
     if (!homeView) renderCatalog(
@@ -632,6 +663,7 @@ export async function startSwissEdition(edition, view) {
     if (view.active() && !needsCard()) delay = setTimeout(() => start('preview'), 180);
   }
   function invalidate({ editing = false } = {}) {
+    undo.check();
     refreshSaving?.();
     refreshSuggestion?.();
     clearTimeout(delay);

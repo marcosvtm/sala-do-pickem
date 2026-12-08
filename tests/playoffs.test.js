@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { advancePlayoffTeam, analyzePlayoffs, normalizePlayoffDraft, playoffCandidates, playoffSeats, playoffModelIssue,
+import { betterForecast, advancePlayoffTeam, analyzePlayoffs, normalizePlayoffDraft, playoffCandidates, playoffSeats, playoffModelIssue,
   scorePlayoffCard, validPlayoffCard, validQuarterfinals } from '../dist/js/playoffs.js';
 
 const pairs = [['A', 'B'], ['C', 'D'], ['E', 'F'], ['G', 'H']];
@@ -161,7 +161,7 @@ test('D1 recommendation keeps the primary optimum and maximizes unconditional br
     }
     return { card, joint, bronze, points };
   });
-  combinations.sort((a, b) => b.joint - a.joint || b.bronze - a.bronze);
+  combinations.sort((a, b) => b.joint - a.joint || b.bronze - a.bronze || b.points - a.points);
   const best = combinations[0];
   const report = analyzePlayoffs(pairs, law, predicted);
   assert.equal(report.available, true);
@@ -169,9 +169,10 @@ test('D1 recommendation keeps the primary optimum and maximizes unconditional br
   assert.equal(report.titlePaths, 128);
   assert.equal(report.recommendation.jointProbability, best.joint);
   assert.equal(report.recommendation.bronzeProbability, best.bronze);
-  // C beats H head-to-head with 62.5%, but H is more likely to win the actual bronze.
-  assert.deepEqual(playoffCandidates(pairs, report.recommendation.picks, 'bronze'), ['C', 'H']);
-  assert.equal(law.probabilities[3][law.teamIds.indexOf('C')][law.teamIds.indexOf('H')], 0.625);
+  assert.equal(report.recommendation.expectedPoints,best.points);
+  // H wins the unconditional bronze comparison after the tertiary criterion selects a different finalist.
+  assert.deepEqual(playoffCandidates(pairs, report.recommendation.picks, 'bronze'), ['A', 'H']);
+  assert.equal(law.probabilities[3][law.teamIds.indexOf('A')][law.teamIds.indexOf('H')], 0.375);
   assert.equal(report.recommendation.picks.bronze, 'H');
   const given = combinations.find(x => positions.every(key => x.card[key] === predicted[key]));
   assert.deepEqual(report.card, { picks: predicted, jointProbability: given.joint,
@@ -247,4 +248,14 @@ test('D1 recommendations match an independent 256-outcome calculation for refere
     assert.ok(Math.abs(best-win.jointProbability)<1e-12);
     assert.ok(Math.abs(third-win.bronzeProbability)<1e-12);
   }
+});
+
+test('D1.3 never trades an exact unit of either priority for any lower gain',()=>{
+  const n=1n<<500n, best={joint:n,bronze:n,points:n};
+  assert(!betterForecast({joint:n-1n,bronze:n*2n,points:15n*n},best));
+  assert(!betterForecast({joint:n,bronze:n-1n,points:15n*n},best));
+  assert(betterForecast({...best,points:n+1n},best));
+  assert(!betterForecast({...best},best));
+  const law=matrices(()=>.5,()=>.5);
+  assert.deepEqual(analyzePlayoffs(pairs,law).recommendation.picks,{...real,bronze:'C'});
 });

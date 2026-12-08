@@ -1,3 +1,4 @@
+import { mixReview } from './config-review.js';
 import { makeMatrix, fieldStrength, modelAvailable } from './models.js';
 import { bindMixer } from './mixer.js';
 import { newDraft } from './state.js';
@@ -36,6 +37,8 @@ function element(tag, className, text) {
 export function bindEditor(stage, current, onEdit, $) {
   const { teams } = stage;
   const available = key => modelAvailable(teams, key, current(), stage.modelStatus);
+  let changes = document.createElement('div');
+  $('strengthList').before(changes);
   const list = $('strengthList'),
     rows = [],
     fixed = {},
@@ -276,6 +279,10 @@ export function bindEditor(stage, current, onEdit, $) {
       row.bonus.value.textContent =
         (s.bonus[i] > 0 ? '+' : '') + s.bonus[i] + ' p.p.';
     });
+    const review = mixReview(s,teams,true);
+    review.open = changes.open && !review.hidden;
+    changes.replaceWith(review);
+    changes = review;
     $('resetTeams').disabled =
       s.trust.every((n) => n === 100) && s.bonus.every((n) => n === 0);
     applyOrder(keepTeamInPlace);

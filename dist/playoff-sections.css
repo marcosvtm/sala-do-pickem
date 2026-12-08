@@ -28,9 +28,9 @@
   .po-pick-grid { gap:3px }
 }
 
-.po-editor summary,.po-editor details label { display:flex;align-items:center;gap:12px;cursor:pointer;min-height:48px;flex-wrap:wrap }
-.po-editor summary img { object-fit:contain }
-.po-editor summary span { margin-left:auto;font-variant-numeric:tabular-nums }
+.po-editor details:not(.mix-review) > summary,.po-editor details label { display:flex;align-items:center;gap:12px;cursor:pointer;min-height:48px;flex-wrap:wrap }
+.po-editor details:not(.mix-review) > summary img { object-fit:contain }
+.po-editor details:not(.mix-review) > summary span { margin-left:auto;font-variant-numeric:tabular-nums }
 .po-editor details > summary::after { content:'+';color:var(--acid) }
 .po-editor details[open] > summary::after { content:'−' }
 .po-editor details,.po-community details { border-top:1px solid var(--line);padding:6px 0 }
@@ -41,9 +41,9 @@
 .po-community summary { cursor:pointer;padding-block:10px }
 .po-models .panel { min-width:0;overflow-wrap:anywhere }
 @media(max-width:520px) {
- .po-editor summary {display:grid;grid-template-columns:28px 1fr auto;gap:4px 9px}
- .po-editor summary span {grid-column:2; margin:0}
- .po-editor summary::after {grid-column:3;grid-row:1}
+ .po-editor details:not(.mix-review) > summary {display:grid;grid-template-columns:28px 1fr auto;gap:4px 9px}
+ .po-editor details:not(.mix-review) > summary span {grid-column:2; margin:0}
+ .po-editor details:not(.mix-review) > summary::after {grid-column:3;grid-row:1}
  .po-editor .po-actions {gap:10px}
  .po-editor .po-actions input {width:100%}
 }

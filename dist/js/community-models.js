@@ -1,3 +1,4 @@
+import { originLabel } from './config-review.js';
 import { phasePath } from './major-phases.js';
 import { MODELS, modelName, makeMatrix, modelAvailable } from './models.js';
 import { progress, fixtureBrier } from './progress.js';
@@ -42,11 +43,11 @@ export function bindCommunityModels(stage, $) {
       if (sig !== modelsVersion) {
         const rows = data.models.map((m) => {
           const row = node('div', undefined, 'saved-model-row'),
-            link = node('a', modelName('custom', m.nick));
+            link = node('a', originLabel(m.source,m.nick));
           link.href = phasePath('/modelos?modelo=' + encodeURIComponent(m.id), stageId);
           const info = node(
             'span',
-            m.source === 'card' ? 'Salvo com o cartão' : 'Modelo publicado',
+            modelName('custom',m.nick),
             'hint'
           );
           info.append(' · ' + date(m.submitted * 1000) + ' (Cuiabá)');
