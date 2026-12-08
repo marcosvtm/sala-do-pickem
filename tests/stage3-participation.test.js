@@ -50,12 +50,14 @@ test('the frozen PGL draw, named models and submission window agree across detai
     }
     assert.equal((await write(cards,'POST',{id:cardId,nick:testNick,participantId:null,state:draft})).status,201);
     const cardPath = '/api/cards/' + cardId + '?stage=' + id;
-    const stored = await (await api(cardPath)).json();
+    const owner = {headers:{'X-Card-Key':receipt}};
+    assert.equal((await api(cardPath)).status,403);
+    const stored = await (await api(cardPath,owner)).json();
     assert.equal(stored.settings.editionVersion, data.editionVersion);
     assert.equal(stored.revision, 1);
     const revised = {...defaults([15, ...draft.card.slice(1)], id), model:'neutral'};
     assert.equal((await write(cardPath,'PUT',{nick:testNick,revision:1,state:revised})).status,200);
-    assert.deepEqual((await (await api(cardPath)).json()).settings.card, revised.card);
+    assert.deepEqual((await (await api(cardPath,owner)).json()).settings.card, revised.card);
     now = closesAt;
     assert.equal((await (await api('/api/stage?stage=' + id)).json()).picksOpen,false);
     assert.equal((await write(cardPath,'PUT',{nick:testNick,revision:2,state:draft})).status,409);

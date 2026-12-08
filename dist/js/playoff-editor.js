@@ -107,7 +107,7 @@ export function editor(e,models,onChange,onUse) {
   form.append(nick,save,link);panel.append(form,msg);
   const dlg=el('dialog','','save-confirm'),confirm=el('button','Confirmar e salvar','primary'),cancel=el('button','Voltar','outline'),question=el('h3');
   dlg.setAttribute('aria-label','Confirmar modelo');
-  dlg.append(question,el('p',models.some(m=>m.id==='study')?'O modelo ficará público.':'O Modelo IA ainda está em preparação. O modelo ficará público e manterá a IA com peso zero.'),cancel,confirm);
+  dlg.append(question,el('p',models.some(m=>m.id==='study')?'Este modelo avulso ficará público imediatamente.':'O Modelo IA ainda está em preparação. Este modelo avulso ficará público imediatamente e manterá a IA com peso zero.'),cancel,confirm);
   if (!e.picksOpen) {save.disabled=true;save.textContent='Envio fechado';}
   panel.append(dlg);cancel.onclick=()=>dlg.close();
   form.onsubmit=ev=>{
@@ -137,14 +137,22 @@ export function editor(e,models,onChange,onUse) {
     if(!res.ok)throw Error('Consulta indisponível.');
     return res.json();
   }
-  let page=0;
+  let page=0, sequence=0;
+  function updateAccess(info) {
+    save.disabled = !info.picksOpen;
+    save.textContent = info.picksOpen ? 'Salvar modelo' : 'Envio fechado';
+    if (community.dataset.sealed === 'true' && info.status === 'locked') void load();
+  }
   async function load(n=0) {
+    const token=++sequence;
     const title=el('h2','Modelos da galera');
-    community.replaceChildren(title);
+    community.replaceChildren(title,el('p','Modelos avulsos são públicos desde o envio. Os modelos dos cartões aparecem após o fechamento da fase.','hint'));
     try {
       const res=await fetch(api+phase+'&page='+n,{cache:'no-store',signal:AbortSignal.timeout(10000)});
       if(!res.ok)throw Error();
-      const data=await res.json();page=n;
+      const data=await res.json();
+      if (token!==sequence) return;
+      community.dataset.sealed=String(data.sealed);page=n;
       if(!data.models.length)community.append(el('p','Ainda não há modelos registrados nos playoffs.','hint'));
       for(const item of data.models) {
         const row=el('details'),summary=el('summary',item.nick+' · '+(item.source==='card'?'Cartão':'Modelo')),body=el('div');
@@ -172,5 +180,5 @@ export function editor(e,models,onChange,onUse) {
     } catch {community.append(el('p','Consulta indisponível. Reabra a aba para tentar novamente.'));}
   }
   update(false);
-  return {panel,community,load,link};
+  return {panel,community,load,link,updateAccess};
 }

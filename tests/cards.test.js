@@ -20,15 +20,16 @@ const input = () => ({
   nick: 'Pessoa A',
   state: defaults(stage.card),
 });
+const receiptKey = randomUUID();
 const post = (body) =>
   new Request('https://example.org/api/cards', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Card-Key':receiptKey },
     body: JSON.stringify(body),
   });
 const get = (suffix = '') =>
   new Request('https://example.org/api/cards' + suffix);
-test('legacy card creation is named and idempotent, with public picks and no hypothetical results', async () => {
+test('legacy card creation is named and idempotent, with sealed picks and no hypothetical results', async () => {
   const db = openDb(),
     body = input();
   db.sqlite.function('unixepoch', () => CLOSE / 1000 - 1);
@@ -54,7 +55,9 @@ test('legacy card creation is named and idempotent, with public picks and no hyp
   ).json();
   assert.equal(res.cards.length, 1);
   assert.equal(res.cards[0].nick, 'Pessoa A');
-  assert.equal(res.cards[0].settings.locks[0], -1);
+  assert.deepEqual(res.cards[0],{id:body.id,nick:'Pessoa A',sealed:true});
+  const privateRead = new Request(get('/'+body.id),{headers:{'X-Card-Key':receiptKey}});
+  assert.equal((await (await cardsApi(privateRead,db,CLOSE-1)).json()).settings.locks[0],-1);
   assert.equal(
     (
       await cardsApi(
@@ -122,7 +125,8 @@ test('card owners can revise and remove cards before closing, including concurre
     const receiptUrl = 'https://example.org/api/cards/' + body.id;
     for (const [credential, expected] of [[key, true], [randomUUID(), false]]) {
       const receipt = await (await cardsApi(new Request(receiptUrl, { headers: { 'X-Card-Key': credential } }), db, CLOSE - 1)).json();
-      assert.equal(receipt.owner, expected);
+      if (!expected) { assert.deepEqual(Object.keys(receipt),['message']); continue; }
+      assert.equal(receipt.owner, true);
       assert.equal(receipt.revision, 1);
       assert.equal('edit_hash' in receipt, false);
     }
@@ -139,7 +143,7 @@ test('card owners can revise and remove cards before closing, including concurre
       409
     );
     assert.equal((await write('DELETE', { revision: 1 })).status, 409);
-    const read = await (await cardsApi(get('/' + body.id), db)).json();
+    const read = await (await cardsApi(new Request(receiptUrl,{headers:{'X-Card-Key':key}}),db,CLOSE-1)).json();
     assert.equal(read.revision, 2);
     assert.equal(read.nick, 'Vitox');
     assert.deepEqual(read.settings.card, update.state.card);
@@ -155,10 +159,12 @@ test('card owners can revise and remove cards before closing, including concurre
     assert.equal((await write('DELETE', { revision: 2 })).status, 200);
     assert.equal((await write('POST', body)).status, 409);
     assert.equal((await cardsApi(get('/' + body.id), db)).status, 404);
+    dbTime = CLOSE/1000;
     const choices = await cardsApi(new Request('https://example.org/api/stage/cards'), db, CLOSE);
     assert.deepEqual(await choices.json(), { cards: [{ id: legacy.id, nick: legacy.nick }] });
     const shared = new Request('https://example.org/api/models/' + body.id);
     assert.equal((await cardsApi(shared, db)).status, 404);
+    dbTime -= 5;
     const saved = await (await cardsApi(get(''), db, CLOSE - 1)).json();
     assert.deepEqual(
       saved.cards.map((c) => c.id),

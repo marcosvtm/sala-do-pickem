@@ -89,8 +89,9 @@ test('S2 saves stamp the active study and retries preserve the original snapshot
   const edition = { id: studyS2.stage, version: 'field', revision: 1, startsAt: '2026-11-28T04:00:00Z',
     opensNotBefore: now, cutoff: studyS2.cutoff, teams, games: calendar.games, modelStatus: { study: 'pending' } };
   const stage = studyS2.stage;
+  const receipt = crypto.randomUUID();
   const post = (path, data) => cardsApi(new Request('https://test.invalid/api/' + path + '?stage=' + stage,
-    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }), db, now);
+    { method: 'POST', headers: { 'content-type': 'application/json','X-Card-Key':receipt }, body: JSON.stringify(data) }), db, now);
   try {
     db.sqlite.prepare('INSERT INTO stage_editions(stage,attempted,activated_at,edition) VALUES(?,?,?,?)')
       .run(stage, now, now, JSON.stringify(edition));

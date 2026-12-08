@@ -87,13 +87,14 @@ test('a public model is accessible by stable id even for a card scored with a pr
   const res = await cardsApi(
     new Request('https://example.org/api/cards', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Card-Key':randomUUID() },
       body: JSON.stringify({ id, nick: 'João', state }),
     }),
     db,
     CLOSE - 3000
   );
   assert.equal(res.status, 201);
+  db.sqlite.function('unixepoch', () => CLOSE / 1000);
   const list = await (await cardsApi(request('/api/models?page=0'), db)).json();
   assert.deepEqual(list.models, [
     { id, nick: 'João', source: 'card', submitted: CLOSE / 1000 - 5 },
@@ -319,7 +320,7 @@ test('mixed weights round trip through both a shared model and a saved card', as
       const res = await cardsApi(
         new Request('https://example.org/api/' + path, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Card-Key':randomUUID() },
           body: JSON.stringify(body),
         }),
         db,
@@ -327,6 +328,7 @@ test('mixed weights round trip through both a shared model and a saved card', as
       );
       assert.ok(res.ok);
       const { id: saved } = await res.json();
+      if (path === 'cards') db.sqlite.function('unixepoch', () => CLOSE / 1000);
       const model = await (
         await cardsApi(
           new Request('https://example.org/api/models/' + saved),
@@ -351,7 +353,7 @@ test('publish and share a standalone model without picks; retries and changed ve
     cardsApi(
       new Request('https://example.org/api/models', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Card-Key':randomUUID() },
         body: JSON.stringify({ id: token, nick, settings }),
       }),
       db

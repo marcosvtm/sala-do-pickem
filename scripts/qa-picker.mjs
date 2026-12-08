@@ -122,7 +122,12 @@ try {
     await click(loc('#confirmSave'));
     await p.getByText(/Revisão 1 confirmada no servidor/).waitFor();
     const cards = await p.evaluate(async()=> (await (await fetch('/api/cards?stage=sg26-playoffs')).json()).cards);
-    assert.deepEqual(cards.find(c=>c.nick==='Ensaio '+width).settings.picks,draft);
+    const entry=cards.find(c=>c.nick==='Ensaio '+width);
+    assert(entry.sealed && !entry.settings);
+    const receipt=await p.evaluate(async id=>(await fetch('/api/cards/'+id+'?stage=sg26-playoffs',
+      {headers:{'X-Card-Key':localStorage.getItem('card-edit:sg26-playoffs:'+id)}})).json(),entry.id);
+    assert(receipt.owner);
+    assert.deepEqual(receipt.settings.picks,draft);
     assert.deepEqual(errors,[]);
     console.log(width+' px · altura preservada, reserva nativa, limites, foco, teclado, mouse/toque, bronze, sugestão e recibo OK');
     await p.close();

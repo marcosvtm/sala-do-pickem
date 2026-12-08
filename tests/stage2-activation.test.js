@@ -66,7 +66,7 @@ test('automatic activation requires official results, pairings and both clocks, 
     const settings = newDraft(STAGE_TWO, roster.teams, roster.modelStatus);
     settings.card = Array.from({ length: 10 }, (_, i) => i);
     const post = (route, body) => get('/api/' + route + '?stage=' + STAGE_TWO, { method: 'POST',
-      headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      headers: { 'content-type': 'application/json','X-Card-Key':randomUUID() }, body: JSON.stringify(body) });
     assert.equal((await post('cards', { id: randomUUID(), nick: 'Teste', state: settings })).status, 201);
     const invalid = { ...settings, weights: { ...settings.weights, study: 1 } };
     assert.equal((await post('models', { id: randomUUID(), nick: 'Mistura IA', settings: invalid })).status, 409);

@@ -102,9 +102,10 @@ test('S3 activation preserves old receipts and zero weights, and stamps the edit
   db.sqlite.function('unixepoch', () => Math.floor(now / 1000));
   const api = (path, options) => cardsApi(new Request('https://local.test' + path, options), db, now,
     async () => new Response(null, { status: 503 }));
-  const read = async path => (await api(path + '?stage=' + stage)).json();
+  const secret = randomUUID();
+  const read = async path => (await api(path + '?stage=' + stage,{headers:{'X-Card-Key':secret}})).json();
   const post = (path, body) => api(path + '?stage=' + stage, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    method: 'POST', headers: { 'content-type': 'application/json','X-Card-Key':secret }, body: JSON.stringify(body),
   });
   const oldDraft = {
     ...scientificConfig, model: 'custom',
@@ -131,7 +132,7 @@ test('S3 activation preserves old receipts and zero weights, and stamps the edit
     assert.equal((await post('/api/cards', previous)).status, 200);
     assert.deepEqual(getRaw(), before);
     assert.equal((await read('/api/cards/' + previous.id)).settings.editionVersion, baseEdition);
-    assert.equal((await read('/api/models/' + previous.id)).studyVersion, undefined);
+    assert.equal((await api('/api/models/'+previous.id+'?stage='+stage)).status,403);
 
     for (const model of ['study', 'custom']) {
       const body = { id: randomUUID(), nick: 'Cartao ' + model, state: { ...scientificConfig, model } };
@@ -147,15 +148,19 @@ test('S3 activation preserves old receipts and zero weights, and stamps the edit
     assert.equal((await post('/api/cards', withPersonalMix)).status, 201);
     const valveCard = await read('/api/cards/' + withPersonalMix.id);
     assert.equal(valveCard.settings.model, 'vrs');
-    const linkedMix = await read('/api/models/' + withPersonalMix.id);
-    assert.equal(linkedMix.studyVersion, version);
-    assert.deepEqual(linkedMix.weights, withPersonalMix.state.weights);
+
     const response = await post('/api/models', { id: randomUUID(), nick: 'Mistura', settings: scientificConfig });
     assert.equal(response.status, 200);
     const { id } = await response.json();
     const model = await read('/api/models/' + id);
     assert.equal(model.studyVersion, version);
     assert.deepEqual(model.weights, scientificConfig.weights);
+    db.sqlite.function('unixepoch',()=>info.closesAt/1000);
+    const revealed = async id => (await cardsApi(new Request('https://local.test/api/models/'+id+'?stage='+stage),db,info.closesAt)).json();
+    const linkedMix = await revealed(withPersonalMix.id);
+    assert.equal(linkedMix.studyVersion,version);
+    assert.deepEqual(linkedMix.weights,withPersonalMix.state.weights);
+    assert.equal((await revealed(previous.id)).studyVersion,undefined);
     assert.deepEqual(getRaw(), before);
   } finally { db.sqlite.close(); }
 });

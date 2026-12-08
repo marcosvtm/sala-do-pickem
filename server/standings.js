@@ -1,3 +1,4 @@
+import { publicPhases } from './card-privacy.js';
 import stageOne from '../dist/data/stage.json' with { type: 'json' };
 import { PLAYOFF_POSITIONS } from '../dist/js/playoffs.js';
 import { progress, pickStatus } from '../dist/js/progress.js';
@@ -35,7 +36,8 @@ export function overallStandings(cards) {
       id: card.id, revision: card.revision, marks: card.marks, hits: card.hits, model: card.model, formVersion: card.formVersion,
       nick: card.nick, challenges: card.challenges, provisional: card.provisional,
     };
-    player.hits += card.points ?? card.hits;
+    if (card.sealed) player.phases[card.stage] = { sealed:true };
+    player.hits += card.points ?? card.hits ?? 0;
     player.credits += Object.values(card.challenges || {}).filter(state => state === 'achieved').length;
     if (card.points != null) player.phases[card.stage].points = card.points;
     players.set(id, player);
@@ -64,12 +66,23 @@ export function swissChallenges(picks, submitted, closesAt, teams, provisional) 
   return { participation: 'achieved', five };
 }
 
-export async function majorRanking(db, now, fetcher, page, size, edition) {
+export async function majorRanking(db, now, fetcher, page, size, edition, pausedStage) {
   const playoffEdition = await readPlayoffEdition(db);
-  const { stages } = await navigationCatalog(db, now, undefined, undefined, undefined, edition, playoffEdition);
+  const { stages } = await navigationCatalog(db, now, undefined, undefined, pausedStage, edition, playoffEdition);
+  const visible = await publicPhases(db,stages,now,playoffEdition);
   const cards = [];
   let stale = false;
   for (const phase of stages.filter(p => p.status !== 'preparing')) {
+    if (!visible.has(phase.id)) {
+      // Preserve D1's provisional participation credit, never publish sporting outcomes.
+      const { results } = await db.prepare('SELECT id,nick,participant_id AS participantId,submitted FROM cards WHERE stage=? AND removed_at IS NULL').bind(phase.id).all();
+      for (const {id,nick,participantId,submitted} of results) {
+        const valid = Number.isSafeInteger(submitted) && submitted >= 0 && submitted*1000 < phase.closesAt &&
+          (phase.id !== PLAYOFF_ID || submitted*1000 >= phase.opensNotBefore);
+        cards.push({id,nick,participantId,stage:phase.id,sealed:true,challenges:{participation:valid?'achieved':'unknown'}});
+      }
+      continue;
+    }
     if (phase.id === PLAYOFF_ID) {
       // The Geral may be the only page open. Share the same throttled PGL reader with Partidas.
       const live = await findStage(phase.id, edition, playoffEdition).readResults(db, now, fetcher);
@@ -110,19 +123,22 @@ export async function majorRanking(db, now, fetcher, page, size, edition) {
     }
   }
   const rows = overallStandings(cards);
-  return { ruleVersion: 'D1', page, hasMore: rows.length > (page + 1) * size, stale, stages,
+  return { serverTime:now, ruleVersion: 'D1', page, hasMore: rows.length > (page + 1) * size, stale, stages,
     rows: rows.slice(page * size, (page + 1) * size) };
 }
 
 // Only the visible player's public picks. Results stay with the ranking snapshot,
 // so a correction repaints the marks without reloading unchanged receipts.
-export async function cardThumbnails(db, ids, edition) {
+export async function cardThumbnails(db, ids, edition, now, pausedStage) {
+  const playoffs = await readPlayoffEdition(db);
+  const { stages } = await navigationCatalog(db,now,undefined,undefined,pausedStage,edition,playoffs);
+  const visible = [...await publicPhases(db,stages,now,playoffs)];
+  if (!visible.length) return [];
   const { results } = await db.prepare(
     'SELECT id,stage,revision,json_extract(settings, \'$.card\') AS swiss,' +
     'json_extract(settings, \'$.picks\') AS bracket FROM cards WHERE removed_at IS NULL AND id IN (' +
-    ids.map(() => '?').join(',') + ')'
-  ).bind(...ids).all();
-  const playoffs = results.some(r => r.stage === PLAYOFF_ID) ? await readPlayoffEdition(db) : null;
+    ids.map(() => '?').join(',') + ') AND stage IN (' + visible.map(() => '?').join(',') + ')'
+  ).bind(...ids,...visible).all();
   return results.map(({id,stage,revision,swiss,bracket}) => {
     const phase = findStage(stage, edition, playoffs);
     const teams = stage === stageOne.id ? stageOne.teams : phase?.teams;

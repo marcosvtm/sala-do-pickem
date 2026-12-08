@@ -22,6 +22,7 @@ const entrySql = 'INSERT INTO cards(id,stage,nick,nick_key,submitted,settings,pa
 
 export function demonstration() {
   const db = openDb();
+  db.sqlite.function('unixepoch',()=>Math.floor(now/1000));
   const { inputs,edition,picks } = playoffFixture();
   edition.neutral = true;
   storeFixture(db,edition);
@@ -106,6 +107,7 @@ export async function replay(snapshot) {
   assert.equal(data.status,'ensaio');
   const {db:fixture} = demonstration();
   const restored = openDb();
+  restored.sqlite.function('unixepoch',()=>Math.floor(now/1000));
   try {
     // Recreate the synthetic context independently from the archived public cards.
     for (const name of ['stage_editions','stage_results']) {

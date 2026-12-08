@@ -112,10 +112,11 @@ test('pausing Stage 2 blocks card writes while preserving saved cards, models an
     db.sqlite.close();
   }
 });
+const receiptKey = randomUUID();
 const request = (path, method = 'GET', body) =>
   new Request('https://example.org/api/' + path, {
     method,
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    headers:{ 'Content-Type':'application/json','X-Card-Key':receiptKey }, ...(body && {body:JSON.stringify(body)}),
   });
 
 test('stage catalog keeps the legacy cutoff and does not unlock a stage waiting for confirmation', async () => {

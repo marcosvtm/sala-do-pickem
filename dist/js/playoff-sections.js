@@ -2,7 +2,7 @@ import { renderModelTiles, openModelGuide } from './pages.js';
 import { editor, nextChoice, rememberChoice } from './playoff-editor.js';
 import { savedModel, names, bases } from './playoff-models.js';
 import { phaseAgenda } from './phase-agendas.js';
-import { readReceipt, readTabDraft } from './card-access.js';
+import { editKey, readReceipt, readTabDraft } from './card-access.js';
 import { fixtureBrier } from './progress.js';
 import { playoffModelIssue, playoffSeats, PLAYOFF_POSITIONS } from './playoffs.js';
 import { teamMark } from './team-mark.js';
@@ -13,8 +13,8 @@ function el(tag, text, cls) {
   if (cls) n.className = cls;
   return n;
 }
-async function read(path) {
-  const r = await fetch(path, { cache:'no-store', signal:AbortSignal.timeout(9000) });
+async function read(path,headers) {
+  const r = await fetch(path, { headers, cache:'no-store', signal:AbortSignal.timeout(9000) });
   if (!r.ok) throw Error('Consulta indisponível');
   return r.json();
 }
@@ -209,7 +209,8 @@ function showModels(root, edition) {
   root.replaceChildren(list,note,details,...(models.length ? [duel,info] : []),...(mix ? [mix.community] : []),
     ...(models.length ? [modelComparison(edition,models)] : []));
   paint(true);
-  return () => {
+  return info => {
+    if (info) { mix?.updateAccess(info); return; }
     const active = activeChoice();
     if (active !== selected) { selected = active; paint(true); }
   };
@@ -260,7 +261,8 @@ export async function startPlayoffSections(phase, view) {
     const token = readReceipt(phase)?.token;
     if (!token) { card = null; axis?.update({card:null,model:data().model}); return; }
     try {
-      const saved = await read('/api/cards/' + encodeURIComponent(token) + '?stage=' + phase.id);
+      const key = editKey(phase,token);
+      const saved = await read('/api/cards/' + encodeURIComponent(token) + '?stage=' + phase.id,key ? {'X-Card-Key':key} : {});
       const s = saved.settings;
       card = s?.editionVersion === edition.editionVersion ? { nick:saved.nick, picks:s.picks, frozen:savedModel(edition,s), model:s.model, modelVersion:s.modelVersion } : null;
     } catch { card = null; }
@@ -282,6 +284,7 @@ export async function startPlayoffSections(phase, view) {
   }
   async function refresh({detail}) {
     if (paused || refreshing || detail?.id !== phase.id) return;
+    syncCatalog?.(detail);
     if (modelsOf(edition).some(m => m.id === 'study') && detail.editionVersion === edition.editionVersion) return;
     refreshing = true;
     try {

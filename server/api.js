@@ -1,3 +1,4 @@
+import { publicPhases, sealedList } from './card-privacy.js';
 import { customModel } from '../dist/js/playoff-models.js';
 import { playoffModels } from './playoff-edition.js';
 import { futureAgendaConfig, readFutureAgenda } from './future-agenda.js';
@@ -16,7 +17,7 @@ import { playoffCardList, playoffCardSettings } from './playoff-cards.js';
 import { LEGACY_STAGE_ID, calendarPreview, packagedStageTwo, stageThreeEdition, withPublishedStudy, findStage, navigationCatalog, readStageInfo } from './stages.js';
 
 const json = (body, status = 200) =>
-  Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+  Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store', Vary: 'X-Card-Key' } });
 const failure = (message, status) => json({ message }, status);
 const closed = () => failure('O prazo de salvamento desta fase terminou.', 409);
 const uuid =
@@ -153,11 +154,11 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
       const ids = url.searchParams.get('miniaturas').split(',');
       if (ids.length > 4 || new Set(ids).size !== ids.length || !ids.every(id => uuid.test(id)))
         return failure('Cartões inválidos.', 400);
-      return json(await cardThumbnails(db, ids, edition));
+      return json(await cardThumbnails(db, ids, edition, now, pausedStage));
     }
     const raw = url.searchParams.get('page') ?? '0';
     if (!/^\d{1,5}$/.test(raw)) return failure('Página inválida.', 400);
-    return json(await majorRanking(db, now, fetcher, Number(raw), 30, edition));
+    return json(await majorRanking(db, now, fetcher, Number(raw), 30, edition, pausedStage));
   }
   const requested = url.searchParams.getAll('stage');
   if (requested.length > 1) return failure('Informe apenas uma fase.', 400);
@@ -182,18 +183,21 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
       return stage.previewSchedule ? json(calendarPreview(stage)) : failure('Agenda ainda não publicada.', 409);
     return failure(stage.name + ' em preparação. Aguarde a confirmação das equipes.', 409);
   }
+  if (url.pathname === '/api/results' && req.method === 'GET')
+    return json(await stage.readResults(db, now, fetcher, true));
+  const sealed = req.method === 'GET' && !(await publicPhases(db,[info],now,playoffEdition)).has(stage.id);
   const ranking = url.pathname === '/api/ranking' && req.method === 'GET';
   if (url.pathname === '/api/stage/cards' && req.method === 'GET') {
+    if (sealed) return json({ cards:[], sealed:true });
     const { results } = await db.prepare(
       'SELECT id,nick FROM cards WHERE stage=? AND removed_at IS NULL ORDER BY nick COLLATE NOCASE,id'
     ).bind(stage.id).all();
     return json({ cards: results });
   }
-  if (url.pathname === '/api/results' && req.method === 'GET')
-    return json(await stage.readResults(db, now, fetcher, true));
   if (req.method === 'GET' && url.pathname.startsWith('/api/models/')) {
     const publicId = url.pathname.slice('/api/models/'.length);
     const standalone = publicId.startsWith('m-');
+    if (sealed && !standalone) return failure('Modelo do cartão disponível após o fechamento.', 403);
     const id = standalone ? publicId.slice(2) : publicId;
     const row =
       uuid.test(id) &&
@@ -226,14 +230,14 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
     const { results } = await db
       .prepare(
         `SELECT id,nick,submitted,source FROM (
-          SELECT id,nick,submitted,'card' AS source FROM cards WHERE stage=? AND removed_at IS NULL
+          SELECT id,nick,submitted,'card' AS source FROM cards WHERE stage=? AND removed_at IS NULL AND ?=1
           UNION ALL SELECT 'm-' || id,nick,submitted,'model' FROM personal_models WHERE stage=?
         ) ORDER BY submitted DESC,id LIMIT ? OFFSET ?`
       )
-      .bind(stage.id, stage.id, size + 1, Number(raw) * size)
+      .bind(stage.id, sealed ? 0 : 1, stage.id, size + 1, Number(raw) * size)
       .all();
     return json({
-      models: results.slice(0, size),
+      sealed, models: results.slice(0, size),
       hasMore: results.length > size,
     });
   }
@@ -245,20 +249,29 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
   if (url.pathname !== '/api/cards' && !modelOnly && !single && !ranking)
     return failure('Página não encontrada.', 404);
   if (single && req.method === 'GET') {
+    const hash = await ownerHash(req);
     const card = await db
       .prepare(
-        'SELECT id,nick,settings,revision,edit_hash FROM cards WHERE stage=? AND id=? AND removed_at IS NULL'
+        'SELECT id,nick,revision,edit_hash,submitted,CASE WHEN ?=1 OR edit_hash=? THEN settings END AS settings FROM cards WHERE stage=? AND id=? AND removed_at IS NULL'
       )
-      .bind(stage.id, cardId)
+      .bind(sealed ? 0 : 1, hash, stage.id, cardId)
       .first();
     if (!card) return failure('Cartão não encontrado.', 404);
-    const { edit_hash, ...record } = card;
+    const { edit_hash, submitted, ...record } = card;
+    const owner = Boolean(hash && edit_hash === hash);
+    if (sealed && !owner) return failure('Cartão sigiloso até o fechamento das inscrições.', 403);
     return json({
       ...record, settings: JSON.parse(record.settings), serverTime: now, closesAt: stage.closesAt,
-      ...(req.headers.has('X-Card-Key') && { owner: Boolean(edit_hash && edit_hash === await ownerHash(req)) }),
+      ...(req.headers.has('X-Card-Key') && { owner, ...(owner && {submitted}) }),
     });
   }
   if (req.method === 'GET') {
+    if (sealed) {
+      if (!/^\d{1,5}$/.test(url.searchParams.get('page') ?? '0')) return failure('Página inválida.', 400);
+      const list = await sealedList(db,stage,info,now,url,ranking);
+      if (!playoffEdition && !ranking) list.live = await stage.readResults(db,now,fetcher);
+      return json(list);
+    }
     if (playoffEdition) {
       if (!/^\d{1,5}$/.test(url.searchParams.get('page') ?? '0')) return failure('Página inválida.', 400);
       return json(await playoffCardList(db, stage, info, now, url, ranking, fetcher));
@@ -400,7 +413,7 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
       : failure('Identificador de modelo já utilizado.', 409);
   }
   const id = single ? cardId : body.id;
-  if (!uuid.test(id))
+  if (typeof id !== 'string' || !uuid.test(id))
     return failure('Identificador do cartão inválido.', 400);
   let settings;
   if (playoffEdition) {
@@ -416,7 +429,8 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
     settings = checked;
   }
   const hash = await ownerHash(req);
-  if (playoffEdition && !hash) return failure('Use a chave de edição do seu cartão de playoffs.', 403);
+  if (!hash || req.headers.get('X-Card-Key').toLowerCase() === id.toLowerCase())
+    return failure('Use a chave privada de edição do seu cartão.', 403);
   if (playoffEdition && !single && !Object.hasOwn(body, 'participantId'))
     return failure('Confirme o participante antes de salvar o cartão.', 400);
   if (single)
@@ -473,9 +487,8 @@ async function insertCard(req, db, now, stage, body, nick, nickKey, hash, settin
       .bind(stage.id, body.id)
       .first();
     return (
-      prior?.nick_key === nickKey &&
+      prior?.edit_hash === hash && prior.nick_key === nickKey &&
       sameCardSettings(prior.settings, settings) &&
-      prior.edit_hash === hash &&
       (prior.participant_id ?? prior.id) === participantId
     );
   };

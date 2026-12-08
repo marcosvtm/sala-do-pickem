@@ -60,3 +60,11 @@ button.mini-name {min-height:36px;text-decoration:underline dotted #758687;text-
   .mini-rails.phase-details{padding-inline:2px;margin-inline:-17px}
   .mini-name{min-width:40px}
 }
+.sealed-entry {border-top:1px solid var(--line); padding:.75rem 0}
+.sealed-entry summary {display:flex; align-items:center; gap:.65rem; cursor:pointer; overflow-wrap:anywhere}
+.sealed-entry svg, #overallBoard .rank-absent svg {flex:none; color:var(--muted); vertical-align:middle}
+.sealed-entry .hint {margin:.5rem 0 0}
+.rank-lock-mobile {display:none}
+@media (max-width:660px) {
+  .rank-lock-mobile {display:inline-flex; color:var(--muted); margin-left:.3rem; vertical-align:middle}
+}

@@ -1,3 +1,4 @@
+import { lockedRow, ownEntries } from './card-privacy.js';
 import { modelName, makeMatrix, describeBase, modelAvailable, refreshEditionStudy } from './models.js';
 import { phasePath } from './major-phases.js';
 import { progress, pickStatus, fixtureBrier } from './progress.js';
@@ -99,7 +100,7 @@ export function loadStageBoard(phase, root, active) {
       $('removeError').textContent = 'O prazo desta fase terminou.';
     if (!locked)
       closeTimer = setTimeout(
-        syncLock,
+        () => { syncLock(); if (isLocked() && active()) refresh(); },
         Math.min(deadline - Date.now() - clockOffset + 1, 2147483647)
       );
   }
@@ -150,6 +151,7 @@ export function loadStageBoard(phase, root, active) {
     deadline = data.closesAt;
     clockOffset = data.serverTime - Date.now();
     syncLock();
+    if (data.sealed) $('wallDeadline').textContent += ' Palpites sigilosos até o fechamento.';
     const { teams, finished } = progress(data.live.locks, stage.id);
     $('feed').textContent =
       finished.length +
@@ -210,13 +212,19 @@ export function loadStageBoard(phase, root, active) {
         edition: { id: stage.id, editionVersion: edition, modelStatus: stage.modelStatus } });
     }
     for (const c of data.cards) {
+      if (c.sealed) {
+        const entry = lockedRow(c);
+        entry.open = focusId === c.id;
+        container.append(entry);
+        continue;
+      }
       const item = node('div', undefined, 'wall-card');
       item.id = c.id;
       const head = node('button', undefined, 'wall-summary');
       head.type = 'button';
       head.dataset.card = c.id;
       const who = node('span', undefined, 'stage-player');
-      const place = node('b', c.place + 'º', 'rank-place');
+      const place = node('b', c.owner ? '★' : c.place + 'º', 'rank-place');
       if (c.place <= 3 && c.hits > 0) place.classList.add('podium-' + c.place);
       who.append(place, node('strong', c.nick));
       const label = node(
@@ -400,6 +408,7 @@ export function loadStageBoard(phase, root, active) {
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error();
       const data = await res.json();
+      await ownEntries(stage,data);
       if (data.editionVersion && data.editionVersion !== (stage.editionVersion ?? stage.version)) await loadRoster();
       if (!active()) return;
       if (target !== focusId) { refreshAgain = true; return; }
@@ -407,7 +416,7 @@ export function loadStageBoard(phase, root, active) {
       render(data);
       polled = true;
       if (active() && target && !scrolled) {
-        const button = $(target)?.querySelector('.wall-summary');
+        const button = $(target)?.querySelector('.wall-summary, summary');
         if (button) {
           button.focus({ preventScroll: true });
           button.scrollIntoView({ block: 'center' });

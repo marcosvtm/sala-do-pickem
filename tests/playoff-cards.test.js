@@ -75,7 +75,7 @@ test('manual ballot and optional bronze require legal picks, owner, a confirmed 
   assert.equal(read.settings.picks.bronze,null); assert.equal(read.settings.acceptedRulesVersion,'D1');
   assert.equal(read.settings.model,'manual'); assert.equal(read.settings.modelVersion,null);
   assert.deepEqual(read.settings.quarters,edition.quarters);
-  assert.equal((await (await api(single,'GET',null,randomUUID())).json()).owner,false);
+  assert.equal((await api(single,'GET',null,randomUUID())).status,403);
   assert.equal((await api(single,'PUT',{...body,revision:1},randomUUID())).status,403);
   const edit = await api(single,'PUT',{...body,revision:1},key);
   assert.equal(edit.status,200); assert.equal((await edit.json()).revision,2);
@@ -85,9 +85,7 @@ test('manual ballot and optional bronze require legal picks, owner, a confirmed 
   const conflict = await post({...body, id:randomUUID(), participantId:body.id});
   assert.equal(conflict.status,409); assert.equal((await conflict.json()).cardId,body.id);
   const publicCards = await (await api(cards+'&focus='+body.id)).json();
-  assert.equal(publicCards.cards.length,1); assert.equal(publicCards.cards[0].points,0);
-  assert.equal(publicCards.cards[0].score.participation,'achieved');
-  assert.equal(publicCards.cards[0].score.provisional,true);
+  assert.deepEqual(publicCards.cards,[{id:body.id,nick:body.nick,sealed:true}]);
 });
 
 test('reviewed installation requires the stored Stage 3 results and cannot replace an accepted quarterfinal draw', async t => {
@@ -120,7 +118,8 @@ test('pause and SQL clock protect writes, the exact deadline, previous phases an
   env.clock = edition.closesAt; assert.equal((await post(linked)).status,409);
   env.clock = null; assert.equal((await post(linked)).status,201);
   env.pause=PLAYOFF_ID; assert.equal((await api(single,'DELETE',{revision:1},key)).status,409);
-  assert.equal((await api(single)).status,200); env.pause=null;
+  assert.equal((await api(single)).status,403);
+  assert.equal((await api(single,'GET',null,key)).status,200); env.pause=null;
   env.now=edition.closesAt;
   assert.equal((await api(single,'PUT',{...linked,revision:1},key)).status,409);
   assert.equal((await api(single,'DELETE',{revision:1},key)).status,409);
@@ -134,7 +133,7 @@ test('pause and SQL clock protect writes, the exact deadline, previous phases an
 });
 
 test('scientific models require verified MD3 and MD5 series in the same edition; readback freezes the configuration', async t => {
-  const { db, body, api, single, post, fixture:{edition} } = setup(t);
+  const { db, body, key, api, single, post, fixture:{edition} } = setup(t);
   const teamIds = edition.quarters.flat();
   const fair = teamIds.map(() => teamIds.map(() => .5));
   const model = {stage:PLAYOFF_ID,id:'study',version:'test.v1',editionVersion:edition.editionVersion,
@@ -150,7 +149,7 @@ test('scientific models require verified MD3 and MD5 series in the same edition;
   await attachPlayoffModel(db,{...model,version:'test.v2',configuration:{variant:'B'}});
   assert.equal((await post(request)).status,200);
   assert.equal((await post({...request,state:{...request.state,picks:{...request.state.picks,bronze:null}}})).status,409);
-  const read = await (await api(single)).json();
+  const read = await (await api(single,'GET',null,key)).json();
   assert.equal(read.settings.modelVersion,'test.v1'); assert.deepEqual(read.settings.seriesModel.probabilities,{3:fair,5:fair});
   assert.deepEqual(read.settings.configuration,{variant:'A'});
 });

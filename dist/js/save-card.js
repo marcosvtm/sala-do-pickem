@@ -126,6 +126,7 @@ export function bindSaving(current, stage, receipt, onOwner, editing, onDeadline
     if (!secret) throw Error('Este navegador não tem a chave deste cartão. Confira o cartão no ranking.');
     const response = await fetch(recordUrl(), { cache: 'no-store', signal: AbortSignal.timeout(20000), headers: { 'X-Card-Key': secret } });
     if (response.status === 404) return null;
+    if (response.status === 403) throw Error('A chave deste navegador não corresponde a este cartão. Use o navegador em que salvou.');
     if (!response.ok) throw Error('Leitura do cartão indisponível.');
     const result = await response.json();
     if (result.id !== token || result.settings?.stage !== stage.id || !Number.isSafeInteger(result.revision) || result.revision < 1)

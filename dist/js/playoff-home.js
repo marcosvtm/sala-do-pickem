@@ -137,7 +137,9 @@ export async function startPlayoffHome(view, swissTemplate) {
   $('saveCard').before(saveSection);
   saveSection.append(summary,$('saveCard'));
   const intro = $('saveCard').querySelector('p');
-  intro.replaceChildren('Seu nick e suas escolhas ficam públicos no ', intro.querySelector('a'), '.');
+  const rankingLink = intro.querySelector('a');
+  rankingLink.href = phasePath('/ranking',id);
+  intro.replaceChildren('Seu nick aparece no ', rankingLink, '. Seus palpites e a configuração do modelo utilizado serão revelados publicamente após o fechamento das inscrições. Use este navegador para consultar e revisar seu cartão.');
   const rule = element('label','po-accept');
   const consent = element('input'); consent.type = 'checkbox';
   rule.append(consent,' Li e aceito o ');

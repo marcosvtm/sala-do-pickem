@@ -31,7 +31,7 @@ function rehearsal(t) {
   const fetcher = async url => url === futureAgendaConfig(PLAYOFF_ID).source ? Response.json(rows) : new Response(null,{status:503});
   const install = (overrides = {}) => applyPlayoffRelease(db,{...env,...overrides},clock.now,fetcher);
   const request = (path, init) => cardsApi(new Request('https://test.invalid/api/'+path,init),db,clock.now,fetcher);
-  const read = async path => (await request(path)).json();
+  const read = async path => (await request(path,path.startsWith('cards/') ? {headers:{'X-Card-Key':key}} : undefined)).json();
   const key = randomUUID();
   const picks = {q1:'g2_esports',q2:'fut_esports',q3:'vitality',q4:'furia',s1:'g2_esports',
     s2:'vitality',final:'g2_esports',bronze:'furia'};

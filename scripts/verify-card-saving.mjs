@@ -88,16 +88,18 @@ try {
     await message(page, 'Revisão 1 confirmada');
     const id = db.sqlite.prepare('SELECT id FROM cards WHERE nick=?').get(nick).id;
     const url = origin + '/api/cards/' + id + '?stage=' + edition.id;
-    const publicCard = async () => (await fetch(url)).json();
-    const unchanged = await publicCard();
-    assert.equal(unchanged.owner, undefined);
+    assert.equal((await fetch(url)).status,403);
+    const secret = await page.evaluate(k=>localStorage.getItem(k),'card-edit:'+edition.id+':'+id);
+    const ownCard = async () => (await fetch(url,{headers:{'X-Card-Key':secret}})).json();
+    const unchanged = await ownCard();
+    assert.equal(unchanged.owner, true);
     assert.equal(unchanged.edit_hash, undefined);
     assert.deepEqual(unchanged.settings.card, Array.from({ length: 10 }, (_, i) => i));
     await pick(page, 2, 10);
     await pick(page, 7, 11);
     await message(page, 'alterações não registradas');
     assert.equal(await page.locator('#saveButton').isEnabled(), true);
-    assert.deepEqual((await publicCard()).settings, unchanged.settings);
+    assert.deepEqual((await ownCard()).settings, unchanged.settings);
     await page.reload();
     await message(page, 'alterações não registradas');
     assert.equal(await page.locator('#saveButton').isEnabled(), true);
@@ -110,14 +112,14 @@ try {
       await modelPage.locator('#publishButton').click();
       if (await modelPage.locator('#confirmModel').isVisible()) await modelPage.locator('#confirmModelSave').click();
       await modelPage.locator('#publishButton').filter({ hasText: 'Modelo salvo' }).waitFor();
-      assert.deepEqual((await publicCard()).settings, unchanged.settings);
-      assert.equal((await publicCard()).revision, 1);
+      assert.deepEqual((await ownCard()).settings, unchanged.settings);
+      assert.equal((await ownCard()).revision, 1);
       await modelPage.close();
     }
     await send(page);
     await message(page, 'Revisão 2 confirmada');
-    assert.deepEqual((await publicCard()).settings.card, expected);
-    assert.equal((await publicCard()).revision, 2);
+    assert.deepEqual((await ownCard()).settings.card, expected);
+    assert.equal((await ownCard()).revision, 2);
 
     const other = await context.newPage();
     await open(other);
@@ -129,7 +131,7 @@ try {
     await message(page, 'Revisão 3 confirmada');
     await message(other, 'Outra aba');
     assert.equal(await other.locator('#saveButton').isEnabled(), false);
-    assert.equal((await publicCard()).settings.card[0], 13);
+    assert.equal((await ownCard()).settings.card[0], 13);
     await other.reload();
     await message(other, 'Outra aba');
     await other.close();
@@ -141,7 +143,7 @@ try {
     await context.setOffline(false);
     await page.locator('#checkCardReceipt').click();
     await message(page, 'alterações não registradas');
-    assert.equal((await publicCard()).revision, 3);
+    assert.equal((await ownCard()).revision, 3);
     // Simulate a response lost after the database committed. Verification recovers the accepted revision.
     await page.route('**/api/cards/' + id + '?*', async route => {
       if (route.request().method() !== 'PUT') return route.fallback();
@@ -150,8 +152,8 @@ try {
     });
     await send(page);
     await message(page, 'Revisão 4 confirmada');
-    assert.equal((await publicCard()).settings.card[0], 14);
-    assert.equal((await publicCard()).revision, 4);
+    assert.equal((await ownCard()).settings.card[0], 14);
+    assert.equal((await ownCard()).revision, 4);
     await page.unroute('**/api/cards/' + id + '?*');
 
     await open(page, home + '&editar=' + id);
@@ -160,7 +162,7 @@ try {
     await message(page, 'alterações não registradas');
     await send(page);
     await page.waitForURL('**/ranking?fase=stage-2#' + id);
-    assert.equal((await publicCard()).revision, 5);
+    assert.equal((await ownCard()).revision, 5);
     await open(page);
     await message(page, 'Revisão 5 confirmada');
     // Only the accepted request snapshot may be shown as saved, even if the editor changes during the round trip.
@@ -180,8 +182,8 @@ try {
     await pick(page, 0, 13);
     held.resolve();
     await message(page, 'alterações não registradas');
-    assert.equal((await publicCard()).settings.card[0], 12);
-    assert.equal((await publicCard()).revision, 6);
+    assert.equal((await ownCard()).settings.card[0], 12);
+    assert.equal((await ownCard()).revision, 6);
     await page.unroute(route);
     if (width === 390) {
       const wrong = await browser.newContext({ viewport: { width, height: 850 } });
@@ -200,7 +202,7 @@ try {
     paused = true;
     await send(page);
     await message(page, 'pausado');
-    assert.equal((await publicCard()).revision, 6);
+    assert.equal((await ownCard()).revision, 6);
     paused = false;
     await page.reload();
     await message(page, 'alterações não registradas');
@@ -208,8 +210,8 @@ try {
     now = cutoff;
     await page.locator('#confirmSave').click();
     await message(page, 'Prazo encerrado');
-    assert.equal((await publicCard()).revision, 6);
-    assert.equal((await publicCard()).settings.card[0], 12);
+    assert.equal((await ownCard()).revision, 6);
+    assert.equal((await ownCard()).settings.card[0], 12);
     await context.close();
     console.log(width + 'px: independent reads, direct/explicit edits, reload, conflict, offline, lost response, in-flight edit, pause and cutoff passed.');
   }

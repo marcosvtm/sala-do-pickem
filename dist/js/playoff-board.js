@@ -1,3 +1,4 @@
+import { lockedRow, ownEntries, nextRead } from './card-privacy.js';
 import { names as modelNames, mixDescription } from './playoff-models.js';
 import { editKey } from './card-access.js';
 import { teamMark } from './team-mark.js';
@@ -28,17 +29,23 @@ export function playoffBoard(phase,root,active) {
   const opened = new Set();
   function pause() { clearTimeout(timer); controller?.abort(); }
   function row(card,teams,canEdit) {
+    if (card.sealed) {
+      const entry = lockedRow(card);
+      entry.open = opened.has(card.id) || card.id === focus;
+      entry.ontoggle = () => entry.open ? opened.add(card.id) : opened.delete(card.id);
+      return entry;
+    }
     const entry = el('details'), summary = el('summary');
     entry.id = card.id;
     entry.open = opened.has(card.id) || card.id === focus;
     entry.ontoggle = () => entry.open ? opened.add(card.id) : opened.delete(card.id);
     summary.append(el('b',card.place ? card.place+'º' : '—'),el('strong',card.nick),
-      el('b',card.points == null ? 'Em revisão' : card.points+' / 15 pts'));
+      el('b',card.owner ? 'Seu cartão' : card.points == null ? 'Em revisão' : card.points+' / 15 pts'));
     entry.append(summary);
     const grid = el('div','','po-pick-grid');
     for (const [key,label] of Object.entries(names)) {
       const pick = card.settings?.picks?.[key], team = teams.get(pick);
-      const item = el('div'), state = card.score?.positions?.[key] ?? 'unknown';
+      const item = el('div'), state = card.score?.positions?.[key] ?? (card.owner ? (pick ? 'pending' : 'unpicked') : 'unknown');
       const mark = el('span');
       if (team) {
         const img = new Image(26,26); img.src = teamMark(team.logo); img.alt = '';
@@ -65,6 +72,7 @@ export function playoffBoard(phase,root,active) {
     pause();
     const req = controller = new AbortController();
     refresh.disabled = true;
+    let delay = 60000;
     try {
       const query = focus ? 'focus='+encodeURIComponent(focus) : 'page='+page;
       const get = async path => {
@@ -73,15 +81,17 @@ export function playoffBoard(phase,root,active) {
         return r.json();
       };
       const [data,edition] = await Promise.all([get('/api/cards?stage='+phase.id+'&'+query),get('/api/playoffs/edition')]);
+      await ownEntries(phase,data,req.signal);
+      delay = nextRead(data);
       if (!active() || req.signal.aborted) return;
       if (data.editionVersion !== edition.editionVersion) throw Error();
       const teams = new Map(edition.teams.map(t=>[t.id,t]));
       page = data.page;
       prev.hidden = !page; next.hidden = !data.hasMore;
       const editable = data.serverTime < data.closesAt && !data.writesPaused;
-      info.textContent = (data.finished ?? 0)+' de 8 resultados oficiais · 2 pontos por acerto nas quartas, semis e final. O bronze vale 1 ponto.' +
+      info.textContent = data.sealed ? (data.writesPaused ? 'Envio pausado. ' : '') + 'Os palpites serão revelados após o fechamento das inscrições.' : (data.finished ?? 0)+' de 8 resultados oficiais · 2 pontos por acerto nas quartas, semis e final. O bronze vale 1 ponto.' +
         (data.stale ? ' Última leitura disponível.' : '') + (editable ? ' Inscrições abertas.' : '');
-      const sig = JSON.stringify([data.cards.map(c=>[c.id,c.revision,c.place,c.points,c.score]),editable]);
+      const sig = JSON.stringify([data.cards.map(c=>[c.id,c.nick,c.sealed,c.owner,c.revision,c.place,c.points,c.score]),editable]);
       if (signature !== sig) {
         list.replaceChildren(...data.cards.map(c=>row(c,teams,editable)));
         if (!data.cards.length) list.append(el('p','Ainda não há cartões registrados nos playoffs.'));
@@ -98,10 +108,11 @@ export function playoffBoard(phase,root,active) {
     } finally {
       if (req === controller && active() && !req.signal.aborted) {
         refresh.disabled = false;
-        timer = setTimeout(()=>{ if (!document.hidden) load(); },60000);
+        timer = setTimeout(()=>{ if (!document.hidden) load(); },delay);
       }
     }
   }
+  window.addEventListener('pageshow',e=>{if(e.persisted && active()) load();});
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden && active()) load(); });
   refresh.onclick = load;
   prev.onclick = () => { if (page > 0) { page--; load(); } };

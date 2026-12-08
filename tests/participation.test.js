@@ -51,7 +51,8 @@ test('an original receipt recovers the same participant across stages and device
     assert.equal((await query(route, 'POST', headers, card)).status, 201);
     assert.equal((await query(route, 'POST', headers, card)).status, 200);
     assert.equal((await query(route, 'POST', headers, make(randomUUID(), 'Duplicado', settings))).status, 409);
-    assert.equal((await query(route, 'POST', {}, make(randomUUID(), 'Antigo', settings))).status, 201);
+    assert.equal((await query(route, 'POST', {'X-Card-Key':randomUUID()}, make(randomUUID(), 'Antigo', settings))).status, 201);
+    now = s2.closesAt;
     const ranking = await (await query('ranking/geral')).json();
     assert.equal(ranking.rows.length, 2);
     const player = ranking.rows.find(p => p.id === ids.first);
@@ -98,7 +99,7 @@ test('choosing a public participant links a new stage without granting edit acce
   const directory = () => submit('stage/participants?stage=' + second.id).then(res => res.json());
   try {
     const old = body('mr.K'), other = body('mrk');
-    for (const entry of [old, other]) assert.equal((await submit('cards', 'POST', entry)).status, 201);
+    for (const entry of [old, other]) assert.equal((await submit('cards', 'POST', entry, randomUUID())).status, 201);
     db.sqlite.prepare('UPDATE cards SET participant_id=NULL WHERE id=?').run(old.id);
     assert.equal((await directory()).participants.length, 2);
     assert.deepEqual((await directory()).participants.find(p => p.id === old.id), { id: old.id, nick: 'mr.K', cardId: null });

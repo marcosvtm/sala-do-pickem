@@ -1,3 +1,4 @@
+import { lockIcon, revealNote } from './card-privacy.js';
 import { thumbnails } from './rank-thumbnails.js';
 import { majorPhases as phases } from './major-phases.js';
 import { loadStageBoard } from './wall.js';
@@ -117,6 +118,24 @@ function initOverall(active) {
         const state = phaseState(data.stages.find(s => s.id === p.id), card);
         const score = row.insertCell();
         score.className = 'stage-score' + (card ? '' : ' unplayed');
+        if (card?.sealed) {
+          const lock = element('button',undefined,'rank-absent');
+          lock.id = 'sealed-' + player.id + '-' + p.key;
+          lock.append(lockIcon());
+          mini.hint(lock,p.name+' · '+revealNote);
+          score.append(lock);
+          const mobile = element('span',undefined,'rank-lock-mobile');
+          mobile.append(lockIcon());
+          mobile.setAttribute('role','img');
+          mobile.setAttribute('aria-label',p.name+' · '+revealNote);
+          nick.append(mobile);
+          const item = element('li',undefined,'mini-rail');
+          const note = element('span','Sigiloso até o fechamento','mini-belt');
+          note.prepend(lockIcon());
+          item.append(element('b',p.name,'mini-name'),note);
+          list.append(item);
+          continue;
+        }
         if (state === 'Sem cartão') score.append(absentScore('absent-' + player.id + '-' + p.key));
         else score.textContent = state;
         if (state === 'Futura') continue;
@@ -171,6 +190,7 @@ function initOverall(active) {
       restoreLink();
     }
   }
+  let transition;
   async function refresh() {
     if (busy) return;
     busy = true;
@@ -179,7 +199,11 @@ function initOverall(active) {
     try {
       const res = await fetch('/api/ranking/geral?page=' + page, { cache: 'no-store' });
       if (!res.ok) throw Error();
-      render(await res.json());
+      const data = await res.json();
+      render(data);
+      clearTimeout(transition);
+      const left = Math.min(...data.stages.filter(s=>s.picksOpen || s.writesPaused).map(s=>s.closesAt-data.serverTime));
+      if (left > 0 && left < 65000) transition = setTimeout(()=>{if(active() && !document.hidden) refresh();},left+150);
     } catch {
       $('rankingStatus').textContent = 'Não foi possível atualizar o ranking. Tente novamente.';
     } finally {
@@ -191,6 +215,7 @@ function initOverall(active) {
   $('nextRank').onclick = () => { page++; refresh(); };
   $('reloadRanking').onclick = refresh;
   setInterval(() => { if (!document.hidden && active()) refresh(); }, 60000);
+  window.addEventListener('pageshow',e=>{if(e.persisted && active()) refresh();});
   document.addEventListener('visibilitychange', () => { if (!document.hidden && active()) refresh(); });
   return refresh;
 }

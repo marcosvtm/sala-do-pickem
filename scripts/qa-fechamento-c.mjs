@@ -14,7 +14,7 @@ import { parseFutureAgenda } from '../server/future-agenda.js';
 import pgl from '../preview/playoffs/fontes/pgl.json' with {type:'json'};
 import {defaults,newDraft} from '../dist/js/state.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const {db,edition,now}=homeFixture();
+const {db,edition,now,picks}=homeFixture();
 const study=JSON.parse(await readFile(process.env.STUDY_JSON||new URL('../../../Playoffs/entrega/estudo-playoffs.json',import.meta.url)));
 edition.editionVersion='sg26-playoffs.v1';
 storeFixture(db,{...edition,neutral:true,model:study});
@@ -63,7 +63,16 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,host,r));
 origin='http://'+host+':'+server.address().port;
 if(process.argv.includes('--preview')) {
-  const url = origin+'/modelos?fase=playoffs';
+  const privacy=process.argv.includes('--sigilo');
+  if (privacy) {
+    const person=db.sqlite.prepare('SELECT id,nick FROM cards ORDER BY nick LIMIT 1').get();
+    const response=await fetch(origin+'/api/cards?stage='+edition.id,{method:'POST',
+      headers:{'Content-Type':'application/json','X-Card-Key':crypto.randomUUID()},
+      body:JSON.stringify({id:crypto.randomUUID(),nick:person.nick,participantId:person.id,state:{
+        stage:edition.id,picks,model:'manual',editionVersion:edition.editionVersion,rulesVersion:'D1',acceptedRulesVersion:'D1'}})});
+    assert.equal(response.status,201);
+  }
+  const url = origin+(privacy?'/ranking':'/modelos?fase=playoffs');
   assert.equal((await fetch(url)).status,200);
   console.log('Local',url);
   await new Promise(resolve=>server.once('close',resolve));

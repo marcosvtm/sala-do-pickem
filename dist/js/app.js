@@ -66,9 +66,9 @@ export async function startSwissEdition(edition, view) {
     const res =
       editKey(stage, editId) &&
       (await fetch(phasePath('/api/cards/' + encodeURIComponent(editId), stage.id), {
-        cache: 'no-store',
+        cache: 'no-store', headers:{ 'X-Card-Key':editKey(stage,editId) },
       }));
-    if (res?.ok) editingCard = await res.json();
+    if (res?.ok) { const own = await res.json(); if (own.owner) editingCard = own; }
     if (!editingCard || editingCard.serverTime >= editingCard.closesAt) {
       if (view.active()) location.replace(phasePath('/ranking#' + encodeURIComponent(editId), stage.id));
       return;
@@ -104,13 +104,10 @@ export async function startSwissEdition(edition, view) {
       receipt.token &&
       !entry.hash.startsWith('#c=')
     ) {
-      const res = await fetch(
-        phasePath('/api/cards?focus=' + encodeURIComponent(receipt.token), stage.id)
-      );
-      if (res.ok) {
-        const wall = await res.json();
-        saved = wall.cards.find((card) => card.id === receipt.token)?.settings;
-      }
+      const key = editKey(stage,receipt.token);
+      const res = await fetch(phasePath('/api/cards/'+encodeURIComponent(receipt.token),stage.id),
+        {cache:'no-store',headers:key ? {'X-Card-Key':key} : {}});
+      if (res.ok) saved = (await res.json()).settings;
     }
     if (saved && validate(saved, { draft: true, stageId: stage.id })) {
       state = saved;

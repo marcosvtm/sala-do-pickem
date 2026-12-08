@@ -27,7 +27,7 @@ const date = (ms) =>
 export function bindCommunityModels(stage, $) {
   let modelsPage = 0,
     loadingModels = false,
-    modelsVersion;
+    modelsVersion, sealed;
   async function refreshModels(stageId) {
     if (loadingModels) return;
     loadingModels = true;
@@ -38,6 +38,7 @@ export function bindCommunityModels(stage, $) {
       if (!res.ok) throw Error();
       const data = await res.json(),
         sig = JSON.stringify([modelsPage, data]);
+      sealed = data.sealed;
       if (sig !== modelsVersion) {
         const rows = data.models.map((m) => {
           const row = node('div', undefined, 'saved-model-row'),
@@ -63,7 +64,7 @@ export function bindCommunityModels(stage, $) {
             : [
                 node(
                   'p',
-                  'Os modelos aparecem aqui quando alguém salva um modelo ou um cartão.',
+                  'Ainda não há modelos públicos nesta fase.',
                   'hint'
                 ),
               ])
@@ -113,6 +114,9 @@ export function bindCommunityModels(stage, $) {
     }
   }
   comparison.addEventListener('toggle', compare);
+  document.addEventListener('phase-card-writes',({detail})=>{
+    if (sealed && detail?.id===stage.id && detail.status==='locked') refreshModels(stage.id);
+  });
   document.addEventListener('model-published', ({ detail }) => { if (detail === stage.id) refresh(); });
   return {
     show: refresh,

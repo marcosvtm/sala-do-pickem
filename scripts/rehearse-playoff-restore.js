@@ -37,6 +37,11 @@ export async function rehearsePlayoffRestore(db, snapshot, checkpoint) {
   async function compare(){
     for (const row of old) {
       const response = await api('/'+row.id);
+      if (now < closesAt) {
+        assert.equal(response.status,403);
+        assert.equal((await response.json()).settings,undefined);
+        continue;
+      }
       assert.equal(response.status,200);
       const card = await response.json();
       assert.equal(card.id,row.id);
