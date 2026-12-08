@@ -1,11 +1,12 @@
 // Isolate Chrome's synthesized click from the ranking/scenario engine.
 import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const chrome=await chromium.launch({executablePath:process.env.CHROME_PATH});
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8').replaceAll('\r\n','\n');
-const original=read('../../dist/js/playoff-axis.js');
+const original=execFileSync('git',['show','8d60962:dist/js/playoff-axis.js'],{encoding:'utf8'});
 const revised=read('revisada.html');
 const v70=revised.replace(/function draw\(board,[\s\S]*?(?=function mountPlayoffAxis)/,original.slice(original.indexOf('function connection('),original.indexOf('export function mountPlayoffAxis')))
   .replace('for (const k of keys) resize.observe(panels[k]);','')

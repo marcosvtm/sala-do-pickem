@@ -17,10 +17,6 @@ const marks = Object.fromEntries([...teams.map(t=>t.logo),'singapore-trophy-mark
 const js = file=>read('../../dist/js/'+file+'.js').replaceAll('export ','');
 const axis = js('playoff-axis')
   .replace(/import \{ PLAYOFF_POSITIONS[\s\S]*?from '.\/team-mark.js';/,'const keys=PLAYOFF_POSITIONS;')
-  .replace(/function connection\([\s\S]*?(?=function mountPlayoffAxis)/,read('geometry.js')+'\n')
-  .replace('resize.observe(board);','resize.observe(board); for (const k of keys) resize.observe(panels[k]);')
-  .replaceAll('draw(board,svg,panels,state,null);','draw(board,svg,panels,state,null,pairs);')
-  .replaceAll('draw(board,svg,panels,state,plan)', 'draw(board,svg,panels,state,plan,pairs)')
   .replace(/  if \(!document.querySelector\('link[\s\S]*?\n  }/,'')
   .replace("trophy.src = '/assets/singapore-trophy-mark.svg';","trophy.src = teamMark('singapore-trophy-mark.svg');");
 if(axis.includes("css.href")||axis.includes('function connection('))throw Error('Fonte divergente');
@@ -31,4 +27,4 @@ const html = read('shell.html').replace('/*BASE*/',()=>styles)
     'const teamMark = file => ('+JSON.stringify(marks)+')[file];',
     js('playoffs'),js('playoff-drag'),axis,read('scenarios.js')
   ].join('\n'));
-writeFileSync(new URL('revisada.html',import.meta.url),html);
+writeFileSync(new URL(process.argv.includes('--integrated') ? '../../.local/integrated-axis.html' : 'revisada.html',import.meta.url),html);

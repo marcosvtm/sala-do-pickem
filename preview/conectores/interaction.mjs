@@ -10,7 +10,7 @@ try {
     const p=await chrome.newPage({viewport:{width,height:touch?844:900},hasTouch:touch,isMobile:touch});
     p.setDefaultTimeout(4500);
     p.on('pageerror',err=>errors.push(err.message));
-    await p.goto(new URL('revisada.html',import.meta.url).href);
+    await p.goto(new URL(process.argv.includes('--integrated') ? '../../.local/integrated-axis.html' : 'revisada.html',import.meta.url).href);
     const use=async name=>p.selectOption('#test',name);
     const row=(key,slot=0)=>p.locator('.pa-'+key+' [data-slot="'+slot+'"]');
     const kind=key=>p.locator('.pa-'+key).getAttribute('data-kind');

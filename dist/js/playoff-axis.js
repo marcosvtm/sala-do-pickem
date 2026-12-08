@@ -152,52 +152,54 @@ function laurel() {
   return leaf;
 }
 
-function connection(a,b,from,to,mobile) {
-  const warm = isBronze(to);
-
-  if (mobile) {
-    const left = from === 's1' || to === 's1';
-    if (from.startsWith('q')) {
-      const x = left ? a.left : a.right;
-      return 'M'+x+' '+a.cy+'H'+(x+(left?-7:7))+'V'+b.cy+'H'+x;
-    }
-    const x = a.cx + (left?-1:1)*(warm?a.width*.46:a.width*.38);
-    return 'M'+x+' '+a.bottom+'V'+(left?b.first:b.last)+'H'+(left?b.left:b.right);
-  }
-  const right = b.cx > a.cx;
-  const semi = from.startsWith('s');
-  const x = right ? a.right : a.left;
-  const end = semi ? (right ? b.rowLeft : b.rowRight) : (right ? b.left : b.right);
-  const target = semi ? (right ? b.first : b.last) : b.cy;
-  if (warm) {
-    // Route both losing paths below the semis, clear of the direct title path.
-    const corner = x + (right ? -1 : 1) * a.width * .25;
-    return 'M'+corner+' '+a.bottom+'V'+target+'H'+end;
-  }
-  const start = semi ? Math.min(target,a.bottom-12) : a.cy;
-  return 'M'+x+' '+start+'H'+((x+end)/2)+'V'+target+'H'+end;
-}
-
-function draw(board,svg,panels,state,plan) {
-  const box = board.getBoundingClientRect();
+function draw(board, svg, panels, state, plan, pairs) {
+  const bounds = board.getBoundingClientRect();
   const boxes = {};
-  for (const [key,el] of Object.entries(panels)) {
-    if (awards[key]) continue;
-    const r = el.getBoundingClientRect(), left = r.left-box.left, top = r.top-box.top;
-    const rows = [0,1].map(slot=>el.querySelector('[data-slot="'+slot+'"]').getBoundingClientRect());
-    const mid = row=>row.top-box.top+row.height/2;
-    boxes[key] = {left,top,first:mid(rows[0]),last:mid(rows[1]),rowLeft:rows[0].left-box.left,
-      rowRight:rows[1].right-box.left,width:r.width,right:left+r.width,bottom:top+r.height,cx:left+r.width/2,cy:top+r.height/2};
+  for (const key of keys) {
+    const el = panels[key], r = el.getBoundingClientRect();
+    const rows = [...el.querySelectorAll('[data-slot]')].map(row => {
+      const rect = row.getBoundingClientRect();
+      return rect.top + rect.height/2 - bounds.top;
+    });
+    boxes[key] = { left:r.left-bounds.left, right:r.right-bounds.left, top:r.top-bounds.top,
+      bottom:r.bottom-bounds.top, rows, mid:(rows[0]+rows[1])/2 };
   }
-  const mobile = boxes.q1.cx === boxes.s1.cx || Math.abs(boxes.q1.cx-boxes.s1.cx) < 1;
+  const mobile = Math.abs(boxes.q1.left-boxes.s1.left)<1;
+  const effective = plan?.next ?? state;
   const route = plan ? [...plan.steps,plan.to] : [];
   svg.replaceChildren(...edges.map(([from,to]) => {
+    const a = boxes[from], b = boxes[to], warm = to === 'bronze';
+    const quarter = from.startsWith('q');
+    const left = (quarter ? to : from) === 's1', sign = left ? 1 : -1;
+    const slot = quarter ? (Number(from[1])-1)%2 : left ? 0 : 1;
+    const id = axisSeats(pairs,effective,to)[slot];
+    const index = id ? axisSeats(pairs,effective,from).indexOf(id) : -1;
+    const defined = index >= 0;
+    const width = a.right-a.left, outer = left ? a.left : a.right;
+    const start = left ? a.right : a.left, end = left ? b.left : b.right;
+    let points;
+    if (mobile && quarter) {
+      // One exterior rail per column. The adjacent quarter takes the short gap.
+      const rail = outer-sign*7, stem = outer+sign*width*.25;
+      points = slot ? [[stem,a.bottom],[stem,b.top]] :
+        [[outer,a.mid],[rail,a.mid],[rail,b.mid],[outer,b.mid]];
+    } else if (mobile || warm) {
+      // The v70 lower exits keep third place separate from the title.
+      const x = mobile ? outer+sign*width*(warm ? .04 : .12) : start-sign*width*.25;
+      points = [[x,a.bottom],[x,b.rows[slot]],[end,b.rows[slot]]];
+    } else {
+      const y = defined ? a.rows[index] : a.mid;
+      const target = defined ? b.rows[slot] : b.mid+(quarter ? (slot ? 4 : -4) : 0);
+      const mid = (start+end)/2, level = (y+target)/2;
+      // A horizontal stroke fits inside both rows for small offsets.
+      points = Math.abs(y-target)<=18 ? [[start,level],[end,level]] :
+        [[start,y],[mid,y],[mid,target],[end,target]];
+    }
     const path = document.createElementNS('http://www.w3.org/2000/svg','path');
     const active = route.includes(from) && route[route.indexOf(from)+1] === to;
-    const done = state.picks[from] || (to === 'bronze' && state.losses[from]);
-    path.setAttribute('class',[isBronze(to)?'pa-warm':'',done?'pa-done':'',active?'pa-route':
+    path.setAttribute('class',[warm?'pa-warm':'',defined?'pa-done':'',active?'pa-route':
       plan?.replaced.includes(from)?'pa-broken':''].join(' '));
-    path.setAttribute('d',connection(boxes[from],boxes[to],from,to,mobile));
+    path.setAttribute('d','M'+points.join('L'));
     path.dataset.edge = from+'-'+to;
     return path;
   }));
@@ -369,7 +371,7 @@ export function mountPlayoffAxis(root, data) {
     }
     resetMove();
     status.textContent = message || hint();
-    draw(board,svg,panels,state,null);
+    draw(board,svg,panels,state,null,pairs);
     if (notify) options.onChange?.({...state.picks},{...state.fixed});
   }
 
@@ -436,7 +438,7 @@ export function mountPlayoffAxis(root, data) {
       status.textContent = 'Prévia · '+subject+' → '+names[to]+'. '+steps.map(k => names[k]+(k===loss?' (derrota)':' (vitória)')).join(' → ')+
         (replaced.length?'. Muda '+replaced.map(k => names[k]).join(', ')+'.':'.');
     } else status.textContent = hint();
-    draw(board,svg,panels,state,plan);
+    draw(board,svg,panels,state,plan,pairs);
   }
   function selectSource() {
     preview(null);
@@ -510,8 +512,9 @@ export function mountPlayoffAxis(root, data) {
     if (!active) draggingTeam = null;
   });
   dragObserver.observe(board,{attributes:true,subtree:true,attributeFilter:['class']});
-  const resize = new ResizeObserver(() => draw(board,svg,panels,state,plan));
+  const resize = new ResizeObserver(() => draw(board,svg,panels,state,plan,pairs));
   resize.observe(board);
+  for (const k of keys) resize.observe(panels[k]);
   paint(null,false);
   return {
     update(patch) {

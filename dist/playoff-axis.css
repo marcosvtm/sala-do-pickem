@@ -24,12 +24,13 @@
   background: radial-gradient(ellipse at 50% 46%, #20282d, var(--panel) 65%);
 }
 .pa-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; z-index: -1 }
-.pa-links path { stroke: #57666f; stroke-width: 1.5; vector-effect: non-scaling-stroke }
-.pa-links .pa-done { stroke: #82965a }
-.pa-links .pa-warm { stroke: #997557; stroke-dasharray: 5 5 }
-.pa-links .pa-warm.pa-done { stroke: #bc956e }
-.pa-links .pa-broken { stroke: #e5a68e; stroke-width: 2; stroke-dasharray: 2 4 }
-.pa-links .pa-route { stroke: var(--acid); stroke-width: 3; stroke-dasharray: 8 4 }
+.pa-links path { stroke: #627078; stroke-linejoin: round; stroke-width: 1.5; vector-effect: non-scaling-stroke }
+.pa-links .pa-done { stroke: #9fb96b; stroke-width: 2 }
+.pa-links .pa-warm { stroke: #886e59; stroke-dasharray: 5 5 }
+.pa-links .pa-warm.pa-done { stroke: var(--pa-bronze) }
+.pa-links .pa-broken { stroke: #e5a68e; stroke-width: 2; opacity: .7 }
+.pa-links .pa-broken.pa-warm { stroke-dasharray: 2 4 }
+.pa-links .pa-route { stroke: var(--acid); stroke-width: 3 }
 .pa-links .pa-route.pa-warm { stroke: var(--pa-bronze); stroke-dasharray: 6 4 }
 .pa-step, .pa-node { position: absolute; transform: translate(-50%,-50%); margin: 0 }
 .pa-step { text-transform: uppercase; letter-spacing: .13em; font-weight: 750; white-space: nowrap }
