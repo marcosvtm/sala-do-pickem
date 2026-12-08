@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Partidas · Prévia interativa PL-08</title>
+<style>
+/*BASE*/
+.pa-links path {stroke:#627078;stroke-linejoin:round}
+.pa-links .pa-done {stroke:#9fb96b;stroke-width:2}
+.pa-links .pa-warm {stroke:#886e59;stroke-dasharray:5 5}
+.pa-links .pa-warm.pa-done {stroke:var(--pa-bronze)}
+.pa-links .pa-route:not(.pa-warm),.pa-links .pa-broken:not(.pa-warm) {stroke-dasharray:none}
+.pa-links .pa-route {stroke:var(--acid);stroke-width:3}
+.pa-links .pa-route.pa-warm {stroke:var(--pa-bronze);stroke-dasharray:6 4}
+.pa-links .pa-broken {stroke-width:2;opacity:.7}
+.lab {padding:20px 0 36px}
+.lab-bar {display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.lab-bar label {font-weight:700;font-size:.88rem}
+.lab-bar select {max-width:100%;width:auto;flex:1 1 230px}
+.lab-bar button {font-size:.85rem;min-height:44px}
+.lab .kicker {margin:0 0 11px}
+.lab p {font-size:.84rem;color:var(--muted);margin:10px 0}
+@media(max-width:620px){.lab-bar {gap:6px}.lab-bar select {flex-basis:100%}.lab-bar button {flex:auto}}
+</style>
+<main class="wrap lab">
+<div class="kicker"><i></i>Broxinhas · Prévia isolada · PL-08</div>
+<div class="lab-bar">
+<label for="test">Cenário</label>
+<select id="test">
+<option value="ex1">G2 e FURIA na final</option>
+<option value="ex2">FUT e Vitality na final</option>
+<option value="top">G2 e Vitality na final</option>
+<option value="bottom">FUT e FURIA na final</option>
+<option value="empty">Chave em branco</option>
+<option value="partial">Duas quartas definidas</option>
+<option value="quarters">Quatro quartas definidas</option>
+<option value="one">Uma semifinal definida</option>
+<option value="full">Final, bronze e pódio</option>
+<option value="mixed">Oficial simulado, hipótese, fixação e projeção</option>
+<option value="project">Favoritos do Modelo IA</option>
+</select>
+<button class="outline" id="restart">Repor cenário</button>
+<button class="outline" id="feed">Simular resultado da Q1</button>
+</div>
+<p id="note" role="status">Demonstração local. Todos os resultados são fictícios. Nenhuma escolha é salva.</p>
+<div id="axis"></div>
+<p>Experimente mudar o vencedor de uma semifinal ou arrastar um escudo até a final. Use “Desfazer” para voltar um passo. A projeção usa o Modelo IA dos playoffs.</p>
+</main>
+<script type="module">
+/*MODULES*/
+</script>
+</html>
