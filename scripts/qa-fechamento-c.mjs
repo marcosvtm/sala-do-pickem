@@ -56,12 +56,19 @@ const server=createServer(async(req,res)=>{
     const name=({'/':'index.html','/partidas':'index.html','/modelos':'index.html','/ranking':'ranking.html'})[u.pathname]||decodeURIComponent(u.pathname.slice(1));
     const path=resolve(root,name);
     if(!path.startsWith(resolve(root)+sep)||!mime[extname(path)]||path.startsWith(resolve(root,'server')+sep))return res.writeHead(404).end();
-    if(!assets.has(name))assets.set(name,await readFile(path));
+    if(process.argv.includes('--preview') || !assets.has(name))assets.set(name,await readFile(path));
     res.writeHead(200,{'Content-Type':mime[extname(path)],'Cache-Control':'no-cache'}).end((baseline&&baseFiles.get(name))||assets.get(name));
   } catch(e){if(e.code!=='ENOENT')console.error(e.message);res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,host,r));
 origin='http://'+host+':'+server.address().port;
+if(process.argv.includes('--preview')) {
+  const url = origin+'/modelos?fase=playoffs';
+  assert.equal((await fetch(url)).status,200);
+  console.log('Local',url);
+  await new Promise(resolve=>server.once('close',resolve));
+  process.exit(0);
+}
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
 console.log('QA',cpus()[0].model,process.version,browser.version(),new Date().toISOString());
 const errors=[];
@@ -118,7 +125,7 @@ await go('/modelos?fase=stage-1');
 await el('button.strength-row').first().waitFor();
 data.swissDuel=await el('#duel .duel-row').first().ariaSnapshot();
 data.swissAX=(await el('button.strength-row').first().ariaSnapshot()).slice(0,260);
-await tab('playoffs');await el('.po-editor').waitFor();
+await tab('playoffs');await el('#tile-custom').click();await el('.po-editor').waitFor();
 const duel=el('.po-duel-result').last();
 await el('.po-duel select').last().selectOption('5');
 data.duelAX=await duel.ariaSnapshot();
@@ -130,11 +137,11 @@ await tab('stage-1'); await el('button.strength-row').first().waitFor();await ta
 data.mixBack=await el('.po-editor .mix-vrs input[type=number]').inputValue();
 if(width===390){
   await el('.po-editor form input').fill('Modelo QA');
-  await el('.po-editor form button').click();
+  await el('.po-editor form button.outline').click();
   await el('.po-editor dialog .primary').click();
   await p.getByText(/salvo e conferido/).waitFor();
 }
-await el('.po-editor a.primary').click();await el('#playoffsModel').waitFor();
+await el('.po-editor .po-actions .primary').click();await el('header .brand').click();await el('#playoffsModel').waitFor();
 const model=el('#playoffsModel'),metric=el('.po-compact .big');
 data.selected=await model.inputValue();
 const pick=()=>el('.po-picked').count();

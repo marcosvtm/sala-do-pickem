@@ -3,7 +3,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE);
-const port=5200+process.pid%1000,origin='http://127.0.0.1:'+port;
+const port=15200+process.pid%1000,origin='http://127.0.0.1:'+port;
 const srv=spawn(process.execPath,['preview/playoffs/serve-home.mjs',String(port)],{windowsHide:true,env:{...process.env,PO_REFS:'1'},stdio:['ignore','pipe','inherit']});
 let browser;
 try {
@@ -19,7 +19,7 @@ try {
     const go=path=>p.goto(origin+path);
     const loc=x=>p.locator(x);
     await go('/modelos?fase=playoffs');
-    await loc('.po-editor').waitFor();
+    await loc('.po-model-list').waitFor();
     assert.equal(await loc('.po-model-list .model-tile').count(),6);
     assert(await loc('#po-weight-study').isDisabled());
     for(const width of [320,360,390,768,920,1280,w]){
@@ -27,13 +27,17 @@ try {
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);
     }
     for(const k of ['vrs','hltv','elo']){
-      await loc('.po-model-list a[href$="='+k+'"]').click();
+      await loc('#tile-'+k).click();
+      assert.equal(new URL(p.url()).pathname,'/modelos');
+      assert.equal(await loc('#tile-'+k).getAttribute('aria-pressed'),'true');
+      await loc('header .brand').click();
       await loc('#playoffsModel').waitFor();
       assert.equal(await loc('#playoffsModel').inputValue(),k);
       await loc('.po-suggest').click();await p.getByText('Aplicar ao rascunho').click();
       assert.equal(await loc('.po-picked').count(),8);
-      await go('/modelos?fase=playoffs');await loc('.po-editor').waitFor();
+      await go('/modelos?fase=playoffs');await loc('.po-model-list').waitFor();
     }
+    await loc('#tile-custom').click();
     await loc('.po-editor .mix-vrs input[type=number]').fill('77');
     await loc('.po-editor summary').first().click();
     await loc('.po-editor details input').nth(1).fill('9');
@@ -41,11 +45,11 @@ try {
     const a=await values();
     await loc('.po-duel select').last().selectOption('5');assert.notEqual(await values(),a);
     await loc('.po-editor form input').fill('Local '+w);
-    await loc('.po-editor form button').click();await loc('.po-editor dialog .primary').click();
+    await loc('.po-editor form button.outline').click();await loc('.po-editor dialog .primary').click();
     await p.getByText(/salvo e conferido/).waitFor();
     await loc('.po-community summary').first().click();
     await loc('.po-community button').first().waitFor();
-    await loc('.po-editor a.primary').click();
+    await loc('.po-editor .po-actions .primary').click();await loc('header .brand').click();
     await loc('#playoffsModel').waitFor();assert.equal(await loc('#playoffsModel').inputValue(),'custom');
     await loc('.po-suggest').click();await p.getByText('Aplicar ao rascunho').click();
     await loc('.po-save summary').click();
