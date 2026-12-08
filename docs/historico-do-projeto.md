@@ -184,3 +184,7 @@ PL-08 tem prévia interativa isolada em e797f8c com os dez grupos de aceite exer
 Às 05h33min59s de Cuiabá, agendas em ordem de relevância publicadas e verificadas na Inicial. Código 8d60962 e fonte Sites a7016a3. 130 testes aprovados, U7 e sigilo preservados. Transições e encerramento simulados em isolamento.
 
 O handoff posterior à r16 substitui as exigências rígidas anteriores. A prévia 107a10f simplifica o título, recupera o bronze inferior e adota geometria fixa no celular. O ensaio reproduziu a ausência de click após gesto abrupto também em controle sem motor. Aceite visual de Marcos pendente antes da integração dos conectores. [Evidências e devolução](devolucao-inicial-v71-pl08-20261208.md).
+
+## 08/12/2026 · v72 · PL-08 · Conectores do Eixo Central
+
+Marcos aprovou a prévia revisada 107a10f em desktop e celular. Integração 11e2488, fonte Sites 6c9ec98, publicação às 05h48min03s de Cuiabá. Os 130 testes passaram. A geometria coincidiu com a prévia em 22 cenários isolados e 20 públicos. Mantidos sigilo, prazo, agendas e dados comparáveis. A validação em aparelhos físicos continua complementar e separada, assim como os saldos de PL-06 e PL-10. [Evidências e devolução](devolucao-pl08-v72-20261208.md).

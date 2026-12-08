@@ -33,7 +33,11 @@ try{
     let simulate=false;
     await p.route('**/*',async r=>{
       const u=new URL(r.request().url());
-      if(r.request().method()!=='GET'){errors.push('non-GET');return r.abort();}
+      if(r.request().method()!=='GET'){
+        // Block every write, distinguishing the hosting provider's browser check from app requests.
+        if(local||u.origin!==origin||!u.pathname.startsWith('/cdn-cgi/challenge-platform/'))errors.push('non-GET');
+        return r.abort();
+      }
       if(u.origin!==origin)return r.abort();
       if(local&&simulate&&u.pathname==='/api/results'&&u.searchParams.get('stage')==='sg26-playoffs'){
         const res=await r.fetch(),data=await res.json();
@@ -78,6 +82,8 @@ try{
         pick('s2',Number(['ex1','bottom','full'].includes(which)));
         if(which==='full'){pick('final');pick('bronze',1);}
       },scenario);
+      // Let phase mounting, CSS layout and ResizeObserver finish before sampling the SVG.
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
       await p.evaluate(verify);
       const expected=await ref.evaluate(snapshot),actual=await p.evaluate(snapshot);
       if(JSON.stringify(actual)!==JSON.stringify(expected))console.log(width,scenario,actual.paths[0],expected.paths[0]);
