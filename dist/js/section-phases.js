@@ -103,7 +103,7 @@ export function bindSwissSection(initial, catalog) {
       root.hidden = false;
       if (view.active()) {
         loading.hidden = true;
-        if (view.path === '/modelos' && view.entry.searchParams.has('modelo')) get('importPanel').scrollIntoView({ block: 'start' });
+        if (view.path === '/modelos' && view.entry.searchParams.has('modelo')) get('importPanel')?.scrollIntoView({ block: 'start' });
       } else controls?.pause();
     }).catch(() => {
       views.delete(phase);

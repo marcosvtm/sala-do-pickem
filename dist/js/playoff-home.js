@@ -1,4 +1,4 @@
-import { readMix } from './playoff-editor.js';
+import { readMix, nextChoice, rememberChoice } from './playoff-editor.js';
 import { customModel, mixDescription } from './playoff-models.js';
 import { PLAYOFF_POSITIONS, analyzePlayoffs, normalizePlayoffDraft, playoffSeats, validPlayoffCard, validQuarterfinals } from './playoffs.js';
 import { phasePath } from './major-phases.js';
@@ -78,9 +78,9 @@ export async function startPlayoffHome(view, swissTemplate) {
     const mix=customModel(stage,available,prior || readMix(stage,available));
     return mix?[...available,mix]:available;
   }
-  models=addPersonal(models,initial?.model==='custom' && (editing || !view.entry.searchParams.has('modelo')) ? initial.configuration : null);
+  const requested = !editing && (view.entry.searchParams.get('modelo') || nextChoice(stage));
+  models=addPersonal(models,initial?.model==='custom' && !requested ? initial.configuration : null);
   const byId = key => models.find(item => item.id === key);
-  const requested = !editing && view.entry.searchParams.get('modelo');
   const selection = requested === 'manual' || byId(requested) ? requested : null;
   let selected = selection ?? initial?.model ?? models[0]?.id ?? 'manual';
   let version = !selection && initial ? initial.modelVersion ?? null : byId(selected)?.version ?? null;
@@ -246,6 +246,7 @@ export async function startPlayoffHome(view, swissTemplate) {
   }
   selector.onchange = () => {
     if (selector.value==='custom') models=addPersonal(models.filter(m=>m.id!=='custom'));
+    if (!editing) rememberChoice(stage,null);
     selected = selector.value; version = byId(selected)?.version ?? null;
     if (!closed) persist();
     render();
@@ -304,6 +305,7 @@ export async function startPlayoffHome(view, swissTemplate) {
   });
   if (selection && !closed) {
     persist();
+    rememberChoice(stage,null);
     // 'Usar no cartão' is a one-time action. A later reload must respect the participant's next choice.
     const url = new URL(location.href);
     if (view.active() && url.searchParams.get('modelo') === selection) {
@@ -311,6 +313,14 @@ export async function startPlayoffHome(view, swissTemplate) {
       history.replaceState(history.state, '', url);
     }
   }
+  // Browser Back can restore the original dashboard without running startup again.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || editing || !view.active()) return;
+    const choice = nextChoice(stage);
+    if (!byId(choice)) return;
+    selector.value = choice;
+    selector.onchange();
+  });
   let loading = false;
   async function refreshModel() {
     if (models.some(item => item.id === 'study') || loading || closed || !view.active() || document.hidden) return;

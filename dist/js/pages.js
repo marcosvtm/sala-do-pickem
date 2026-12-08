@@ -22,8 +22,18 @@ export function renderCatalog(
       ? 'Combina o ranking da Valve e o Elo atualizado após o Stage 2 para estimar quem vence cada MD3.'
       : 'Combina o ranking da Valve, a forma dos times após o Stage 1 e os vetos de mapas para estimar cada confronto.';
   }
-  for (const id of Object.keys(MODELS)) {
-    let button = $('tile-' + id);
+  renderModelTiles(catalog, Object.keys(MODELS).map(id => ({
+    id, label: modelName(id, nick, formVersion), text: descriptions[id] || explanations[id],
+    disabled: id !== 'custom' && !available(id),
+  })), selected, choose);
+  $('legacyFormGuide').hidden = formVersion !== 1;
+  $('revisedFormGuide').hidden = formVersion === 1;
+  openModelGuide(catalog, $('guide-' + selected), selected, reopen);
+}
+
+export function renderModelTiles(catalog, entries, selected, choose) {
+  for (const {id, label, text, disabled} of entries) {
+    let button = catalog.querySelector('#tile-' + id);
     if (!button) {
       button = document.createElement('button');
       button.id = 'tile-' + id;
@@ -37,18 +47,19 @@ export function renderCatalog(
       catalog.append(button);
     }
     const [name, description, status] = button.children;
-    name.textContent = modelName(id, nick, formVersion);
-    description.textContent = descriptions[id] || explanations[id];
+    name.textContent = label;
+    description.textContent = text;
     button.setAttribute('aria-pressed', String(id === selected));
-    button.disabled = id !== 'custom' && !available(id);
+    button.disabled = disabled;
     status.textContent = button.disabled ? (id === 'study' ? 'Estudo em preparação' : 'Em atualização')
       : id === selected ? 'Em uso no cartão' : 'Usar no cartão';
   }
-  $('legacyFormGuide').hidden = formVersion !== 1;
-  $('revisedFormGuide').hidden = formVersion === 1;
+}
+
+export function openModelGuide(catalog, guide, selected, reopen = false) {
   if (reopen || catalog.dataset.selected !== selected) {
-    const guide = $('guide-' + selected);
-    for (const other of guide.parentElement.querySelectorAll('details[open]'))
+    if (!guide) return;
+    for (const other of guide.parentElement.querySelectorAll(':scope > details[open]'))
       if (other !== guide) other.open = false;
     if (
       guide !== guide.parentElement.firstElementChild &&

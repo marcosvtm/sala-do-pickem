@@ -1,8 +1,5 @@
 .po-models, .po-matches { display:grid; gap:20px; grid-template-columns:minmax(0,1fr) }
-.po-model-list, .po-duel, .po-pick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
-.po-model-list .model-tile { text-decoration:none }
-.po-model-list .model-tile[aria-disabled] small { color:var(--muted) }
-.po-model-list a:hover { border-color:var(--acid) }
+.po-duel, .po-pick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
 .po-duel { grid-template-columns:1fr 1fr minmax(95px,.4fr); margin-block:16px }
 .po-duel label { min-width:0 }
 .po-duel select { width:100%; margin-top:6px }
@@ -23,7 +20,6 @@
 .po-standings .po-actions:has(button[hidden] + button[hidden]) { display:none }
 @media(max-width:850px) { .po-pick-grid { grid-template-columns:repeat(4,minmax(0,1fr)) } }
 @media(max-width:560px) {
-  .po-model-list { grid-template-columns:1fr }
   .po-duel { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .po-duel-result > strong { width:100% }
   .po-standings summary { gap:9px; font-size:.9rem }
@@ -32,19 +28,16 @@
   .po-pick-grid { gap:3px }
 }
 
-@media(min-width:900px) { .po-model-list { grid-template-columns:repeat(3,minmax(0,1fr)) } }
-.po-model-list a.model-tile { color:inherit }
 .po-editor summary,.po-editor details label { display:flex;align-items:center;gap:12px;cursor:pointer;min-height:48px;flex-wrap:wrap }
 .po-editor summary img { object-fit:contain }
 .po-editor summary span { margin-left:auto;font-variant-numeric:tabular-nums }
-.po-editor summary::after { content:'+';color:var(--acid) }
-.po-editor details[open] summary::after { content:'−' }
+.po-editor details > summary::after { content:'+';color:var(--acid) }
+.po-editor details[open] > summary::after { content:'−' }
 .po-editor details,.po-community details { border-top:1px solid var(--line);padding:6px 0 }
-.po-editor h3,.po-models details,.po-editor .po-actions { margin-top:12px }
+.po-editor h3,.po-editor details,.po-community details,.po-editor .po-actions { margin-top:12px }
 .po-editor details label input { flex:1;min-width:70px;accent-color:var(--acid) }
 .po-editor details b { min-width:4rem;text-align:right }
 .po-editor .po-actions input { min-width:0;max-width:100% }
-.po-editor a.primary { text-decoration:none;display:inline-flex;align-items:center }
 .po-community summary { cursor:pointer;padding-block:10px }
 .po-models .panel { min-width:0;overflow-wrap:anywhere }
 @media(max-width:520px) {
@@ -55,4 +48,7 @@
  .po-editor .po-actions input {width:100%}
 }
 
-.po-models .po-editor {margin-top:0}
+.po-models .po-editor { margin:12px 0 0; padding:0; border:0 }
+.po-models .po-editor .panel-title { flex-wrap:wrap }
+.po-models .model-guide .hint { font-size:.85rem; max-width:none }
+.po-models .model-guide a { overflow-wrap:anywhere }

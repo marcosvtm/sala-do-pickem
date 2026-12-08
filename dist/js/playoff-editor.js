@@ -15,23 +15,36 @@ function el(tag,text,cls) {
   if(cls) n.className=cls;
   return n;
 }
-export function editor(e,models,onChange) {
+// A choice is a one-time instruction for this tab, never an edit to a receipt.
+const choiceKey = e => 'next-model:' + e.editionVersion;
+export function nextChoice(e) {
+  try { return sessionStorage.getItem(choiceKey(e)); } catch { return null; }
+}
+export function rememberChoice(e, id) {
+  try {
+    if (id) sessionStorage.setItem(choiceKey(e), id);
+    else sessionStorage.removeItem(choiceKey(e));
+    return true;
+  } catch { return false; }
+}
+
+export function editor(e,models,onChange,onUse) {
   let config=readMix(e,models), current, attempt;
   const panel=el('section','','panel po-editor options'), community=el('section','','panel po-community');
   const title=el('div','','panel-title'), reset=el('button','Restaurar padrão','outline');
-  title.append(el('h2','Modelo personalizado'),reset);
+  title.append(el('h2','Pesos da mistura'),reset);
   const bar=el('div','','mix-bar'), sliders=[], teams=[], msg=el('p','','hint');
   msg.role='status';
   panel.append(title,el('p','Distribua até 100 pontos por modelo. A participação é proporcional ao total. Sem pontos, vale o Neutro.','hint'),bar);
-  const link=el('a','Usar no cartão','primary');
-  link.href='/?fase=playoffs&modelo=custom';
+  const link=el('button','Usar no cartão','primary');
+  link.type='button';
   function store() {
     current=customModel(e,models,config);
     if(!current) throw Error('Mistura inválida.');
     try { localStorage.setItem(storageKey(e),JSON.stringify(current.configuration)); return true; }
     catch { msg.textContent='Não foi possível guardar o ajuste neste navegador.'; return false; }
   }
-  link.onclick=ev=>{if(!store()) ev.preventDefault();};
+  link.onclick=()=>{if(store()) onUse();};
   function update(write=true) {
     delete config.versions;
     msg.textContent='';
@@ -53,7 +66,7 @@ export function editor(e,models,onChange) {
         val.textContent=range.value+(key==='trust'?'%':' p.p.');
       }
     }
-    onChange(current);
+    onChange(current,write);
   }
   for(const key of bases) {
     const row=el('div','','mix-row mix-'+key), stripe=el('span','','mix-'+key);
@@ -148,7 +161,7 @@ export function editor(e,models,onChange) {
               body.append(el('p',e.teams.find(t=>t.id===id).name+' · Confiança '+c.trust[i]+'% · Ajuste '+c.bonus[i]+' p.p.','hint'));
             if(saved.editionVersion!==e.editionVersion || customModel(e,models,c)?.version!==saved.modelVersion)return;
             const copy=el('button','Copiar para o meu rascunho','outline');
-            copy.onclick=()=>{config=structuredClone(c);update();panel.scrollIntoView({block:'start'});};
+            copy.onclick=()=>{config=structuredClone(c);update();panel.closest('.model-guide').open=true;panel.scrollIntoView({block:'start'});};
             body.append(copy);
           }catch {body.textContent='Não foi possível consultar o modelo.';}
         };
@@ -159,5 +172,5 @@ export function editor(e,models,onChange) {
     } catch {community.append(el('p','Consulta indisponível. Reabra a aba para tentar novamente.'));}
   }
   update(false);
-  return {panel,community,load};
+  return {panel,community,load,link};
 }
