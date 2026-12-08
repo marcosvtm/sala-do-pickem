@@ -92,13 +92,26 @@ function swissView(phase, templates, entry, active) {
   };
 }
 
+// The catalog reports completion separately from the deadline for picks.
+// During a break the next schedule leads. After the final all are historical.
+export function homeAgendaOrder(info) {
+  const upcoming = [], history = [];
+  for (const phase of majorPhases) {
+    if (info(phase)?.completed) history.unshift(phase);
+    else upcoming.push(phase);
+  }
+  const active = upcoming.find(p => ['live', 'in-progress'].includes(info(p)?.displayStatus))
+    ?? upcoming.find(p => info(p)?.picksOpen);
+  return [...(active ? [active] : []), ...upcoming.filter(p => p !== active), ...history];
+}
+
 export function bindHomePhases(initial, catalog) {
   const main = document.getElementById('majorMain');
   const hero = main.querySelector('.hero-home');
   const nav = hero.querySelector('.phase-picker');
   const agendas = document.getElementById('phaseAgendas');
   const template = document.getElementById('pendingDashboard');
-  const picker = bindPhasePickers(initial, catalog, [nav]);
+  const picker = bindPhasePickers(initial, catalog, [nav], arrangeAgendas);
   const templates = {
     dashboard: main.querySelector('.dashboard'), deadline: hero.querySelector('.deadline'),
     editing: document.getElementById('editingBanner'), notes: main.querySelector('.reading'),
@@ -118,7 +131,36 @@ export function bindHomePhases(initial, catalog) {
     summaries.set(phase, summary);
     agendas.append(summary);
   }
-  let current, mounted, deadline;
+  let current, mounted, deadline, lead;
+  let manual = false;
+  agendas.addEventListener('click', event => {
+    if (event.target.closest('summary, select, button, a')) manual = true;
+  });
+  agendas.addEventListener('change', () => { manual = true; });
+  function expandOnly(phase) {
+    for (const [p, agenda] of summaries) agenda.open = p === phase;
+  }
+  function arrangeAgendas() {
+    const ordered = homeAgendaOrder(picker.info);
+    const focus = document.activeElement;
+    ordered.forEach((phase, index) => {
+      const panel = summaries.get(phase);
+      const completed = Boolean(picker.info(phase)?.completed);
+      panel.setCompleted?.(completed);
+      const title = panel.querySelector('summary');
+      const label = 'Agenda ' + (phase.format === 'bracket' ? 'dos ' : 'do ') + phase.name +
+        (completed ? ' · Histórico' : '');
+      if (title.textContent !== label) title.textContent = label;
+      const before = agendas.children[index];
+      if (before !== panel) {
+        if (agendas.moveBefore) agendas.moveBefore(panel, before);
+        else agendas.insertBefore(panel, before);
+      }
+    });
+    if (agendas.contains(focus) && document.activeElement !== focus) focus.focus({preventScroll:true});
+    if (!manual && lead !== ordered[0]) expandOnly(ordered[0]);
+    lead = ordered[0];
+  }
   const fromHistory = () => majorPhases.find(p => p.key === history.state?.homePhase)
     || selectedPhase(new URL(location.href), catalog?.defaultStage);
 
@@ -130,6 +172,7 @@ export function bindHomePhases(initial, catalog) {
       mounted.updateDeadline?.(info, picker.now());
       return;
     }
+    const switching = current && phase !== current;
     mounted?.controls?.pause();
     current = phase;
     picker.select(phase);
@@ -153,6 +196,7 @@ export function bindHomePhases(initial, catalog) {
       }
       const previous = summaries.get(phase);
       if (previous !== view.agenda) {
+        view.agenda.open = previous.open;
         previous.replaceWith(view.agenda);
         summaries.set(phase, view.agenda);
       }
@@ -162,7 +206,11 @@ export function bindHomePhases(initial, catalog) {
       view.updateDeadline(info, picker.now());
     }
     mounted = view;
-    for (const [p, agenda] of summaries) agenda.open = p === phase;
+    arrangeAgendas();
+    if (switching) {
+      manual = true;
+      expandOnly(phase);
+    }
     if (deadline) deadline.replaceWith(view.deadline);
     else hero.append(view.deadline);
     deadline = view.deadline;

@@ -57,6 +57,12 @@ export function phaseAgenda(phase, { expanded = false, completed = false, onFeed
     clearTimeout(timer);
     if (visible() && !completed) timer = setTimeout(() => { if (visible()) load(); }, nextPoll);
   };
+  if (!expanded) panel.setCompleted = value => {
+    if (completed === value) return;
+    completed = value;
+    // Allow the last scheduled read to collect the final result.
+    if (!completed) pollLater();
+  };
   const openMaps = new Set();
   async function load() {
     if (busy) return;
