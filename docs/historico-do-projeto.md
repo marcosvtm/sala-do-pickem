@@ -172,3 +172,9 @@ Ativada às 04h28min37s de Cuiabá. Código 484800a e fonte Sites aaf5e0c, confi
 Publicação às 04h49min54s de Cuiabá. Código 32668aa, fonte Sites b4d52f5 e configuração 2. Servidor da v68 preservado. Contraste da fase selecionada, transparência da confirmação, origem e ajustes da mistura, comparação e desfazer local. A expectativa de pontos escolhe NAVI sobre G2 somente após empate exato em chance conjunta e bronze. Nenhuma alteração nos cartões, critérios do ranking ou estudo congelado.
 
 128 testes aprovados e 458.752 pares de cartões e desfechos na conferência independente. Em produção, somente leituras, uma inscrição protegida e 26 cartões históricos públicos. Preservar a verificação real de 10/12 às 04h em PL-10 e a recuperação independente em PL-06. U7 continua apenas em prévia local. U8 preserva 007. Validação humana de 008 e 009 ainda pendente. [Evidências e encaminhamentos](devolucao-ux-v69-20261208.md).
+
+## 08/12/2026 · v70 · Partidas e agenda
+
+U7 de PL-11 aprovado, publicado às 05h12min18s de Cuiabá e verificado. Código f0f666a, fonte Sites 2cc35da, mesmo servidor e configuração 2. Atalho, foco e retorno nas quatro fases, escudo claro da Spirit na agenda. 128 testes de regressão, 15 percursos locais e 15 públicos. Sigilo e prazo mantidos. PL-06 e PL-10 conservam os saldos.
+
+PL-08 tem prévia interativa isolada em e797f8c com os dez grupos de aceite exercitados e 896 casos de geometria. O aceite de Marcos para integrar e publicar os conectores permanece pendente. [Evidências, limites e encaminhamento](devolucao-u7-v70-pl08-20261208.md).
