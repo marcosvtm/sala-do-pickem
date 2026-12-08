@@ -1,0 +1,62 @@
+/* Apenas a expansão do Geral. */
+.mini-rails.phase-details {
+  margin:0; padding:5px 14px; border:1px solid var(--line); border-radius:8px;
+  background:#141a1e; contain:inline-size;
+}
+.mini-rails .mini-rail, .mini-belt, .mini-group, .mini-link, .mini-key:not([hidden]), .mini-key>span {
+  display:flex; align-items:center;
+}
+.mini-rails .mini-rail {gap:16px; padding:4px 0; min-width:0}
+.mini-rail+.mini-rail {border-top:1px solid #293237}
+.mini-name,.mini-pick {background:none; color:var(--text); padding:0; border:0}
+.mini-name {font-size:.875rem; font-weight:600; flex:none; min-width:64px; text-align:left}
+button.mini-name {min-height:36px;text-decoration:underline dotted #758687;text-underline-offset:4px}
+.mini-belt {min-width:0; gap:4px; overflow-x:auto; scrollbar-width:thin; color:var(--muted); font-size:.84rem; min-height:41px}
+.mini-group {flex:none; padding:0 4px;gap:3px;border-radius:5px;background:#21332f}
+.mini-group.group-1 {background:#22313a}
+.mini-group.group-2 {background:#34292e}
+.mini-rail:has(.group-3) .group-2 {background:#393724}
+.mini-group.group-3 {background:#3c2d24;border:1px dashed #b48e73}
+.mini-pick {position:relative;display:grid;place-items:center;width:48px;height:41px;border-radius:4px}
+.mini-pick:hover,.mini-pick:focus-visible,.mini-link:hover {background:#ffffff10}
+.mini-pick:focus-visible {outline:2px solid var(--acid);outline-offset:-3px}
+.mini-pick img {display:block;width:28px;height:28px;object-fit:contain}
+.mini-miss img {filter:grayscale(.68); opacity:.76}
+.mini-pick img:is([src$="liquid.svg"],[src$="/spirit.svg"],[src$="/the_mongolz.svg"]) {filter:brightness(0) invert(.94)}
+.mini-pick img:is([src$="falcons.svg"],[src*="100_thieves.svg"],[src$="mibr.svg"]) {filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff)}
+.mini-rails .mini-pick span,.mini-key b {display:grid;place-items:center;border-radius:50%;width:15px;height:15px;font:800 12px/1 system-ui;background:#26353e;color:#edf6ff}
+.mini-pick span {position:absolute;right:1px;bottom:2px;box-shadow:0 0 0 1px #101618}
+.mini-rails .mini-hit span,.mini-key .mini-hit b {background:#86e4b5;color:#112f23}
+.mini-rails .mini-miss span,.mini-key .mini-miss b {background:#ffac9b;color:#471711}
+.mini-rails .mini-possible span,.mini-key .mini-possible b {background:#b4d5ee;color:#162c3c}
+.mini-rails .mini-unpicked span,.mini-key .mini-unpicked b {background:none;color:#edc5a9;border:1px dashed #e3b896;position:static;box-shadow:none}
+.mini-link {gap:17px;flex:none;margin-left:auto;color:var(--muted);font-size:.84rem;font-weight:550;padding:5px 8px;border-radius:5px;text-decoration:none;min-height:36px}
+.mini-link strong {width:2ch;color:var(--text);font-size:.98rem;text-align:center}
+.mini-link i {font-style:normal;color:var(--acid);font-size:1.25rem}
+.mini-key {gap:10px 21px;flex-wrap:wrap;margin-top:18px;color:var(--muted);font-size:.8rem}
+.mini-key>span {gap:5px}
+.mini-tip {position:fixed;z-index:120;max-width:min(330px,95vw);pointer-events:none;padding:8px 11px;background:#f0f4ec;color:#182025;font-size:.8rem;font-weight:600;border-radius:6px;box-shadow:0 5px 20px #0005;overflow-wrap:anywhere}
+.wall-meta .wall-initial {font:inherit; color:var(--acid);padding:3px 0}
+@media(max-width:960px){
+  .mini-rails .mini-rail{gap:8px}
+  .mini-pick{width:36px}
+  .mini-link{gap:6px}
+}
+@media(max-width:740px){
+  .mini-rails.phase-details{padding:2px 4px;margin-inline:-5px}
+  .mini-rails .mini-rail{gap:2px}
+  .mini-name{min-width:41px;font-size:.71rem;letter-spacing:-.027em}
+  .mini-link{padding:5px 0;gap:2px;min-width:26px}
+  .mini-link strong{font-size:.78rem}
+  .mini-link span{display:none}
+  .mini-group{padding:0;gap:0}
+  .mini-belt{gap:2px;min-height:36px;font-size:.74rem}
+  .mini-pick{width:clamp(24px,calc((100vw - 131px)/10),36px);height:36px}
+  .mini-rails .mini-pick span{width:12px;height:12px;font-size:10px;right:0;bottom:1px}
+  .mini-pick img{width:75%;height:22px;margin-bottom:4px}
+  .mini-key{font-size:.73rem;gap:8px 12px}
+}
+@media(max-width:660px){
+  .mini-rails.phase-details{padding-inline:2px;margin-inline:-17px}
+  .mini-name{min-width:40px}
+}

@@ -1,3 +1,5 @@
+import stageOne from '../dist/data/stage.json' with { type: 'json' };
+import { PLAYOFF_POSITIONS } from '../dist/js/playoffs.js';
 import { progress, pickStatus } from '../dist/js/progress.js';
 import { findStage, navigationCatalog } from './stages.js';
 import { PLAYOFF_ID, readPlayoffEdition } from './playoff-edition.js';
@@ -30,7 +32,7 @@ export function overallStandings(cards) {
       continue;
     }
     player.phases[card.stage] = {
-      id: card.id, hits: card.hits, model: card.model, formVersion: card.formVersion,
+      id: card.id, revision: card.revision, marks: card.marks, hits: card.hits, model: card.model, formVersion: card.formVersion,
       nick: card.nick, challenges: card.challenges, provisional: card.provisional,
     };
     player.hits += card.points ?? card.hits;
@@ -79,7 +81,8 @@ export async function majorRanking(db, now, fetcher, page, size, edition) {
       }
       const records = await readScoredPlayoffCards(db, playoffEdition, now, winners);
       for (const row of records) {
-        cards.push({ id: row.id, nick: row.nick, participantId: row.participantId, stage: phase.id,
+        cards.push({ id: row.id, revision: row.revision, marks: PLAYOFF_POSITIONS.map(k => row.score.positions[k]),
+          nick: row.nick, participantId: row.participantId, stage: phase.id,
           hits: row.hits, points: row.points, provisional: row.score.provisional, model: row.settings?.model,
           challenges: { participation: row.score.participation, ...row.score.challenges } });
       }
@@ -90,16 +93,47 @@ export async function majorRanking(db, now, fetcher, page, size, edition) {
     stale ||= Boolean(live.stale);
     const teams = progress(live.locks, phase.id).teams;
     const { results } = await db.prepare(`WITH scored AS (${scoredCardsSql})
-      SELECT id,nick,hits,participantId,submitted,json_extract(settings,'$.card') AS picks,json_extract(settings,'$.model') AS model,
+      SELECT id,revision,nick,hits,participantId,submitted,json_extract(settings,'$.card') AS picks,json_extract(settings,'$.model') AS model,
       coalesce(json_extract(settings,'$.formVersion'),1) AS formVersion FROM scored`)
       .bind(swissBuckets(live.locks, phase.id), phase.id).all();
     for (const { picks, submitted, ...row } of results) {
       const provisional = now < stage.closesAt;
-      const challenges = swissChallenges(JSON.parse(picks), submitted, stage.closesAt, teams, provisional);
+      const slots = JSON.parse(picks);
+      const challenges = swissChallenges(slots, submitted, stage.closesAt, teams, provisional);
+      if (challenges.participation === 'achieved') {
+        row.marks = slots.map((id,i) => {
+          const mark = pickStatus(i, teams[id]);
+          return mark === 'open' ? (teams[id].wins + teams[id].losses ? 'possible' : 'pending') : mark;
+        });
+      }
       cards.push({ ...row, hits: challenges.participation === 'achieved' ? row.hits : null, challenges, provisional, stage: phase.id });
     }
   }
   const rows = overallStandings(cards);
   return { ruleVersion: 'D1', page, hasMore: rows.length > (page + 1) * size, stale, stages,
     rows: rows.slice(page * size, (page + 1) * size) };
+}
+
+// Only the visible player's public picks. Results stay with the ranking snapshot,
+// so a correction repaints the marks without reloading unchanged receipts.
+export async function cardThumbnails(db, ids, edition) {
+  const { results } = await db.prepare(
+    'SELECT id,stage,revision,json_extract(settings, \'$.card\') AS swiss,' +
+    'json_extract(settings, \'$.picks\') AS bracket FROM cards WHERE removed_at IS NULL AND id IN (' +
+    ids.map(() => '?').join(',') + ')'
+  ).bind(...ids).all();
+  const playoffs = results.some(r => r.stage === PLAYOFF_ID) ? await readPlayoffEdition(db) : null;
+  return results.map(({id,stage,revision,swiss,bracket}) => {
+    const phase = findStage(stage, edition, playoffs);
+    const teams = stage === stageOne.id ? stageOne.teams : phase?.teams;
+    const picks = JSON.parse(stage === PLAYOFF_ID ? bracket : swiss);
+    const slots = stage === PLAYOFF_ID ? PLAYOFF_POSITIONS.map(k => picks?.[k]) :
+      Array.isArray(picks) && picks.length === 10 ? picks : [];
+    const badges = slots.map(value => {
+      const team = stage === PLAYOFF_ID ? teams?.find(t => t.id === value) :
+        Number.isInteger(value) ? teams?.[value] : null;
+      return team?.logo && team.name ? [team.name, team.logo] : null;
+    });
+    return { id, stage, revision, badges };
+  });
 }

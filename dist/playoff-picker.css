@@ -1,0 +1,35 @@
+/* Keep the native hit area until the full enhancement has loaded. */
+.po-compact .po-slot select[aria-hidden=true] { pointer-events: none }
+.po-compact .po-slot .po-pick-trigger,
+#po-pick-options button { -webkit-tap-highlight-color: transparent }
+.po-compact .po-slot .po-pick-trigger {
+  position: absolute; inset: 0; padding: 0; border: 0;
+  border-radius: inherit; background: transparent; outline: none;
+}
+.po-compact .po-slot:has(.po-pick-trigger[aria-expanded=true]) {
+  outline: 1px solid var(--acid); outline-offset: 0; border-color: transparent;
+}
+.po-compact .po-slot:has(.po-pick-trigger[aria-expanded=true])::after {
+  transform: rotate(225deg); margin-top: 6px;
+}
+#po-pick-options {
+  position: fixed; z-index: 55; display: grid; gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  background: #1b2226; padding: 5px; border: 1px solid #515d61;
+  border-radius: 10px; box-shadow: 0 9px 22px #0009;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+#po-pick-options button {
+  display: flex; align-items: center; gap: 11px; min-height: 46px;
+  border-radius: 6px; color: var(--text); background: transparent;
+  border: 1px solid transparent; padding: 7px 11px;
+  font: 700 .94rem/1.25 Barlow, system-ui, sans-serif;
+  overflow-wrap: anywhere; text-align: start;
+}
+#po-pick-options img { width: 30px; height: 30px; flex: none; object-fit: contain }
+#po-pick-options img[src$='/spirit.svg'] { filter: brightness(0) invert(.94) }
+#po-pick-options button:hover { background: #2c373b }
+#po-pick-options button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px }
+#po-pick-options button[aria-selected=true] { background: #343f2b }
+#po-pick-options button span { color: var(--acid); margin-left: auto; font-size: 1rem }
+#po-pick-options button.po-no-pick { color: var(--muted); font-size: .85rem; min-height: 44px }

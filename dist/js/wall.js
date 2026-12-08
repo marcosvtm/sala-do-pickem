@@ -180,7 +180,7 @@ export function loadStageBoard(phase, root, active) {
     const pending = new Map();
     job = null;
     function estimate(card, locks, paint) {
-      const key = [edition, card.id, card.revision, locks.join(',')].join(':');
+      const key = JSON.stringify([stage.id, edition, card.id, card.revision, card.settings, locks]);
       if (cache.has(key)) return paint(cache.get(key));
       if (pending.has(key)) {
         pending.get(key).push(paint);
@@ -322,14 +322,26 @@ export function loadStageBoard(phase, root, active) {
         head.setAttribute('aria-expanded', String(open));
         details.hidden = !open;
         if (open && !picks.childElementCount) fillPickStrip(picks, c.settings.card, stage.teams, outcomes);
-        if (open && canEstimate && !requested) {
-          requested = true;
-          estimate(c, c.settings.locks, value => {
-            initial.textContent = value === null ? 'Indisponível' : pct(value);
-          });
-        }
       }
-      let requested = false;
+      // Opening a receipt needs only its picks. A historical simulation is opt-in.
+      if (canEstimate) {
+        const calculate = node('button','Calcular','text-btn wall-initial');
+        calculate.type = 'button';
+        calculate.setAttribute('aria-label','Calcular chance inicial de ' + c.nick);
+        initial.setAttribute('aria-live','polite');
+        initial.replaceChildren(calculate);
+        calculate.onclick = () => {
+          calculate.disabled = true;
+          calculate.textContent = 'Calculando…';
+          estimate(c, c.settings.locks, value => {
+            if (value !== null) initial.textContent = pct(value);
+            else {
+              calculate.disabled = false;
+              calculate.textContent = 'Tentar novamente';
+            }
+          });
+        };
+      }
       head.onclick = () => expand(details.hidden);
       const bar = node('div', undefined, 'wall-card-head');
       const actions = node('div', undefined, 'wall-actions');

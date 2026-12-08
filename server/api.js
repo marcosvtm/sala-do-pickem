@@ -10,7 +10,7 @@ import {
   validPersonal,
   personalSettings,
 } from '../dist/js/state.js';
-import { scoredCardsSql, swissBuckets, majorRanking } from './standings.js';
+import { scoredCardsSql, swissBuckets, majorRanking, cardThumbnails } from './standings.js';
 import { PLAYOFF_ID, publicPlayoffEdition, readPlayoffEdition, playoffWriteGuard } from './playoff-edition.js';
 import { playoffCardList, playoffCardSettings } from './playoff-cards.js';
 import { LEGACY_STAGE_ID, calendarPreview, packagedStageTwo, stageThreeEdition, withPublishedStudy, findStage, navigationCatalog, readStageInfo } from './stages.js';
@@ -149,6 +149,12 @@ export async function cardsApi(req, db, now = Date.now(), fetcher = fetch, defer
       ? json({ serverTime: now, ...await navigationCatalog(db, now, fetcher, defer, pausedStage, edition) })
       : failure('Método indisponível.', 405);
   if (url.pathname === '/api/ranking/geral' && req.method === 'GET') {
+    if (url.searchParams.has('miniaturas')) {
+      const ids = url.searchParams.get('miniaturas').split(',');
+      if (ids.length > 4 || new Set(ids).size !== ids.length || !ids.every(id => uuid.test(id)))
+        return failure('Cartões inválidos.', 400);
+      return json(await cardThumbnails(db, ids, edition));
+    }
     const raw = url.searchParams.get('page') ?? '0';
     if (!/^\d{1,5}$/.test(raw)) return failure('Página inválida.', 400);
     return json(await majorRanking(db, now, fetcher, Number(raw), 30, edition));

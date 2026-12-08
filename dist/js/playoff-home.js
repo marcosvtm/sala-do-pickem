@@ -188,8 +188,7 @@ export async function startPlayoffHome(view, swissTemplate) {
     label.append(element('span','',team.name),element('span','',compact.length > 9 ? team.short : compact));
     return label;
   }
-  // Native controls keep keyboard navigation and the phone's own choice sheet.
-  // The two identities have equal weight until the participant explicitly chooses.
+  let picker;
   function renderSlot(pos) {
     const {slot, visual, select} = slots.get(pos);
     const sides = playoffSeats(stage.quarters,picks,pos).map(key => teams.get(key));
@@ -206,6 +205,7 @@ export async function startPlayoffHome(view, swissTemplate) {
     // A previous bronze pick may still be legal while a semifinal is being reselected.
     if (winner && !sides.includes(winner)) select.add(new Option(winner.name,winner.id));
     select.value = winner?.id || '';
+    picker?.sync(select);
     slot.classList.toggle('po-pending', !ready);
     slot.classList.toggle('po-picked', Boolean(winner));
     visual.replaceChildren();
@@ -271,6 +271,18 @@ export async function startPlayoffHome(view, swissTemplate) {
     options.append(apply); dialog.showModal();
   };
   render();
+  // Keep the ballot usable even when the optional picker assets cannot load.
+  const pickerCss = element('link');
+  pickerCss.rel = 'stylesheet';
+  pickerCss.href = '/playoff-picker.css';
+  const stylesReady = new Promise((resolve, reject) => {
+    pickerCss.onload = resolve;
+    pickerCss.onerror = reject;
+  });
+  document.head.append(pickerCss);
+  Promise.all([import('./playoff-picker.js'), stylesReady]).then(([module]) => {
+    picker = module.mountPlayoffPicker(tree, teams);
+  }).catch(() => pickerCss.remove());
   refreshSave = bindSaving(state,stage,receipt,nick => {
     summary.textContent = nick ? 'Registro de ' + nick : 'Salvar cartão';
   },editing,value => {
@@ -315,6 +327,6 @@ export async function startPlayoffHome(view, swissTemplate) {
     } catch {} finally { loading = false; }
   }
   document.addEventListener('phase-card-writes', e => { if (e.detail.id === id) refreshModel(); });
-  return { pause() { if (dialog.open) dialog.close(); if ($('confirmCard').open) $('confirmCard').close(); },
+  return { pause() { picker?.close(false); if (dialog.open) dialog.close(); if ($('confirmCard').open) $('confirmCard').close(); },
     resume() { refreshSave(); refreshModel(); } };
 }

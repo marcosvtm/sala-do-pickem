@@ -1,3 +1,4 @@
+import { thumbnails } from './rank-thumbnails.js';
 import { majorPhases as phases } from './major-phases.js';
 import { loadStageBoard } from './wall.js';
 import { playoffBoard } from './playoff-board.js';
@@ -60,6 +61,7 @@ function initOverall(active) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hideNote(); });
 
   $('overallBoard').hidden = false;
+  const mini = thumbnails($('standings').closest('table'));
   const previous = history.state?.overall || {};
   const expanded = new Set(previous.expanded);
   let page = previous.page || 0, signature, busy = false, restore = previous.scroll;
@@ -91,6 +93,7 @@ function initOverall(active) {
     const body = $('standings');
     const focused = body.contains(document.activeElement) ? document.activeElement.id : '';
     hideNote();
+    mini.reset(data.rows);
     body.replaceChildren();
     for (const player of data.rows) {
       const row = body.insertRow();
@@ -106,7 +109,8 @@ function initOverall(active) {
       nick.setAttribute('aria-controls', detail.id);
       const cell = detail.insertCell();
       cell.colSpan = 8;
-      const list = element('ul', undefined, 'phase-details');
+      const items = [];
+      const list = element('ul', undefined, 'phase-details mini-rails');
       cell.append(list);
       for (const p of phases) {
         const card = player.phases[p.id];
@@ -115,8 +119,13 @@ function initOverall(active) {
         score.className = 'stage-score' + (card ? '' : ' unplayed');
         if (state === 'Sem cartão') score.append(absentScore('absent-' + player.id + '-' + p.key));
         else score.textContent = state;
-        const item = element('li');
-        item.append(element('b', p.name));
+        if (state === 'Futura') continue;
+        const item = element('li',undefined,'mini-rail');
+        const name = element(card && !card.review ? 'button':'b',p.name,'mini-name');
+        const belt = element('div',undefined,'mini-belt');
+        belt.setAttribute('role','group');
+        belt.setAttribute('aria-label',player.nick + ' · ' + p.name);
+        item.append(name,belt);
         if (card && !card.review) {
           const view = link('Ver cartão', '/ranking?fase=' + p.key + '#' + card.id);
           view.setAttribute('aria-label', 'Ver cartão de ' + player.nick + ' no ' + p.name);
@@ -124,28 +133,38 @@ function initOverall(active) {
           view.dataset.rankingCard = '';
           view.addEventListener('click', () => remember(view.id));
           const description = p.format === 'bracket' && card.model === 'manual' ? 'Escolha manual' : modelName(card.model, card.nick, card.formVersion) || 'Playoffs';
-          item.append(element('span', state + ' pts · ' + description), view);
+          view.className = 'mini-link';
+          view.replaceChildren(element('strong',state === 'Em revisão' ? '?' : state),element('span','Ver cartão'),element('i','›'));
+          view.setAttribute('aria-label',view.getAttribute('aria-label') + ', ' + (state==='Em revisão' ? state : state+' pontos'));
+          item.append(view);
+          items.push({belt,phase:p,card,key:card.id+':'+card.revision});
           const labels = { participation: 'Envio', five: '5+ acertos', quarters: 'Duas quartas', semis: 'Uma semi', champion: 'Campeão' };
           const statuses = { achieved: 'concluído', possible: 'possível', pending: 'pendente', failed: 'encerrado sem êxito', unknown: 'sem evidência' };
           const parts = Object.entries(card.challenges || {}).map(([k,v]) => labels[k] + ' ' + statuses[v]);
-          if (parts.length) item.append(element('small', parts.join(' · ') + (card.provisional ? ' · provisório até o fechamento' : '')));
-        } else item.append(element('span', state === 'Futura' ? 'Fase futura' : state));
+          name.id = 'summary-' + card.id;
+          mini.hint(name,[p.name,description,...parts,card.provisional?'Provisório até o fechamento':''].filter(Boolean).join(' · '));
+        } else belt.textContent = !card ? '— Cartão não enviado' : '? Em revisão';
         list.append(item);
       }
       row.insertCell().append(element('strong', String(player.hits), 'rank-total'));
       row.insertCell().textContent = String(player.credits ?? '—');
       function toggle(open) {
         detail.hidden = !open;
+        if (open) mini.load(items);
         nick.setAttribute('aria-expanded', String(open));
       }
       toggle(expanded.has(player.id));
       nick.onclick = () => {
         if (detail.hidden) expanded.add(player.id); else expanded.delete(player.id);
         toggle(expanded.has(player.id));
+        mini.update();
         remember();
       };
     }
-    if (active() && focused) $(focused)?.focus({ preventScroll: true });
+    mini.update();
+    if (active() && focused) queueMicrotask(()=> {
+      if (active() && document.activeElement === document.body) $(focused)?.focus({ preventScroll: true });
+    });
     if (active() && restore != null) {
       window.scrollTo(0, restore);
       restore = null;
