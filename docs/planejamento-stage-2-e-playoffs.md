@@ -1,8 +1,8 @@
 # Pick’em dos Broxinhas · Planejamento até a final
 
-**ORG-GOV-20261208-r10 · atualizado em 08/12/2026, Cuiabá (UTC−4).** Delta pós-r8 recebido em [devolucao-r8-20261208.md](devolucao-r8-20261208.md), com aceites e entrega v65; preservadas as fontes anteriores: [relatório](fechamento-abcd-20261207.md), [diagnóstico](diagnostico-fechamento-20261207.md), [arquivo/ensaio](arquivo-major-20261207.md) e [histórico](historico-do-projeto.md). [Fila e índice completo](pedidos-e-prioridades.md) · [Propostas](propostas-de-melhoria.md).
+**ORG-GOV-20261208-r11 · atualizado em 08/12/2026, Cuiabá (UTC−4).** Delta pós-r8 recebido em [devolucao-r8-20261208.md](devolucao-r8-20261208.md), com aceites e entrega v65; preservadas as fontes anteriores: [relatório](fechamento-abcd-20261207.md), [diagnóstico](diagnostico-fechamento-20261207.md), [arquivo/ensaio](arquivo-major-20261207.md) e [histórico](historico-do-projeto.md). [Fila e índice completo](pedidos-e-prioridades.md) · [Propostas](propostas-de-melhoria.md).
 
-Somente saldo ativo abaixo. v65 verificada e GitHub main/feature em 04d2f32 registrados na fila; r8 preservada em 6e80a3e; isso não equivale ao fechamento do prazo nem à conclusão do Major. D1–D5, Inicial, Eixo Central e tabela aprovada permanecem. Os lotes mantêm os IDs; **E não será executado e migração física não está autorizada**.
+Somente saldo ativo abaixo. [Correção localizada de Modelos v66](modelos-paridade-v66-20261208.md) publicada/verificada, r10 preservada em 211be7a e evidências sincronizadas em db77557; estados anteriores mantidos; isso não equivale ao fechamento do prazo nem à conclusão do Major. D1–D5, Inicial, Eixo Central e tabela aprovada permanecem. Os lotes mantêm os IDs; **E não será executado e migração física não está autorizada**.
 
 ## Pendências técnicas — executar conforme meios disponíveis
 
@@ -33,7 +33,7 @@ Somente saldo ativo abaixo. v65 verificada e GitHub main/feature em 04d2f32 regi
 
 **Independência:** não alterar escopo da auditoria nem enviar estes achados/hipóteses ao auditor antes de concluir sua primeira utilização independente. A consolidação preferencialmente aguarda o relatório final, não apenas o fim dessa etapa.
 
-**Evidência motivadora:** regressão Modelos dos playoffs relatada por Marcos. Divergência de catálogo/interação conferida no código; correção local 226c101 em andamento sob Dev. Nenhuma publicação/QA presumidos. Influência de documentos estratégicos, simplificação excessiva ou critérios insuficientes são hipóteses processuais. Não duplicar a implementação nem encerrar 014 com a correção pontual. P2 não desloca proteção/prazos P1; demais compromissos da r9 preservados.
+**Evidência motivadora:** regressão Modelos dos playoffs relatada por Marcos. Divergência de catálogo/interação corrigida em 226c101, publicada na v66 e verificada por Dev conforme devolução: seis escolhas sem redirecionamento, grade/guias/editor/comparações e retorno à Inicial com oito palpites em 1440/390, incluindo Stages históricos. A restauração técnica sai do saldo; 014 conserva a consolidação documental e 008 a observação com jogadores. 009 permanece independente, sem alteração de política. Brier aguarda jogos; validação numérica somente no ensaio. Influência de documentos estratégicos, simplificação excessiva ou critérios insuficientes são hipóteses processuais. Não duplicar a implementação nem encerrar 014 com a correção pontual. P2 não desloca proteção/prazos P1; demais compromissos da r9 preservados.
 
 ## Eventos futuros — operação e encerramento
 

@@ -1,6 +1,6 @@
 # Sugestões para o Pick’em dos Broxinhas
 
-**ORG-GOV-20261208-r10 · atualizado em 08/12/2026, Cuiabá (UTC−4).** Delta pós-r8 recebido com aceites expressos de Marcos; r8 preservada em 6e80a3e. Origem das sugestões do assessor em 27/11 e textos propositivos originais preservados abaixo. [Fila oficial](pedidos-e-prioridades.md) · [Plano com saldo](planejamento-stage-2-e-playoffs.md) · [Histórico](historico-do-projeto.md).
+**ORG-GOV-20261208-r11 · atualizado em 08/12/2026, Cuiabá (UTC−4).** Delta pós-r8 recebido com aceites expressos de Marcos; r8 preservada em 6e80a3e. Origem das sugestões do assessor em 27/11 e textos propositivos originais preservados abaixo. [Fila oficial](pedidos-e-prioridades.md) · [Plano com saldo](planejamento-stage-2-e-playoffs.md) · [Histórico](historico-do-projeto.md).
 
 Fontes da atualização: [relatório A–D](fechamento-abcd-20261207.md), [diagnóstico](diagnostico-fechamento-20261207.md), [ensaio do arquivo](arquivo-major-20261207.md) e [galeria](../preview/fechamento/README.md). Fontes posteriores: [devolução pós-r8](devolucao-r8-20261208.md) e [encerramento](../encerramento/README.md), E12 na fila. v65 publicada/verificada em 08/12; GitHub main/feature em 04d2f32. Aceites de 007, lista A, celebração, Hall e base PNG são expressos; publicação v65 e implementação isolada do encerramento têm estados distintos.
 
@@ -11,6 +11,8 @@ Fontes da atualização: [relatório A–D](fechamento-abcd-20261207.md), [diagn
 Hierarquia padrão, flexível: integridade/correção → decisões explícitas do proprietário → continuidade/familiaridade/consistência → usabilidade com evidência → diretrizes abstratas de design/simplificação/intuitividade → preferências estéticas/liberdade criativa. Exceções exigem necessidade técnica, evidência concreta de melhoria ou decisão expressa. Durante o Major, reduzir reaprendizagem; entre Majors/design aberto há maior liberdade, sem limitar inovação isolada.
 
 Consolidação permanente por Strategic Reconciliation com Dev e Organizar pedidos, preferencialmente após auditoria concluída. Não alterar seu escopo nem comunicar achados ao auditor antes de sua primeira utilização independente. A regressão de Modelos motivou o pedido; código confirma implementação/interação divergentes, mas influência das diretrizes estratégicas é hipótese, não causalidade estabelecida. [Registro completo e aceite 014](pedidos-e-prioridades.md#pedido-014--governança-continuidade-funcional-e-consistência-entre-fases). Ideias futuras e aceites anteriores permanecem; nenhuma implementação concorrente ou execução do lote E.
+
+**Devolução localizada v66 — 08/12:** [relatório de paridade](modelos-paridade-v66-20261208.md) e histórico registram restauração de Modelos publicada/verificada (226c101, fonte 6cdeed5, configuração 2; 123 testes). Seis seleções sem redirecionar, guias/editor/comparações e ida/volta com oito palpites; Stages históricos e registros preservados. É evidência técnica de 014 e correção vinculada a 008, sem concluir compreensão humana, consolidar governança ou antecipar 009. Brier aguarda partidas; resultado numérico somente em ensaio. Nenhuma nova proposta, decisão ou autorização decorre deste delta. r10 preservada em 211be7a, evidências em db77557.
 
 ## Natureza e estado após a devolução
 
