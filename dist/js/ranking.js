@@ -32,6 +32,33 @@ function phaseState(stage, pick) {
 }
 
 function initOverall(active) {
+  let indicator;
+  function hideNote() {
+    indicator?.classList.remove('show-note', 'note-below');
+    indicator = null;
+  }
+  function absentScore(id) {
+    const button = element('button', '—', 'rank-absent');
+    button.type = 'button';
+    button.id = id;
+    button.setAttribute('aria-label', 'Cartão não enviado');
+    function showNote() {
+      hideNote();
+      indicator = button;
+      button.classList.toggle('note-below', button.getBoundingClientRect().top < 48);
+      button.classList.add('show-note');
+    }
+    button.onpointerenter = e => { if (e.pointerType !== 'touch') showNote(); };
+    button.onpointerleave = e => {
+      if (e.pointerType !== 'touch' && indicator === button && !button.matches(':focus-visible')) hideNote();
+    };
+    button.onfocus = button.onclick = showNote;
+    button.onblur = () => { if (indicator === button) hideNote(); };
+    return button;
+  }
+  document.addEventListener('pointerdown', e => { if (e.target !== indicator) hideNote(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideNote(); });
+
   $('overallBoard').hidden = false;
   const previous = history.state?.overall || {};
   const expanded = new Set(previous.expanded);
@@ -53,6 +80,7 @@ function initOverall(active) {
     signature = next;
     const body = $('standings');
     const focused = body.contains(document.activeElement) ? document.activeElement.id : '';
+    hideNote();
     body.replaceChildren();
     for (const player of data.rows) {
       const row = body.insertRow();
@@ -75,7 +103,8 @@ function initOverall(active) {
         const state = phaseState(data.stages.find(s => s.id === p.id), card);
         const score = row.insertCell();
         score.className = 'stage-score' + (card ? '' : ' unplayed');
-        score.textContent = state;
+        if (state === 'Sem cartão') score.append(absentScore('absent-' + player.id + '-' + p.key));
+        else score.textContent = state;
         const item = element('li');
         item.append(element('b', p.name));
         if (card && !card.review) {

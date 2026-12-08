@@ -2301,7 +2301,87 @@ html:has(#homePanels) { scrollbar-gutter: stable; }
 
 .broxas-table .stage-score { width: 10%; text-align: right; white-space: nowrap; }
 .broxas-table .unplayed { color: var(--muted); font-size: .85rem; }
-.rank-total { color: var(--acid); }
+/* Somente a tabela Geral. A linha expandida conserva sua célula única. */
+#overallBoard .broxas-table :is(th, td):nth-child(n + 3) {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#overallBoard .broxas-table :is(th, td):nth-last-child(2) {
+  color: var(--acid);
+  background: rgb(217 245 87 / 5%);
+}
+#overallBoard .broxas-table th:nth-last-child(2) {
+  width: clamp(4.5rem, 9%, 6.5rem);
+  border-radius: 7px 7px 0 0;
+  font-weight: 750;
+}
+#overallBoard .rank-total {
+  font-size: 1.25rem;
+  line-height: 1.15;
+  font-weight: 750;
+}
+#overallBoard .broxas-table th:last-child {
+  width: 5.25rem;
+  font-weight: 600;
+  font-size: .8125rem;
+}
+#overallBoard .broxas-table td:last-child:not([colspan]) {
+  font-size: .875rem;
+  color: var(--muted);
+}
+@media (min-width: 661px) and (max-width: 940px) {
+  #overallBoard .broxas-table :is(th, td) { padding-inline: 4px; }
+  #overallBoard .broxas-table th:first-child { width: 4rem; }
+  #overallBoard .broxas-table .unplayed { white-space: normal; line-height: 1.25; }
+  #overallBoard .rank-nick { font-size: .9375rem; }
+}
+@media (max-width: 660px) {
+  #overallBoard .broxas-table th:nth-last-child(2) { width: 3.875rem; }
+  #overallBoard .broxas-table th:last-child { width: 4.25rem; }
+  #overallBoard .rank-total { font-size: 1.125rem; }
+}
+
+@media (max-width: 359px) {
+  #overallBoard .broxas-table th:nth-last-child(2) { width: 3.375rem; }
+  #overallBoard .broxas-table th:last-child { width: 3.75rem; }
+  #overallBoard .broxas-table th { font-size: .8125rem; }
+  #overallBoard .rank-nick { font-size: .875rem; }
+}
+#overallBoard .rank-absent {
+  position: relative;
+  width: 2.5rem;
+  height: 2.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #929fa6;
+  font-size: 1rem;
+  cursor: help;
+}
+#overallBoard .rank-absent.show-note::after {
+  content: attr(aria-label);
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  width: max-content;
+  white-space: nowrap;
+  padding: .38rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: .875rem;
+  line-height: 1.4;
+  box-shadow: 0 3px 10px #0004;
+}
+#overallBoard .rank-absent.note-below::after {
+  top: 100%;
+  bottom: auto;
+}
 .phase-details { list-style: none; margin: 0; padding: 0 0 0 .6rem; border-left: 2px solid var(--line); }
 .phase-details li { display: grid; grid-template-columns: 6rem 1fr auto; align-items: baseline; gap: 4px 12px; padding: 5px 4px; }
 .phase-details span { color: var(--muted); }
