@@ -178,3 +178,9 @@ Publicação às 04h49min54s de Cuiabá. Código 32668aa, fonte Sites b4d52f5 e 
 U7 de PL-11 aprovado, publicado às 05h12min18s de Cuiabá e verificado. Código f0f666a, fonte Sites 2cc35da, mesmo servidor e configuração 2. Atalho, foco e retorno nas quatro fases, escudo claro da Spirit na agenda. 128 testes de regressão, 15 percursos locais e 15 públicos. Sigilo e prazo mantidos. PL-06 e PL-10 conservam os saldos.
 
 PL-08 tem prévia interativa isolada em e797f8c com os dez grupos de aceite exercitados e 896 casos de geometria. O aceite de Marcos para integrar e publicar os conectores permanece pendente. [Evidências, limites e encaminhamento](devolucao-u7-v70-pl08-20261208.md).
+
+## 08/12/2026 · v71 · Inicial e nova direção do PL-08
+
+Às 05h33min59s de Cuiabá, agendas em ordem de relevância publicadas e verificadas na Inicial. Código 8d60962 e fonte Sites a7016a3. 130 testes aprovados, U7 e sigilo preservados. Transições e encerramento simulados em isolamento.
+
+O handoff posterior à r16 substitui as exigências rígidas anteriores. A prévia 107a10f simplifica o título, recupera o bronze inferior e adota geometria fixa no celular. O ensaio reproduziu a ausência de click após gesto abrupto também em controle sem motor. Aceite visual de Marcos pendente antes da integração dos conectores. [Evidências e devolução](devolucao-inicial-v71-pl08-20261208.md).
