@@ -226,6 +226,21 @@ button:disabled {
   border-radius: 12px;
   padding: 24px;
 }
+#overallBoard .panel-title,
+.ranking-actions {
+  flex-wrap: wrap;
+}
+.ranking-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+}
+.ranking-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
 .panel-title {
   justify-content: space-between;
   gap: 10px;
@@ -2131,6 +2146,9 @@ html:has(#homePanels) { scrollbar-gutter: stable; }
 .scheduled-teams .losing-team img {
   filter: saturate(0.2);
   opacity: 0.72;
+}
+.scheduled-teams .losing-team img[src$='/liquid.svg'] {
+  filter: brightness(0) invert(0.94);
 }
 .scheduled-teams.has-score {
   flex-wrap: nowrap;

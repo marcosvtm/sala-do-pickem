@@ -503,6 +503,8 @@ export async function startSwissEdition(edition, view) {
             stage.teams[b].hltvRank +
             ')'
           : modelName(key, nick, state.formVersion);
+      line.setAttribute('role', 'group');
+      line.setAttribute('aria-label', 'MD' + bo + ' · Chance de ' + stage.teams[a].name + ' vencer ' + stage.teams[b].name);
       line.append(label, strong);
       $('duel').append(line);
     }

@@ -63,14 +63,24 @@ function initOverall(active) {
   const previous = history.state?.overall || {};
   const expanded = new Set(previous.expanded);
   let page = previous.page || 0, signature, busy = false, restore = previous.scroll;
-  function remember() {
+  function remember(link) {
     if (!active()) return;
-    history.replaceState({ ...history.state, overall: { page, expanded: [...expanded], scroll: scrollY } }, '');
+    const overall = { page, expanded: [...expanded], scroll: scrollY, link };
+    history.replaceState({ ...history.state, overall }, '');
   }
-  window.addEventListener('pagehide', remember);
+  function restoreLink() {
+    const state = history.state?.overall;
+    if (!active() || !state?.link) return;
+    const target = $(state.link);
+    if (!target?.hasAttribute('data-ranking-card')) return;
+    target.focus({ preventScroll: true });
+    window.scrollTo(0, state.scroll);
+  }
+  window.addEventListener('popstate', () => queueMicrotask(restoreLink));
+  window.addEventListener('pagehide', () => remember(document.activeElement?.id));
   function render(data) {
     $('rankingStatus').textContent = data.rows.length
-      ? 'Reapuração D1 · Pontos do Major e, em caso de empate, desafios concluídos. Empates nos dois critérios dividem a posição.' +
+      ? 'Os pontos do Major definem a posição. Os desafios concluídos desempatam. Se o empate persistir, a posição é compartilhada.' +
         (data.stale ? ' Exibindo a última chave disponível.' : '')
       : 'Nenhum cartão registrado nesta página.';
     $('prevRank').hidden = !page;
@@ -112,7 +122,7 @@ function initOverall(active) {
           view.setAttribute('aria-label', 'Ver cartão de ' + player.nick + ' no ' + p.name);
           view.id = 'view-' + card.id;
           view.dataset.rankingCard = '';
-          view.addEventListener('click', remember);
+          view.addEventListener('click', () => remember(view.id));
           const description = p.format === 'bracket' && card.model === 'manual' ? 'Escolha manual' : modelName(card.model, card.nick, card.formVersion) || 'Playoffs';
           item.append(element('span', state + ' pts · ' + description), view);
           const labels = { participation: 'Envio', five: '5+ acertos', quarters: 'Duas quartas', semis: 'Uma semi', champion: 'Campeão' };
@@ -135,10 +145,11 @@ function initOverall(active) {
         remember();
       };
     }
-    if (focused) $(focused)?.focus({ preventScroll: true });
+    if (active() && focused) $(focused)?.focus({ preventScroll: true });
     if (active() && restore != null) {
       window.scrollTo(0, restore);
       restore = null;
+      restoreLink();
     }
   }
   async function refresh() {

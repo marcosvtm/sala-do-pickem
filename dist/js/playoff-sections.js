@@ -88,15 +88,20 @@ function showModels(root, edition) {
     if (a === b) return chances.append(el('p','Selecione duas equipes diferentes.'));
     for (const model of personal?[...models,personal]:models) {
       const ids = model.teamIds, pair = el('div','','po-duel-result');
+      const summary = ['MD' + format];
       pair.append(el('strong',model.name));
       for (const [x,y] of [[a,b],[b,a]]) {
         const t = edition.teams.find(team => team.id === x), mark = new Image(24,24);
         mark.alt = ''; mark.src = teamMark(t.logo);
         const p = model.probabilities[format][ids.indexOf(x)][ids.indexOf(y)];
         const team = el('span');
-        team.append(mark, el('span',t.short),el('b',p.toLocaleString('pt-BR',{ style:'percent',maximumFractionDigits:1 })));
+        const value = p.toLocaleString('pt-BR',{ style:'percent',maximumFractionDigits:1 });
+        summary.push(t.name);
+        team.append(mark, el('span',t.short),el('b',value));
         pair.append(team);
       }
+      pair.setAttribute('role','group');
+      pair.setAttribute('aria-label',summary.join(' · '));
       chances.append(pair);
     }
   }
