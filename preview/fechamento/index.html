@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; img-src 'self' file: data:; style-src 'self' file: 'unsafe-inline'">
+<title>Pick’em dos Broxinhas · Galeria de fechamento</title>
+<link rel="icon" href="../../dist/assets/singapore-lion.svg">
+<link rel="stylesheet" href="../../dist/style.css">
+<link rel="stylesheet" href="galeria.css">
+<header>
+  <div class="wrap lab">
+    <div class="identity"><img width="30" height="34" src="../../dist/assets/singapore-lion.svg" alt=""><div><strong>Pick’em dos Broxinhas</strong><span>Prévia local · Dados fictícios</span></div></div>
+    <div class="sections" aria-label="Prévias" role="navigation">
+      <a href="#geral">Geral</a><a href="#seletor">Seletor</a><a href="#celebracao">Celebração</a><a href="#hall">Hall da Fama</a><a href="#imagem">Imagem</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="toolbar"><h1 id="title"></h1><div id="modes" role="group" aria-label="Cenário de demonstração"></div></div>
+  <div id="content"></div>
+  <p id="note" class="hint"></p>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="card" aria-labelledby="cardTitle"><div class="panel-title"><h2 id="cardTitle"></h2><form method="dialog"><button class="outline">Fechar</button></form></div><div id="receipts"></div></dialog>
+<script src="dados.js"></script>
+<script src="galeria.js"></script>
+</html>

@@ -186,7 +186,13 @@ async function restore(payload, destination, snapshot) {
         hash(JSON.stringify(expected.map(r => columns.map(k => r[k])))));
       summary[table] = rows.length;
     }
-    if (snapshot) competition = await verifyCompetition(db, snapshot);
+    if (snapshot) {
+      competition = await verifyCompetition(db, snapshot);
+      if (payload.beforePlayoffs) {
+        const { rehearsePlayoffRestore } = await import('./rehearse-playoff-restore.js');
+        competition.playoffs = await rehearsePlayoffRestore(db, snapshot, payload.beforePlayoffs);
+      }
+    }
     assert.equal(sqlite.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
     sqlite.exec('COMMIT');
   } finally {
